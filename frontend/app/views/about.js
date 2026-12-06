@@ -1,0 +1,53 @@
+import { catalog } from '../data.js';
+import { h } from '../dom.js';
+import { longDate, plural } from '../format.js';
+
+export const title = 'About the data';
+
+function stat(label, value) {
+  return h('div', { class: 'fact' }, h('dt', null, label), h('dd', null, h('strong', null, value)));
+}
+
+function section(heading, ...body) {
+  return h('section', { class: 'prose' }, h('h2', null, heading), body);
+}
+
+function leftOut(excluded) {
+  if (!excluded.length) return h('p', null, 'Nothing has been left out.');
+  return h('details', { class: 'how' }, h('summary', null, `See the ${plural(excluded.length, 'investment', 'investments')} left out`),
+    h('ul', null, excluded.map((e) => h('li', null, `${e.symbol}: ${e.reason}`))));
+}
+
+export function mount(container) {
+  const { status, universe } = catalog;
+  const excluded = status.excluded ?? [];
+  const updated = longDate(status.generated_at.slice(0, 10));
+  container.append(
+    h('div', { class: 'intro' }, h('h1', null, 'About the data'),
+      h('p', { class: 'lede' }, 'Where the numbers come from, how we use them, and what they cannot tell you.')),
+    h('dl', { class: 'about-grid' },
+      stat('Prices up to', longDate(status.last_price_date)),
+      stat('Last refreshed', updated),
+      stat('Investments covered', universe.length.toLocaleString('en-US')),
+      stat('Left out for quality', String(excluded.length))),
+    h('div', { class: 'panel prose' },
+      section('Where it comes from',
+        h('p', null, 'Prices, dividends and exchange rates come from Yahoo Finance. '
+          + 'We refresh them every weekday, after the US market closes.')),
+      section('How we work it out',
+        h('ul', null,
+          h('li', null, 'We replay what would have happened: you buy on the day you choose, at that day’s closing price.'),
+          h('li', null, 'Dividends are counted when they were paid. US-listed investments lose 30% of each dividend to tax. Singapore and Irish-listed ones do not.'),
+          h('li', null, 'Everything is converted to Singapore dollars using each day’s exchange rate.'),
+          h('li', null, 'The same calculation runs for every page, right here in your browser.'))),
+      section('What this cannot tell you',
+        h('ul', null,
+          h('li', null, 'Past results do not predict the future.'),
+          h('li', null, 'We use closing prices. A real purchase can happen at a slightly different price.'),
+          h('li', null, 'We leave out broker fees, platform charges and the gap between buying and selling prices.'),
+          h('li', null, 'We do not model other taxes, such as US estate tax on US-listed holdings above US$60,000.'),
+          h('li', null, 'Free data can contain mistakes. We check each investment before showing it, but cannot catch everything.'))),
+      section('Left out for data quality',
+        h('p', null, 'Investments that failed our checks are not offered, so you never see a result built on broken data.'),
+        leftOut(excluded))));
+}
