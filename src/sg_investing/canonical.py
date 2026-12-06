@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -9,9 +10,10 @@ from typing import TYPE_CHECKING
 from sg_investing.models import Check, Event, Point
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
 
 PRICE_PLACES = 6
+SIGNIFICANT_DIGITS = 7
 RATIO_PLACES = 10
 RESTATEMENT_TOLERANCE = Decimal("0.005")
 SETTLE_HOURS = 22
@@ -21,6 +23,13 @@ _ONE = Decimal(1)
 
 def quantize(value: Decimal, places: int) -> Decimal:
     return value.quantize(Decimal(1).scaleb(-places))
+
+
+def round_significant(value: Decimal, digits: int = SIGNIFICANT_DIGITS) -> Decimal:
+    """Round away the digits Yahoo's float32 storage never carried."""
+    if value == 0:
+        return value
+    return value.quantize(Decimal(1).scaleb(value.adjusted() - digits + 1))
 
 
 def format_decimal(value: Decimal) -> str:
@@ -73,9 +82,29 @@ def unadjust(
         while pending < len(later_first) and later_first[pending].date > point.date:
             factor *= later_first[pending].value
             pending += 1
-        result.append(Point(point.date, quantize(point.value * factor * scale, PRICE_PLACES)))
+        restored = round_significant(point.value * factor * scale)
+        result.append(Point(point.date, quantize(restored, PRICE_PLACES)))
     result.reverse()
     return result
+
+
+def snap_to_trading_days(
+    points: Iterable[Point],
+    trading_days: Sequence[date],
+    combine: Callable[[Decimal, Decimal], Decimal],
+) -> list[Point]:
+    """Move each point to the first trading day on or after it, combining points that collide.
+
+    A point after the last trading day is dropped. It is picked up once a later row exists.
+    """
+    snapped: dict[date, Decimal] = {}
+    for point in points:
+        index = bisect_left(trading_days, point.date)
+        if index == len(trading_days):
+            continue
+        day = trading_days[index]
+        snapped[day] = combine(snapped[day], point.value) if day in snapped else point.value
+    return [Point(day, snapped[day]) for day in sorted(snapped)]
 
 
 def merge_points(stored: Sequence[Point], new: Sequence[Point]) -> list[Point]:

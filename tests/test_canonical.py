@@ -8,8 +8,10 @@ from sg_investing.canonical import (
     major_currency,
     merge_fx_seed,
     merge_points,
+    round_significant,
     settled_through,
     snap_split_ratio,
+    snap_to_trading_days,
     total_return,
     unadjust,
 )
@@ -125,3 +127,17 @@ def test_fx_seed_only_fills_dates_before_the_provider_starts():
         ("2003-12-01", "1.7241"),
         ("2003-12-02", "1.725"),
     ]
+
+
+def test_float_artifacts_are_rounded_to_the_precision_yahoo_stored():
+    noisy = [pt("2000-03-06", "36.000000667"), pt("2000-03-07", "17.833333")]
+    restored = unadjust(noisy, [pt("2000-06-27", "3")])
+    assert values(restored) == ["108", "53.5"]
+    assert round_significant(Decimal("5.2799997")) == Decimal("5.280000")
+
+
+def test_events_move_to_the_next_trading_day_and_combine():
+    days = [date(2024, 1, 2), date(2024, 1, 3), date(2024, 1, 8)]
+    events = [pt("2024-01-04", "0.1"), pt("2024-01-06", "0.2"), pt("2024-01-09", "9")]
+    snapped = snap_to_trading_days(events, days, lambda a, b: a + b)
+    assert [(p.date.isoformat(), str(p.value)) for p in snapped] == [("2024-01-08", "0.3")]
