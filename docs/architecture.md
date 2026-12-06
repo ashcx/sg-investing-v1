@@ -184,8 +184,8 @@ date and is required.
 **Validation.** Input decimals are strings of digits with an optional
 fraction (`^\d+(\.\d+)?$`): no sign, no exponent. Dates are real calendar
 dates written `YYYY-MM-DD`. A trade's `amountSgd`, `shares`, `price` or
-`fees` set to `null` counts as not given. Checks run in this order and the first failure
-wins:
+`fees` set to `null` counts as not given. Checks run in this order and the
+first failure wins:
 
 1. `options` must be an object or absent. `reinvestDividends` and
    `applyWithholding` must be booleans when present. `end` must be a date.
