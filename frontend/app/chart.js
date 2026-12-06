@@ -44,7 +44,7 @@ function cursorMarks(model, cursor, { x, y }) {
   const date = model.lines[0].points[cursor].date;
   const mx = x({ date });
   const dots = model.lines.map((s, i) => svg('circle', {
-    class: `dot s${i}`, r: 4, cx: mx, cy: y(s.points[indexAtOrBefore(s.points, toTime(date))]),
+    class: `dot s${s.color ?? i}`, r: 4, cx: mx, cy: y(s.points[indexAtOrBefore(s.points, toTime(date))]),
   }));
   return [svg('line', { class: 'cursor', x1: mx, x2: mx, y1: MARGIN.top, y2: HEIGHT - MARGIN.bottom }), ...dots];
 }
@@ -64,7 +64,7 @@ function drawSvg(model, width, cursor) {
     ...axes(model, width, scale),
     model.steps ? svg('path', { class: 'line line-base', d: stepPath(model.steps.points, x, y) }) : null,
     area,
-    ...model.lines.map((s, i) => svg('path', { class: `line s${i}`, d: linePath(s.points, x, y) })),
+    ...model.lines.map((s, i) => svg('path', { class: `line s${s.color ?? i}`, d: linePath(s.points, x, y) })),
     ...cursorMarks(model, cursor, scale));
 }
 
@@ -77,12 +77,12 @@ function readoutNodes(model, cursor) {
 
 function legendFor(model) {
   return h('ul', { class: 'legend' }, model.all.map((s, i) => h('li', null,
-    h('span', { class: `swatch ${s === model.steps ? 'swatch-base' : `s${i}`}`, 'aria-hidden': 'true' }), s.label)));
+    h('span', { class: `swatch ${s === model.steps ? 'swatch-base' : `s${s.color ?? i}`}`, 'aria-hidden': 'true' }), s.label)));
 }
 
 /**
  * A line chart in plain SVG.
- * series: [{ label, points: [{ date, value }] }]. The first one is followed by the cursor.
+ * series: [{ label, color?, points: [{ date, value }] }]. The first one is followed by the cursor.
  * baseline: optional { label, points } drawn as a grey staircase (money put in).
  * summary: one sentence for screen readers.
  */

@@ -100,5 +100,8 @@ export function describeNotes(result, { requestedEnd } = {}) {
 }
 
 export function describeLoadError(error) {
-  return `We couldn't load data for ${error.subject ?? 'this'}. Check your connection and try again.`;
+  return {
+    title: `We couldn't load data for ${error.subject ?? 'this investment'}`,
+    text: 'Please check your connection, then try again.',
+  };
 }

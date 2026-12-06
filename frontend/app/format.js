@@ -47,6 +47,13 @@ export function monthLabel(iso) {
   return `${MONTHS[month - 1]} ${year}`;
 }
 
+/** A share price: at least 2 decimals, at most 4. */
+export function priceText(value) {
+  const number = Number(value);
+  if (Number.isNaN(number)) return '\u2014';
+  return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(number);
+}
+
 export const monthName = (month) => MONTHS[month - 1];
 
 export function compactSgd(value) {

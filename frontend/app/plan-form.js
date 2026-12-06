@@ -1,0 +1,90 @@
+import { h, uid } from './dom.js';
+import { createMonthPicker } from './month-picker.js';
+import { amountOf, inputs, validate } from './state.js';
+import { fieldError } from './ui.js';
+
+function segmented({ name, legend, options, current, onPick }) {
+  const radios = options.map(([value, text]) => {
+    const input = h('input', { type: 'radio', name, value, checked: value === current, onChange: () => onPick(value) });
+    return h('label', { class: 'segment' }, input, h('span', null, text));
+  });
+  return h('fieldset', { class: 'segmented' }, h('legend', null, legend), h('div', { class: 'segment-row' }, radios));
+}
+
+function prettyAmount(text) {
+  const clean = amountOf(text);
+  if (!clean) return text;
+  const [whole, cents] = clean.split('.');
+  return `${Number(whole).toLocaleString('en-US')}${cents === '00' ? '' : `.${cents}`}`;
+}
+
+function moneyField({ label, hint, id, errorId, onInput }) {
+  const input = h('input', {
+    id, type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-describedby': errorId, onInput,
+    onBlur: () => { input.value = prettyAmount(input.value); },
+  });
+  const el = h('div', { class: 'field' }, h('label', { for: id }, label),
+    h('div', { class: 'money' }, h('span', { 'aria-hidden': 'true' }, 'S$'), input), hint);
+  return { el, input };
+}
+
+/**
+ * Amount, how often, and dates. It reads and writes the shared `inputs`.
+ * `onChange` fires after every edit. `refresh()` redraws from `inputs` and returns the field errors.
+ */
+export function createPlanForm({ onChange, minSymbols = 1 }) {
+  const id = uid('plan');
+  const amount = moneyField({ label: 'Amount', id: `${id}-amount`, errorId: `${id}-amount-err`, onInput: () => {
+    inputs[inputs.mode === 'monthly' ? 'monthlyAmount' : 'onceAmount'] = amount.input.value;
+    onChange();
+  } });
+  const start = moneyField({ label: 'Starting amount (optional)', id: `${id}-start`, errorId: `${id}-start-err`, onInput: () => {
+    inputs.startAmount = start.input.value;
+    onChange();
+  } });
+  const errors = { amount: fieldError(`${id}-amount-err`), start: fieldError(`${id}-start-err`), range: fieldError(`${id}-range-err`) };
+  const mode = segmented({
+    name: `${id}-mode`,
+    legend: 'How do you invest?',
+    options: [['once', 'Once'], ['monthly', 'Every month']],
+    current: inputs.mode,
+    onPick: (value) => {
+      inputs.mode = value;
+      refresh();
+      onChange();
+    },
+  });
+  const from = createMonthPicker({ label: 'From', which: 'from', onChange: () => { refresh(); onChange(); } });
+  const to = createMonthPicker({ label: 'To', which: 'to', onChange: () => { refresh(); onChange(); } });
+  const reinvest = h('input', { type: 'checkbox', id: `${id}-reinvest`, checked: inputs.reinvest, onChange: () => {
+    inputs.reinvest = reinvest.checked;
+    onChange();
+  } });
+  const advanced = h('details', { class: 'advanced' }, h('summary', null, 'Advanced'),
+    h('div', { class: 'checkbox' }, reinvest, h('label', { for: `${id}-reinvest` }, 'Reinvest dividends')),
+    h('p', { class: 'hint-text' }, 'When on, dividends are used to buy more of the same investment. When off, they are kept as cash.'));
+  const dates = h('div', { class: 'dates' }, from.el, to.el);
+  const el = h('div', { class: 'plan-form' }, mode, amount.el, errors.amount, start.el, errors.start, dates, errors.range, advanced);
+
+  function refresh() {
+    const monthly = inputs.mode === 'monthly';
+    amount.el.querySelector('label').textContent = monthly ? 'Amount each month' : 'Amount';
+    amount.input.value = monthly ? inputs.monthlyAmount : inputs.onceAmount;
+    start.input.value = inputs.startAmount;
+    start.el.hidden = !monthly;
+    from.sync();
+    to.sync();
+    reinvest.checked = inputs.reinvest;
+    const found = validate(minSymbols);
+    const show = { amount: found.amount, start: found.startAmount, range: found.range };
+    for (const [key, node] of Object.entries(errors)) {
+      node.textContent = show[key] ?? '';
+      node.hidden = !show[key];
+    }
+    amount.input.toggleAttribute('aria-invalid', Boolean(found.amount));
+    return found;
+  }
+
+  refresh();
+  return { el, refresh };
+}
