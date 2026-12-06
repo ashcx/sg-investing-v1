@@ -345,6 +345,38 @@ fails with `no_price_data`; if the first eligible date is missing or after
 the first eligible date, the plan moves its start there before expanding
 and adds note `start_adjusted` with the symbol and that date.
 
+### 2.6 Adjusted-close return (`frontend/engine/adjusted.js`)
+
+`adjustedCloseReturn(market, symbol, from, to)` returns the total return the
+provider's adjusted close implies over `[from, to]`, computed from the stored
+unadjusted closes and events. Only the data checks (section 4) and the
+pipeline's reconciliation (section 3) use it; no result shown to a user does.
+It exists because replay and the provider reinvest a dividend differently.
+Replay buys shares at the ex-date close (rule 4). The provider's adjusted close
+credits the dividend as if reinvested at the prior close less the dividend, so
+the two returns differ by a small amount that grows with the yield and must
+never be compared directly.
+
+The base day is the first trading day on or after `from` and the end day is
+the last trading day on or before `to`. For each trading day `d` after the
+base day, up to and including the end day (events apply on their trading day
+as in rule 3, and events on the base day are ignored):
+
+```
+split(d)  = product of the split ratios on d (1 if none)
+paid(d)   = sum of the dividends on d, per share after any split (0 if none)
+prior(d)  = close(d-1) / split(d)
+growth(d) = close(d) / prior(d) / (1 - paid(d) / prior(d))
+```
+
+`totalReturn` is the product of every `growth(d)` minus 1, as a decimal
+string with 6 decimal places, using the arithmetic of rule 9. The result is
+`{ ok: true, totalReturn }` or a failure. `invalid_input` means `symbol` is not
+a string, `from` or `to` is not a date, or `from` is after `to`.
+`unknown_symbol` and `no_price_data` (fewer than two trading days in the
+window) carry `symbol`. `invalid_data` carries `symbol` and `date` when
+`paid(d)` is at least `prior(d)`.
+
 ## 3. Updates
 
 The update job runs every weekday after the US close:
@@ -392,16 +424,18 @@ For every published security:
   the next close undoes to within 15% is a bad tick. The pipeline drops that
   one row. A security with more than 3 such rows is excluded. This rule
   skips closes below 0.10 in native currency, where one tick can double the
-  price. An ordinary one-day move above 40% with no split (a profit warning,
-  a takeover bid) is real and is not an error. Applied to the 2000 to 2026
-  Yahoo history, a blanket 40% rule would exclude 460 of 1250 securities,
-  among them AAPL (down 52% on 2000-09-29) and AIG (2008).
-- **Total-return check.** The engine replays one buy on `check.from`, with
-  dividends reinvested and no withholding, to `check.to`, in the security's
-  own currency (FX held at 1, since the provider return is in that
-  currency). The resulting return must match `check.provider_total_return`
-  within 2% of (1 + return). This proves the prices, splits, dividends and
-  unadjustment together. Securities whose `check` is null are skipped.
+  price.
+- There is no rule on the size of an ordinary one-day move. A move above 40%
+  with no split (a profit warning, a takeover bid, AAPL's 52% fall on
+  2000-09-29) is real. A blanket 40% rule would have excluded 460 of 1250
+  securities, and on the real dataset it produced about 9,900 false failures.
+- **Total-return check.** `adjustedCloseReturn` (section 2.6) is computed over
+  `[check.from, check.to]` and must match `check.provider_total_return`
+  within 0.5% of (1 + return). This proves the prices, splits, dividends and
+  unadjustment together, on the provider's own reinvestment convention.
+  `check.from` and `check.to` must equal `first_date` and `last_date`, so the
+  check covers exactly the published window. Securities whose `check` is null
+  are skipped.
 - `last_date` within 5 weekdays of `status.last_price_date` for active
   securities.
 - At least 20 trading days of history, and an FX series for its currency.

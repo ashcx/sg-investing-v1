@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from tests.differential.generate import generate
-from tests.oracle import load_dataset, replay, simulate
+from tests.oracle import adjusted_close_return, load_dataset, replay, simulate
 from tests.oracle.validate import ABSENT
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,6 +42,8 @@ def _run_engine(scenarios: list[dict[str, object]]) -> list[dict[str, object]]:
 
 def _run_oracle(market: object, scenario: dict[str, object]) -> dict[str, object]:
     options = scenario.get("options", ABSENT)
+    if scenario["kind"] == "adjusted":
+        return adjusted_close_return(market, scenario["symbol"], scenario["from"], scenario["to"])
     if scenario["kind"] == "simulate":
         return simulate(market, scenario["plan"], options)
     return replay(market, scenario["trades"], options)
@@ -52,8 +54,8 @@ def _comparable(result: dict[str, object]) -> dict[str, object]:
     if not result["ok"]:
         return {key: result.get(key) for key in ("ok", *CONTEXT_KEYS)}
     out = {key: value for key, value in result.items() if key != "annualReturn"}
-    notes = result["notes"]
-    out["notes"] = [{key: n.get(key) for key in CONTEXT_KEYS} for n in notes]
+    if "notes" in out:
+        out["notes"] = [{key: n.get(key) for key in CONTEXT_KEYS} for n in out["notes"]]
     return out
 
 
@@ -64,7 +66,7 @@ def _difference(oracle: dict[str, object], engine: dict[str, object]) -> str | N
         changed = [k for k in keys if left.get(k) != right.get(k)]
         parts = [f"{k}: oracle={left.get(k)!r:.200} engine={right.get(k)!r:.200}" for k in changed]
         return "; ".join(parts)
-    if oracle["ok"]:
+    if oracle["ok"] and "annualReturn" in oracle:
         a, b = oracle["annualReturn"], engine["annualReturn"]
         if (a is None) != (b is None) or (a is not None and abs(a - b) > 1e-6):
             return f"annualReturn: oracle={a} engine={b}"
@@ -74,7 +76,10 @@ def _difference(oracle: dict[str, object], engine: dict[str, object]) -> str | N
 def _symbols(scenarios: list[dict[str, object]]) -> set[str]:
     items = []
     for s in scenarios:
-        items += [s["plan"]] if s["kind"] == "simulate" else list(s["trades"])
+        if s["kind"] == "adjusted":
+            items.append(s)
+        else:
+            items += [s["plan"]] if s["kind"] == "simulate" else list(s["trades"])
     return {i["symbol"] for i in items if isinstance(i, dict) and isinstance(i.get("symbol"), str)}
 
 
@@ -99,7 +104,7 @@ def test_scenarios_cover_every_outcome(outcomes: list[tuple[dict, dict, dict]]) 
     """The generator reaches every family, failure code and note code."""
     families = Counter(s["family"] for s, _, _ in outcomes)
     codes = Counter(e["code"] for _, _, e in outcomes if not e["ok"])
-    notes = Counter(n["code"] for _, _, e in outcomes if e["ok"] for n in e["notes"])
+    notes = Counter(n["code"] for _, _, e in outcomes if e["ok"] for n in e.get("notes", []))
     assert len(outcomes) >= 2000
     assert min(families.values()) >= 100, families
     assert sum(1 for _, _, e in outcomes if e["ok"]) >= len(outcomes) / 2
@@ -107,6 +112,11 @@ def test_scenarios_cover_every_outcome(outcomes: list[tuple[dict, dict, dict]]) 
     if DATASET.name == "synthetic":
         expected_codes.add("no_fx_data")
     assert expected_codes <= set(codes), codes
+    adjusted = [e for s, _, e in outcomes if s["kind"] == "adjusted"]
+    assert sum(1 for e in adjusted if e["ok"]) >= 100
+    assert {"unknown_symbol", "invalid_input", "no_price_data"} <= {
+        e["code"] for e in adjusted if not e["ok"]
+    }
     expected_notes = {"end_adjusted", "start_adjusted", "trade_after_end"}
     if DATASET.name == "synthetic":
         expected_notes.add("fx_stale")
