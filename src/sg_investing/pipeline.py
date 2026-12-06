@@ -362,6 +362,15 @@ def bootstrap(
     return finalize(dataset, outcome, usable, now)
 
 
+def exclude(dataset: Dataset, exclusions: Sequence[Exclusion], now: datetime) -> Status:
+    """Remove securities that failed a check this pipeline cannot run, such as the engine's."""
+    outcome = _starting_outcome(dataset, {e.symbol for e in exclusions})
+    for item in exclusions:
+        outcome.exclude(item.symbol, item.reason)
+        dataset.remove_symbol(item.symbol)
+    return finalize(dataset, outcome, set(dataset.fx_currencies()), now)
+
+
 def _tail_groups(
     stored: dict[str, Security], entries: Sequence[ConfigEntry], today: date
 ) -> dict[date, list[str]]:

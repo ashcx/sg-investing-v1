@@ -42,8 +42,8 @@ def test_appending_only_rewrites_the_current_year(tmp_path):
 
 
 def test_years_no_longer_present_are_removed(tmp_path):
+    Dataset(tmp_path).write_prices("QQQ", points())
     dataset = Dataset(tmp_path)
-    dataset.write_prices("QQQ", points())
     dataset.write_prices("QQQ", points()[1:])
     assert not (tmp_path / "prices/QQQ/2023.csv").exists()
     assert dataset.removed == ["prices/QQQ/2023.csv"]

@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from sg_investing.dataset import Dataset
-from sg_investing.pipeline import bootstrap, update
+from sg_investing.models import Exclusion
+from sg_investing.pipeline import bootstrap, exclude, update
 from sg_investing.provider import YahooProvider
 from sg_investing.site import build_site, make_fixture
 from sg_investing.universe import load_config
@@ -35,6 +37,10 @@ def _parser() -> argparse.ArgumentParser:
 
     upd = commands.add_parser("update", help="append the latest 30 days")
     add_run_options(upd)
+
+    drop = commands.add_parser("exclude", help="remove securities that failed an external check")
+    drop.add_argument("--data", type=Path, required=True)
+    drop.add_argument("--file", type=Path, required=True, help='JSON list of {"symbol","reason"}')
 
     site = commands.add_parser("build-site", help="copy the frontend and write the serving layout")
     site.add_argument("--data", type=Path, required=True)
@@ -66,6 +72,20 @@ def _report(dataset: Dataset, status_securities: int, excluded: int) -> None:
     )
 
 
+def _exclude(args: argparse.Namespace) -> int:
+    try:
+        items = [
+            Exclusion(str(i["symbol"]), str(i["reason"])) for i in json.loads(args.file.read_text())
+        ]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.stderr.write(f"error: cannot read exclusions from {args.file}: {error}\n")
+        return 1
+    dataset = Dataset(args.data)
+    status = exclude(dataset, items, datetime.now(UTC))
+    _report(dataset, status.securities, len(status.excluded))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -77,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
         status = run(YahooProvider(), dataset, entries, args.fx_seed, now)
         _report(dataset, status.securities, len(status.excluded))
         return 0
+    if args.command == "exclude":
+        return _exclude(args)
     if args.command == "build-site":
         build_site(args.data, args.out, args.frontend)
         return 0

@@ -6,8 +6,16 @@ from pathlib import Path
 
 from sg_investing.canonical import format_decimal
 from sg_investing.dataset import Dataset
-from sg_investing.models import Event, Meta, Point, RawHistory
-from sg_investing.pipeline import HISTORY_START, Published, Refetch, apply_tail, bootstrap, update
+from sg_investing.models import Event, Exclusion, Meta, Point, RawHistory
+from sg_investing.pipeline import (
+    HISTORY_START,
+    Published,
+    Refetch,
+    apply_tail,
+    bootstrap,
+    exclude,
+    update,
+)
 from tests.fakes import (
     LAST_DAY,
     NOW,
@@ -322,3 +330,30 @@ def test_a_single_bad_tick_is_dropped_and_the_rest_of_the_history_is_published(t
     settled = snapshot(dataset.root)
     run_update(tmp_path, fake, "AAA")
     assert snapshot(dataset.root) == settled
+
+
+def test_exclude_removes_a_security_and_lists_the_reason(tmp_path):
+    fake = provider(AAA=truth(), BBB=truth())
+    dataset, _ = boot(tmp_path, fake, "AAA", "BBB")
+    reason = "total return differs from the provider by 7%"
+    status = exclude(dataset, [Exclusion("BBB", reason)], NOW)
+    assert list(universe(dataset.root)) == ["AAA"]
+    assert [(e.symbol, e.reason) for e in status.excluded] == [("BBB", reason)]
+    assert status.securities == 1
+    assert not (dataset.root / "prices/BBB").exists()
+    dataset.written.clear()
+    dataset.removed.clear()
+    exclude(dataset, [Exclusion("BBB", reason)], NOW)
+    assert dataset.written == {}
+
+
+def test_files_written_and_removed_within_one_run_are_not_reported_as_changes(tmp_path):
+    fake = FakeProvider({"AAA": truth()}, {"USD": flat_fx(FX_DAYS), "GBP": flat_fx(FX_DAYS)})
+    fake.truths["CNY.SI"] = truth(meta=Meta("CNY", "ETF", "SES", "China ETF"))
+    boot(tmp_path, fake, "AAA", "CNY.SI")
+    before = snapshot(tmp_path / "data")
+    dataset, status = run_update(tmp_path, fake, "AAA", "CNY.SI")
+    assert [e.reason for e in status.excluded] == ["no FX data for CNY"]
+    assert dataset.written == {}
+    assert dataset.removed == []
+    assert snapshot(tmp_path / "data") == before

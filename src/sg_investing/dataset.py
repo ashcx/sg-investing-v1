@@ -172,19 +172,31 @@ class Dataset:
         self.root = root
         self.written: dict[str, int] = {}
         self.removed: list[str] = []
+        self._created: set[str] = set()
 
     def _write(self, path: Path, text: str) -> None:
+        name = path.relative_to(self.root).as_posix()
+        if not path.exists():
+            self._created.add(name)
         if write_text_atomic(path, text):
-            self.written[path.relative_to(self.root).as_posix()] = len(text.encode("utf-8"))
+            self.written[name] = len(text.encode("utf-8"))
+
+    def _forget(self, name: str) -> None:
+        """Record a removal, unless this run created the file, in which case nothing changed."""
+        if name in self._created:
+            self._created.discard(name)
+            self.written.pop(name, None)
+        else:
+            self.removed.append(name)
 
     def _remove(self, path: Path) -> None:
         if path.is_dir():
             for child in path.rglob("*"):
                 if child.is_file():
-                    self.removed.append(child.relative_to(self.root).as_posix())
+                    self._forget(child.relative_to(self.root).as_posix())
             shutil.rmtree(path)
         elif path.exists():
-            self.removed.append(path.relative_to(self.root).as_posix())
+            self._forget(path.relative_to(self.root).as_posix())
             path.unlink()
 
     def _write_yearly(self, directory: Path, header: str, points: Sequence[Point]) -> None:
