@@ -5,7 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "lint": "eslint .",
-    "test": "node --test --test-reporter=spec tests/engine/",
+    "test": "node --test --test-reporter=spec \"tests/engine/**/*.test.mjs\"",
     "check-data": "node tools/check-data.mjs",
     "e2e": "playwright test"
   },
