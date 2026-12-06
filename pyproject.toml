@@ -21,7 +21,7 @@ packages = ["src/sg_investing"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+addopts = "-q --strict-markers -m \"not live\""
 pythonpath = ["src", "."]
 markers = ["live: hits the real provider; excluded by default"]
 
