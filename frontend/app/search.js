@@ -1,0 +1,27 @@
+import { POPULAR, cleanName, popularLabel } from './popular.js';
+
+function score(security, query) {
+  const symbol = security.symbol.toLowerCase();
+  const name = `${cleanName(security.name)} ${popularLabel(security.symbol) ?? ''}`.toLowerCase();
+  if (symbol === query) return 0;
+  if (symbol.startsWith(query)) return 1;
+  if (name.split(/[\s/\-(),]+/).some((word) => word.startsWith(query))) return 2;
+  if (name.includes(query)) return 3;
+  return symbol.includes(query) ? 4 : null;
+}
+
+/** Investments matching what was typed, best first. With nothing typed, the popular picks. */
+export function searchSecurities(universe, text, limit = 8) {
+  const query = text.trim().toLowerCase();
+  if (!query) {
+    const bySymbol = new Map(universe.map((s) => [s.symbol, s]));
+    return POPULAR.map((p) => bySymbol.get(p.symbol)).filter(Boolean);
+  }
+  return universe
+    .map((security) => ({ security, rank: score(security, query) }))
+    .filter((hit) => hit.rank !== null)
+    .sort((a, b) => a.rank - b.rank || a.security.symbol.length - b.security.symbol.length
+      || a.security.symbol.localeCompare(b.security.symbol))
+    .slice(0, limit)
+    .map((hit) => hit.security);
+}
