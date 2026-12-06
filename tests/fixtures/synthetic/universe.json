@@ -1,0 +1,118 @@
+[
+  {
+    "symbol": "AAA",
+    "name": "Alpha Synthetic Inc",
+    "type": "stock",
+    "currency": "USD",
+    "exchange": "NYSE",
+    "country": "US",
+    "groups": [
+      "synthetic"
+    ],
+    "withholding": "0.30",
+    "distribution": "distributing",
+    "first_date": "2020-01-02",
+    "last_date": "2022-06-30",
+    "check": {
+      "from": "2020-01-02",
+      "to": "2022-06-30",
+      "provider_total_return": "-0.035424"
+    }
+  },
+  {
+    "symbol": "BBB",
+    "name": "Beta Synthetic ETF",
+    "type": "etf",
+    "currency": "USD",
+    "exchange": "NYSE",
+    "country": "US",
+    "groups": [
+      "synthetic"
+    ],
+    "withholding": "0.30",
+    "distribution": "accumulating",
+    "first_date": "2020-01-02",
+    "last_date": "2022-06-30",
+    "check": {
+      "from": "2020-01-02",
+      "to": "2022-06-30",
+      "provider_total_return": "-0.254235"
+    }
+  },
+  {
+    "symbol": "S1A.SI",
+    "name": "Sigma Synthetic REIT",
+    "type": "reit",
+    "currency": "SGD",
+    "exchange": "SGX",
+    "country": "SG",
+    "groups": [
+      "synthetic"
+    ],
+    "withholding": "0",
+    "distribution": "distributing",
+    "first_date": "2020-01-02",
+    "last_date": "2022-06-30",
+    "check": {
+      "from": "2020-01-02",
+      "to": "2022-06-30",
+      "provider_total_return": "0.329634"
+    }
+  },
+  {
+    "symbol": "GBQ.L",
+    "name": "Gamma Synthetic UCITS ETF GBP (Dist)",
+    "type": "etf",
+    "currency": "GBP",
+    "exchange": "LSE",
+    "country": "GB",
+    "groups": [
+      "synthetic"
+    ],
+    "withholding": "0",
+    "distribution": "distributing",
+    "first_date": "2020-01-02",
+    "last_date": "2022-06-30",
+    "check": {
+      "from": "2020-01-02",
+      "to": "2022-06-30",
+      "provider_total_return": "0.065581"
+    }
+  },
+  {
+    "symbol": "EARLY",
+    "name": "Early Synthetic Corp",
+    "type": "stock",
+    "currency": "USD",
+    "exchange": "NYSE",
+    "country": "US",
+    "groups": [
+      "synthetic"
+    ],
+    "withholding": "0.30",
+    "distribution": "distributing",
+    "first_date": "2019-07-01",
+    "last_date": "2022-06-30",
+    "check": {
+      "from": "2019-07-01",
+      "to": "2022-06-30",
+      "provider_total_return": "-0.147312"
+    }
+  },
+  {
+    "symbol": "LATE",
+    "name": "Late Synthetic Ltd",
+    "type": "stock",
+    "currency": "USD",
+    "exchange": "NYSE",
+    "country": "US",
+    "groups": [
+      "synthetic"
+    ],
+    "withholding": "0.30",
+    "distribution": "accumulating",
+    "first_date": "2021-03-15",
+    "last_date": "2022-06-30",
+    "check": null
+  }
+]
