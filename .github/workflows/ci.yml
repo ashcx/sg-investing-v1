@@ -55,3 +55,10 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: raven-actions/actionlint@v2
