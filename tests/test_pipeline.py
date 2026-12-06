@@ -62,13 +62,14 @@ def universe(root: Path) -> dict[str, dict]:
 def test_bootstrap_publishes_good_symbols_and_explains_every_exclusion(tmp_path):
     short = Truth(closes=tuple(wavy_closes(DAYS[:10])))
     jump = wavy_closes(DAYS)
-    jump[100] = Point(jump[100].date, jump[100].value * 4)
+    for index in (20, 40, 60, 80):
+        jump[index] = Point(jump[index].date, jump[index].value * 4)
     fake = provider(AAA=truth(), SHORT=short, JUMP=truth(closes=tuple(jump)))
     dataset, status = boot(tmp_path, fake, "AAA", "SHORT", "JUMP", "NODATA")
     reasons = {e.symbol: e.reason for e in status.excluded}
     assert reasons["NODATA"] == "no data from provider"
     assert reasons["SHORT"] == "fewer than 20 trading days"
-    assert reasons["JUMP"] == f"isolated price spike on {jump[100].date}"
+    assert reasons["JUMP"] == f"4 isolated price spikes, the first on {jump[20].date}"
     assert list(universe(dataset.root)) == ["AAA"]
     assert status.securities == 1
     assert not (dataset.root / "prices/JUMP").exists()
@@ -289,3 +290,35 @@ def test_a_dividend_on_a_non_trading_day_moves_to_the_next_trading_day_and_merge
     assert [e for e in dataset.read_events("AAA") if e.kind == "dividend"] == [
         Event(monday, "dividend", Decimal("0.15"))
     ]
+
+
+def test_a_chained_check_matches_the_one_a_full_fetch_produces(tmp_path):
+    split_day = DAYS[-5]
+    old = provider(AAA=truth(closes=tuple(wavy_closes(DAYS[:-8]))))
+    boot(tmp_path / "chained", old, "AAA")
+    traded = with_split(wavy_closes(DAYS), split_day, Decimal(2))
+    grown = provider(AAA=truth(closes=traded, splits=(Point(split_day, Decimal(2)),)))
+    chained, _ = run_update(tmp_path / "chained", grown, "AAA")
+    fresh, _ = boot(tmp_path / "fresh", grown, "AAA")
+    assert universe(chained.root)["AAA"]["check"] == universe(fresh.root)["AAA"]["check"]
+
+
+def test_a_single_bad_tick_is_dropped_and_the_rest_of_the_history_is_published(tmp_path):
+    closes = wavy_closes(DAYS)
+    closes[50] = Point(closes[50].date, closes[50].value * 4)
+    dividend = Point(closes[50].date, Decimal("0.2"))
+    fake = provider(AAA=truth(closes=tuple(closes), dividends=(dividend,)))
+    dataset, status = boot(tmp_path, fake, "AAA")
+    assert status.excluded == ()
+    stored = dataset.read_prices("AAA")
+    assert closes[50].date not in {p.date for p in stored}
+    assert len(stored) == len(DAYS) - 1
+    assert [e.date for e in dataset.read_events("AAA")] == [closes[51].date]
+    fake.history_calls.clear()
+    _, again = run_update(tmp_path, fake, "AAA")
+    assert again.excluded == ()
+    assert all(start != HISTORY_START for _, start in fake.history_calls)
+    assert len(dataset.read_prices("AAA")) == len(DAYS) - 1
+    settled = snapshot(dataset.root)
+    run_update(tmp_path, fake, "AAA")
+    assert snapshot(dataset.root) == settled

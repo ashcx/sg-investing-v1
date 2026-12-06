@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from sg_investing.models import Point
-from sg_investing.validate import is_stale, validate_fx, validate_prices
+from sg_investing.validate import is_stale, validate_fx, validate_prices, without_spikes
 from tests.fakes import wavy_closes, weekdays
 
 
@@ -35,6 +35,17 @@ def test_an_isolated_spike_that_reverses_the_next_day_is_caught():
     closes[30] = Point(closes[30].date, closes[30].value * 4)
     reason = validate_prices(closes, [])
     assert reason == f"isolated price spike on {closes[30].date}"
+
+
+def test_a_spike_row_is_dropped_but_a_persistent_step_is_kept():
+    closes = series()
+    closes[30] = Point(closes[30].date, closes[30].value * 4)
+    kept, dropped = without_spikes(closes, [])
+    assert [p.date for p in dropped] == [closes[30].date]
+    assert len(kept) == len(closes) - 1
+    kept, dropped = without_spikes(stepped(60, 30, Decimal(4)), [])
+    assert dropped == []
+    assert len(kept) == 60
 
 
 def test_a_spike_among_sub_ten_cent_ticks_is_ordinary_noise():
@@ -92,3 +103,4 @@ def test_fx_rejects_a_spike_and_non_positive_rates():
     assert validate_fx(rates) is None
     assert validate_fx([Point(days[0], Decimal(0))]) is not None
     assert validate_fx([]) == "no data from provider"
+    assert validate_fx(rates[:5]) == "fewer than 20 rate rows"

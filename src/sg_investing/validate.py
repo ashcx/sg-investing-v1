@@ -14,7 +14,9 @@ if TYPE_CHECKING:
 
 MIN_TRADING_DAYS = 20
 MAX_GAP_DAYS = 30
-MAX_SPLIT_DAY_MOVE = Decimal("0.4")
+SPLIT_DAY_BAND = Decimal("1.7")
+MAX_DROPPED_SPIKES = 3
+MIN_FX_ROWS = 20
 SPIKE_FACTOR = Decimal(3)
 SPIKE_REVERSION = Decimal("0.15")
 SPIKE_PRICE_FLOOR = Decimal("0.1")
@@ -73,13 +75,32 @@ def _step_problem(closes: Sequence[Point], splits: Sequence[Point], index: int) 
         return f"gap of {gap} days before {after.date}"
     factor = _split_between(splits, before.date, after.date)
     if factor != 1:
-        if abs(after.value / before.value * factor - 1) > MAX_SPLIT_DAY_MOVE:
+        if not 1 / SPLIT_DAY_BAND <= after.value / before.value * factor <= SPLIT_DAY_BAND:
             return f"split of {factor} on {after.date} is not reflected in the prices"
         return None
     following = closes[index + 1].value if index + 1 < len(closes) else None
     if following is not None and _is_isolated_spike(before.value, after.value, following):
         return f"isolated price spike on {after.date}"
     return None
+
+
+def without_spikes(
+    closes: Sequence[Point], splits: Sequence[Point]
+) -> tuple[list[Point], list[Point]]:
+    """Split `closes` into the rows to keep and the isolated-spike rows to drop."""
+    kept: list[Point] = []
+    dropped: list[Point] = []
+    for index, point in enumerate(closes):
+        previous = kept[-1] if kept else None
+        following = closes[index + 1] if index + 1 < len(closes) else None
+        spike = (
+            previous is not None
+            and following is not None
+            and _split_between(splits, previous.date, point.date) == 1
+            and _is_isolated_spike(previous.value, point.value, following.value)
+        )
+        (dropped if spike else kept).append(point)
+    return kept, dropped
 
 
 def validate_prices(closes: Sequence[Point], splits: Sequence[Point]) -> str | None:
@@ -99,6 +120,8 @@ def validate_prices(closes: Sequence[Point], splits: Sequence[Point]) -> str | N
 def validate_fx(rates: Sequence[Point]) -> str | None:
     if not rates:
         return "no data from provider"
+    if len(rates) < MIN_FX_ROWS:
+        return f"fewer than {MIN_FX_ROWS} rate rows"
     structural = _ascending_and_positive(rates, "rate")
     if structural:
         return structural

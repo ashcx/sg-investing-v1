@@ -39,7 +39,13 @@ from sg_investing.models import (
     Status,
 )
 from sg_investing.universe import build_security
-from sg_investing.validate import is_stale, validate_fx, validate_prices
+from sg_investing.validate import (
+    MAX_DROPPED_SPIKES,
+    is_stale,
+    validate_fx,
+    validate_prices,
+    without_spikes,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Sequence
@@ -106,7 +112,7 @@ def _chunks[T](items: Sequence[T], size: int) -> Iterable[Sequence[T]]:
 
 
 class Restored(NamedTuple):
-    """Provider rows turned back into what traded: unadjusted and aligned to trading days."""
+    """Provider rows turned back into what traded, before bad ticks and dates are dealt with."""
 
     closes: list[Point]
     splits: list[Point]
@@ -123,17 +129,18 @@ def restore(
     """Reverse the provider's split adjustment. `known_*` are stored rows the new rows extend."""
     bars = dedupe_by_date(trim_after(raw.closes, cutoff))
     days = sorted({p.date for p in bars} | set(known_days))
-    splits = snap_to_trading_days(
-        dedupe_by_date(
-            Point(p.date, snap_split_ratio(p.value)) for p in trim_after(raw.splits, cutoff)
-        ),
-        days,
-        operator.mul,
-    )
+    ratios = (Point(p.date, snap_split_ratio(p.value)) for p in trim_after(raw.splits, cutoff))
+    splits = snap_to_trading_days(dedupe_by_date(ratios), days, operator.mul)
     every_split = merge_points(known_splits, splits)
     paid = unadjust(dedupe_by_date(trim_after(raw.dividends, cutoff)), every_split, scale)
-    dividends = snap_to_trading_days((p for p in paid if p.value > 0), days, operator.add)
+    dividends = [p for p in paid if p.value > 0]
     return Restored(unadjust(bars, every_split, scale), splits, dividends)
+
+
+def _spike_problem(dropped: Sequence[Point]) -> str | None:
+    if len(dropped) > MAX_DROPPED_SPIKES:
+        return f"{len(dropped)} isolated price spikes, the first on {dropped[0].date}"
+    return None
 
 
 def canonicalise(entry: ConfigEntry, raw: RawHistory, cutoff: date) -> Published | Exclusion:
@@ -141,11 +148,16 @@ def canonicalise(entry: ConfigEntry, raw: RawHistory, cutoff: date) -> Published
     if raw.meta is None:
         return Exclusion(entry.symbol, "no metadata from provider")
     currency, scale = major_currency(raw.meta.currency)
-    closes, splits, dividends = restore(raw, cutoff, scale)
-    problem = validate_prices(closes, splits)
+    restored = restore(raw, cutoff, scale)
+    closes, dropped = without_spikes(restored.closes, restored.splits)
+    problem = _spike_problem(dropped) or validate_prices(closes, restored.splits)
     if problem:
         return Exclusion(entry.symbol, problem)
-    events = to_events(splits, dividends)
+    if dropped:
+        log.info("%s: dropped isolated spikes on %s", entry.symbol, [str(p.date) for p in dropped])
+    days = [p.date for p in closes]
+    dividends = snap_to_trading_days(restored.dividends, days, operator.add)
+    events = to_events(restored.splits, dividends)
     check = total_return(raw.adjcloses, closes[0].date, closes[-1].date)
     security = build_security(entry, raw.meta, currency, closes, events, check)
     if isinstance(security, Exclusion):
@@ -165,12 +177,18 @@ def apply_tail(
     stored_splits = split_points(stored_events)
     stored_days = [p.date for p in stored_closes]
     tail = restore(raw, cutoff, scale, stored_days, stored_splits)
+    every_split = merge_points(stored_splits, tail.splits)
+    closes, dropped = without_spikes(merge_points(stored_closes, tail.closes), every_split)
+    problem = _spike_problem(dropped)
+    if problem:
+        return Refetch(problem)
+    tail_dividends = snap_to_trading_days(tail.dividends, [p.date for p in closes], operator.add)
 
     overlap = bool(set(stored_days).intersection(p.date for p in tail.closes))
     new_splits = {p.date for p in tail.splits} - {p.date for p in stored_splits}
     mismatches = (
         ("price", first_mismatch(stored_closes, tail.closes)),
-        ("dividend", first_mismatch(dividend_points(stored_events), tail.dividends)),
+        ("dividend", first_mismatch(dividend_points(stored_events), tail_dividends)),
         ("split", first_mismatch(stored_splits, tail.splits)),
     )
     for label, day in mismatches:
@@ -179,8 +197,7 @@ def apply_tail(
     if new_splits and not overlap:
         return Refetch("new split with no overlapping rows to reconcile it")
 
-    closes = merge_points(stored_closes, tail.closes)
-    events = merge_events(stored_events, to_events(tail.splits, tail.dividends))
+    events = merge_events(stored_events, to_events(tail.splits, tail_dividends))
     problem = validate_prices(closes, split_points(events))
     if problem:
         return Refetch(problem)

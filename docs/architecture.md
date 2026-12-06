@@ -38,7 +38,15 @@ The dataset stores observed facts. It never stores derived values.
   its rate is exactly 1.
 
 All decimals are plain strings with no exponent, for example `123.4567`.
-Prices and dividends keep up to 6 decimal places. FX rates keep up to 6.
+Prices and dividends keep up to 6 decimal places and at most 7 significant
+digits, which is all the precision Yahoo stores. FX rates keep up to 6
+decimal places. Split ratios keep up to 10, so a 1-for-3 reverse split is
+`0.3333333333`.
+
+An event dated on a day the security did not trade (an illiquid SGX trust
+going ex-dividend on a day with no trades) is stored on the next trading
+day, and events that land on the same day are combined. The engine only
+pays dividends and applies splits on trading days, so this loses nothing.
 
 ### 1.2 Storage layout (`data` branch root)
 
@@ -92,15 +100,27 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
 }
 ```
 
-- `type` is one of `stock`, `etf`, `reit` or `fund`.
-- `country` is the listing country: `US`, `SG` or `GB`.
+- `type` is one of `stock`, `etf`, `reit` or `fund`. It follows Yahoo's quote
+  type (`EQUITY` is `stock`, `ETF` is `etf`, `MUTUALFUND` is `fund`), with two
+  refinements. A symbol whose `groups` contain `us_etf`, `ucits_etf` or
+  `sgx_etf` is an `etf` even when Yahoo calls it an equity (exchange-traded
+  commodities such as SGLN.L). An SGX `EQUITY` whose name contains the word
+  REIT or Trust is a `reit`. Any other quote type is excluded.
+- `country` is the listing country: `US`, `SG` or `GB`. Symbols with no suffix
+  are `US`, `.SI` is `SG` and `.L` is `GB`. Any other suffix (for example
+  `.SW`) is not supported and the symbol is excluded.
+- `exchange` is `SGX` for `.SI`, `LSE` for `.L`, and Yahoo's exchange name
+  (`NasdaqGS`, `NYSE`, ...) for US listings.
 - `withholding` is the dividend withholding rate for a Singapore individual:
   `0.30` for US listings and `0` for SGX and LSE (Irish UCITS) listings.
 - `distribution` is `accumulating` if the security never paid a dividend in
   its stored history, otherwise `distributing`.
 - `check` records the provider's own dividend-and-split-adjusted total return
   over `[from, to]`, as `adjclose(to) / adjclose(from) - 1`. The data check
-  compares the engine against it (section 4).
+  compares the engine against it (section 4). In the trimmed test fixtures
+  (`fixture` command) `check` is `null`, because the provider return for the
+  shorter window cannot be recomputed offline. The data check skips a null
+  `check`.
 
 ### 1.5 `Status`
 
@@ -114,6 +134,10 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
   "excluded": [ { "symbol": "XYZ.SI", "reason": "fewer than 20 trading days" } ]
 }
 ```
+
+`generated_at` is the time of the last run that changed any file. A run that
+changes nothing leaves every file, `status.json` included, byte-identical.
+`last_price_date` is the newest `last_date` of any published security.
 
 ## 2. Engine
 
@@ -231,11 +255,27 @@ rate, and adds note `start_adjusted`. If no such date exists on or before
 The update job runs every weekday after the US close:
 
 1. Fetch the last 30 days of prices and actions for every universe symbol in
-   batched requests, plus every FX pair.
+   batched requests, plus every FX pair. A symbol whose last stored row is
+   older than 23 days starts its window 7 days before that row, so the window
+   always overlaps stored rows. A row is only taken once its day is settled
+   (22:00 UTC the same day, after the US close), so a half-finished bar is
+   never stored. Yahoo quotes some LSE listings in pence (`GBp`). The quote
+   unit is only visible in per-symbol metadata, so the job fetches metadata
+   for every symbol whose stored currency is `GBP` and divides prices and
+   dividends by 100.
 2. Convert to canonical form using stored splits plus any new split.
-3. Compare the overlap with stored rows. A mismatch above 0.5% means the
-   provider restated history, and that symbol's full history is fetched
-   again. This is rare.
+3. Compare the overlap with stored rows. A mismatch above 0.5% in a close, a
+   dividend or a split ratio means the provider restated history, and that
+   symbol's full history is fetched again. This is rare. A new split in the
+   window is reconciled the same way: the window is unadjusted with the old
+   and new splits, and when it then matches stored rows the split is simply
+   appended. When it does not match, or there is no overlap to compare, the
+   full history is fetched. A failed fetch for a published symbol keeps its
+   stored data. Staleness removes it if the provider stays silent.
+   Symbols that are in the universe file but not published (new, or excluded
+   earlier) are fetched in full on every run, so an exclusion heals itself.
+   `check` is extended by chaining the stored return with the provider
+   `adjclose` ratio over the window, which later events cannot change.
 4. Append new rows, validate, run the data checks, and commit to `data`.
 5. Build the site from `main` plus `data` and deploy it to Pages.
 
@@ -247,15 +287,28 @@ nothing uses Git LFS or a second host.
 For every published security:
 
 - Dates strictly ascending; closes positive; no gap above 30 calendar days
-  inside the history, except for documented trading halts.
-- Every one-day move above 40% is explained by a split on that date.
+  inside the history, except for documented trading halts (there are none
+  yet, so a security with such a gap is excluded).
+- A split on a date must show in the prices: the move across the split date,
+  multiplied by the split ratio, stays within a factor of 1.7. Otherwise the
+  split is spurious or part of a spin-off the engine cannot model, and the
+  security is excluded.
+- A close at least 3 times (or at most a third of) the previous close that
+  the next close undoes to within 15% is a bad tick. The pipeline drops that
+  one row. A security with more than 3 such rows is excluded. This rule
+  skips closes below 0.10 in native currency, where one tick can double the
+  price. An ordinary one-day move above 40% with no split (a profit warning,
+  a takeover bid) is real and is not an error. Applied to the 2000 to 2026
+  Yahoo history, a blanket 40% rule would exclude 460 of 1250 securities,
+  among them AAPL (down 52% on 2000-09-29) and AIG (2008).
 - **Total-return check.** The engine replays one buy on `check.from`, with
   dividends reinvested and no withholding, to `check.to`. The resulting
   return must match `check.provider_total_return` within 2% of
   (1 + return). This proves the prices, splits, dividends and unadjustment
   together.
-- `last_date` within 5 trading days of `status.last_price_date` for active
+- `last_date` within 5 weekdays of `status.last_price_date` for active
   securities.
+- At least 20 trading days of history, and an FX series for its currency.
 
 A security that fails a check leaves `universe.json` and is listed in
 `status.excluded`, so the interface never offers broken data.
