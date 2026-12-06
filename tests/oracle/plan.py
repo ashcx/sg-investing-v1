@@ -108,5 +108,5 @@ def simulate(market: Market, plan: object, options: object = ABSENT) -> dict[str
     result = replay(market, expanded["trades"], replay_options)
     if result["ok"] is False:
         return result
-    result["notes"] = ordered_notes(list(expanded["notes"]) + list(result["notes"]))  # type: ignore[arg-type]
+    result["notes"] = ordered_notes(list(expanded["notes"]) + list(result["notes"]))
     return result

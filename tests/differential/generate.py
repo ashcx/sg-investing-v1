@@ -150,7 +150,7 @@ def mixed_ledger(draw: Draw) -> Scenario:
 
 def _break_plan(draw: Draw) -> Scenario:
     scenario = draw.rng.choice([one_time, recurring])(draw)
-    plan = dict(scenario["plan"])  # type: ignore[arg-type]
+    plan = dict(scenario["plan"])
     mutation = draw.rng.choice(
         [
             ("end", str(date.fromisoformat(plan["start"]) - timedelta(days=3))),
@@ -195,12 +195,12 @@ TRADE_BREAKS: list[tuple[str, object]] = [
 
 def _break_ledger(draw: Draw) -> Scenario:
     scenario = ledger(draw, 0.5)
-    trades = [dict(t) for t in scenario["trades"]]  # type: ignore[union-attr]
+    trades = [dict(t) for t in scenario["trades"]]
     choice = draw.rng.randint(0, 5)
     if choice == 0:
         scenario["trades"] = []
     elif choice == 1:
-        scenario["options"] = {k: v for k, v in scenario["options"].items() if k != "end"}  # type: ignore[union-attr]
+        scenario["options"] = {k: v for k, v in scenario["options"].items() if k != "end"}
     elif choice == 2:
         trades.insert(0, {**trades[0], "side": "sell", "shares": "999999"})
         trades[0].pop("amountSgd", None)

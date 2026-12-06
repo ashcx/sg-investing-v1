@@ -43,8 +43,8 @@ def _run_engine(scenarios: list[dict[str, object]]) -> list[dict[str, object]]:
 def _run_oracle(market: object, scenario: dict[str, object]) -> dict[str, object]:
     options = scenario.get("options", ABSENT)
     if scenario["kind"] == "simulate":
-        return simulate(market, scenario["plan"], options)  # type: ignore[arg-type]
-    return replay(market, scenario["trades"], options)  # type: ignore[arg-type]
+        return simulate(market, scenario["plan"], options)
+    return replay(market, scenario["trades"], options)
 
 
 def _comparable(result: dict[str, object]) -> dict[str, object]:
@@ -53,7 +53,7 @@ def _comparable(result: dict[str, object]) -> dict[str, object]:
         return {key: result.get(key) for key in ("ok", *CONTEXT_KEYS)}
     out = {key: value for key, value in result.items() if key != "annualReturn"}
     notes = result["notes"]
-    out["notes"] = [{key: n.get(key) for key in CONTEXT_KEYS} for n in notes]  # type: ignore[union-attr]
+    out["notes"] = [{key: n.get(key) for key in CONTEXT_KEYS} for n in notes]
     return out
 
 
@@ -66,7 +66,7 @@ def _difference(oracle: dict[str, object], engine: dict[str, object]) -> str | N
         return "; ".join(parts)
     if oracle["ok"]:
         a, b = oracle["annualReturn"], engine["annualReturn"]
-        if (a is None) != (b is None) or (a is not None and abs(a - b) > 1e-6):  # type: ignore[operator]
+        if (a is None) != (b is None) or (a is not None and abs(a - b) > 1e-6):
             return f"annualReturn: oracle={a} engine={b}"
     return None
 
@@ -74,7 +74,7 @@ def _difference(oracle: dict[str, object], engine: dict[str, object]) -> str | N
 def _symbols(scenarios: list[dict[str, object]]) -> set[str]:
     items = []
     for s in scenarios:
-        items += [s["plan"]] if s["kind"] == "simulate" else list(s["trades"])  # type: ignore[arg-type]
+        items += [s["plan"]] if s["kind"] == "simulate" else list(s["trades"])
     return {i["symbol"] for i in items if isinstance(i, dict) and isinstance(i.get("symbol"), str)}
 
 

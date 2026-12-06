@@ -18,7 +18,7 @@ def is_decimal(value: object) -> bool:
 
 
 def is_positive(value: object) -> bool:
-    return is_decimal(value) and Decimal(value) > 0  # type: ignore[arg-type]
+    return is_decimal(value) and Decimal(value) > 0
 
 
 def is_date(value: object) -> bool:

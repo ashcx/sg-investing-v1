@@ -397,13 +397,18 @@ For every published security:
   Yahoo history, a blanket 40% rule would exclude 460 of 1250 securities,
   among them AAPL (down 52% on 2000-09-29) and AIG (2008).
 - **Total-return check.** The engine replays one buy on `check.from`, with
-  dividends reinvested and no withholding, to `check.to`. The resulting
-  return must match `check.provider_total_return` within 2% of
-  (1 + return). This proves the prices, splits, dividends and unadjustment
-  together.
+  dividends reinvested and no withholding, to `check.to`, in the security's
+  own currency (FX held at 1, since the provider return is in that
+  currency). The resulting return must match `check.provider_total_return`
+  within 2% of (1 + return). This proves the prices, splits, dividends and
+  unadjustment together. Securities whose `check` is null are skipped.
 - `last_date` within 5 weekdays of `status.last_price_date` for active
   securities.
 - At least 20 trading days of history, and an FX series for its currency.
+- `first_date` and `last_date` match the price file, and every non-SGD
+  currency in the universe has a parseable FX file.
+
+`npm run check-data -- <serving-data-dir>` runs these checks.
 
 A security that fails a check leaves `universe.json` and is listed in
 `status.excluded`, so the interface never offers broken data.
