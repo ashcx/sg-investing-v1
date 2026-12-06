@@ -1,0 +1,19 @@
+{
+  "name": "sg-invest",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test --test-reporter=spec tests/engine/",
+    "check-data": "node tools/check-data.mjs",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
+  }
+}
