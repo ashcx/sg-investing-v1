@@ -1,0 +1,19 @@
+// Calendar helpers on ISO strings. No financial rules live here.
+const pad = (n) => String(n).padStart(2, '0');
+
+export const monthOf = (iso) => iso.slice(0, 7);
+
+export function lastDayOfMonth(ym) {
+  const [year, month] = ym.split('-').map(Number);
+  return `${ym}-${pad(new Date(Date.UTC(year, month, 0)).getUTCDate())}`;
+}
+
+export function shiftMonths(ym, delta) {
+  const [year, month] = ym.split('-').map(Number);
+  const index = year * 12 + (month - 1) + delta;
+  return `${Math.floor(index / 12)}-${pad((index % 12) + 1)}`;
+}
+
+export function daysBetween(a, b) {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}

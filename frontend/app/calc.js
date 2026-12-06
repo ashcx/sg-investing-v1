@@ -1,0 +1,84 @@
+import { runLedger, runPlan } from '../engine/index.js';
+import { catalog, ensureMarket } from './data.js';
+import { lastDayOfMonth, monthOf } from './dates.js';
+import { addAmounts, amountOf, inputs } from './state.js';
+
+const BROKEN = { ok: false, code: 'invalid_input', message: 'The calculation could not run.' };
+
+/** The engine should never throw, but the interface must not break if it does. */
+function safely(run) {
+  try {
+    return run();
+  } catch (error) {
+    console.error(error);
+    return BROKEN;
+  }
+}
+
+export function endDate() {
+  const latest = catalog.status.last_price_date;
+  return inputs.to >= monthOf(latest) ? latest : lastDayOfMonth(inputs.to);
+}
+
+export function planFor(symbol, start = `${inputs.from}-01`) {
+  const amount = amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount);
+  if (inputs.mode === 'once') return { symbol, start, end: endDate(), initialSgd: amount };
+  return {
+    symbol,
+    start,
+    end: endDate(),
+    initialSgd: addAmounts(amount, inputs.startAmount),
+    recurring: { amountSgd: amount, every: 'month' },
+  };
+}
+
+function runOne(market, symbol, start) {
+  const result = safely(() => runPlan(market, planFor(symbol, start), {
+    reinvestDividends: inputs.reinvest,
+    applyWithholding: true,
+  }));
+  return result.ok ? result : { ...result, symbol: result.symbol ?? symbol };
+}
+
+/** Run one investment. Resolves to a Result or a Failure, and rejects only with DataLoadError. */
+export async function simulate(symbol) {
+  const market = await ensureMarket([symbol]);
+  return runOne(market, symbol);
+}
+
+/**
+ * Run several investments over the same dates. When their histories differ, everything is run again
+ * from the latest first date the engine reports, so the comparison is fair.
+ */
+export async function simulateMany(symbols) {
+  const market = await ensureMarket(symbols);
+  let runs = symbols.map((symbol) => ({ symbol, result: runOne(market, symbol) }));
+  const good = runs.filter((r) => r.result.ok);
+  const starts = new Set(good.map((r) => r.result.start));
+  let common = null;
+  if (starts.size > 1) {
+    const limiting = good.reduce((a, b) => (b.result.start > a.result.start ? b : a));
+    common = { start: limiting.result.start, symbol: limiting.symbol, count: good.length };
+    runs = runs.map((r) => (r.result.ok ? { symbol: r.symbol, result: runOne(market, r.symbol, common.start) } : r));
+  }
+  return { runs, common };
+}
+
+/** Value the user's own purchases and sales up to the latest prices. */
+export async function evaluatePortfolio(entries) {
+  const market = await ensureMarket([...new Set(entries.map((e) => e.symbol))]);
+  const trades = entries.map((e) => ({
+    date: e.date,
+    symbol: e.symbol,
+    side: e.side,
+    shares: e.shares,
+    ...(e.price ? { price: e.price } : {}),
+    ...(e.fees ? { fees: e.fees } : {}),
+  }));
+  trades.sort((a, b) => a.date.localeCompare(b.date) || (a.side === b.side ? 0 : a.side === 'buy' ? -1 : 1));
+  return safely(() => runLedger(market, trades, {
+    end: catalog.status.last_price_date,
+    reinvestDividends: false,
+    applyWithholding: true,
+  }));
+}
