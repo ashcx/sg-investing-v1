@@ -35,8 +35,12 @@ function positive(value) {
   return isDecimalText(value) && new Dec(value).gt(0);
 }
 
+function given(trade, key) {
+  return trade[key] !== undefined && trade[key] !== null;
+}
+
 function amountError(trade) {
-  const has = (key) => trade[key] !== undefined;
+  const has = (key) => given(trade, key);
   if (trade.side === 'sell' && has('amountSgd')) return 'a sell takes shares, not amountSgd';
   if (has('amountSgd')) {
     if (has('shares') || has('price') || has('fees')) return 'amountSgd excludes shares, price and fees';
@@ -57,7 +61,7 @@ function tradeError(trade) {
 }
 
 function entryOf(trade, seq) {
-  const decimal = (key) => (trade[key] === undefined ? null : new Dec(trade[key]));
+  const decimal = (key) => (given(trade, key) ? new Dec(trade[key]) : null);
   return {
     seq,
     date: trade.date,
@@ -66,7 +70,7 @@ function entryOf(trade, seq) {
     amountSgd: decimal('amountSgd'),
     shares: decimal('shares'),
     price: decimal('price'),
-    fees: trade.fees === undefined ? new Dec(0) : new Dec(trade.fees),
+    fees: decimal('fees') ?? new Dec(0),
   };
 }
 

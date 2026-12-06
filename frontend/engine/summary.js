@@ -43,7 +43,7 @@ function annualReturn(book, end, value) {
 }
 
 /** Builds the public Result from a finished replay. */
-export function summarize(book, { start, end, notes, value, series, maxDrawdown }) {
+export function summarize(book, { start, end, buys, notes, value, series, maxDrawdown }) {
   const investedSgd = money(book.investedSgd);
   const valueSgd = money(value);
   const grossSgd = money(book.grossSgd);
@@ -52,6 +52,7 @@ export function summarize(book, { start, end, notes, value, series, maxDrawdown 
     ok: true,
     start,
     end,
+    buys,
     investedSgd,
     valueSgd,
     gainSgd: difference(valueSgd, investedSgd),

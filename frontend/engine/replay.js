@@ -190,5 +190,6 @@ export function replay(market, trades, options) {
   if (opts.end > end) notes.push(note('end_adjusted', `Valued on ${end}, the last trading day on or before ${opts.end}.`, { date: end }));
   const walked = walk(book, days, executed);
   if (!walked.ok) return walked;
-  return summarize(book, { start: executed[0].day, end, notes, ...walked });
+  const buys = executed.filter((trade) => trade.side === 'buy').length;
+  return summarize(book, { start: executed[0].day, end, buys, notes, ...walked });
 }

@@ -17,25 +17,33 @@ const flat = buildMarket({ securities: [{ symbol: 'S', currency: 'SGD', prices: 
 const dates = (expanded) => expanded.trades.map((t) => [t.date, t.amountSgd]);
 
 describe('plan expansion', () => {
-  it('buys initialSgd on start and the recurring amount on the first day of each later month', () => {
+  it('buys the recurring amount on start and on the first day of each later month, plus initialSgd on start', () => {
     const plan = { symbol: 'S', start: '2020-01-15', end: '2020-04-01', initialSgd: '1000', recurring: { amountSgd: '100', every: 'month' } };
     assert.deepEqual(dates(assertOk(expandPlan(flat, plan))), [
-      ['2020-01-15', '1000'], ['2020-02-01', '100'], ['2020-03-01', '100'], ['2020-04-01', '100'],
+      ['2020-01-15', '1100'], ['2020-02-01', '100'], ['2020-03-01', '100'], ['2020-04-01', '100'],
     ]);
+  });
+
+  it('makes one buy of initialSgd without recurring', () => {
+    const plan = { symbol: 'S', start: '2020-01-15', end: '2020-12-31', initialSgd: '1000' };
+    assert.deepEqual(dates(assertOk(expandPlan(flat, plan))), [['2020-01-15', '1000']]);
   });
 
   it('uses calendar quarters and years', () => {
     const quarter = { symbol: 'S', start: '2020-02-10', end: '2021-01-01', initialSgd: '0', recurring: { amountSgd: '5', every: 'quarter' } };
-    assert.deepEqual(dates(assertOk(expandPlan(flat, quarter))), [['2020-04-01', '5'], ['2020-07-01', '5'], ['2020-10-01', '5'], ['2021-01-01', '5']]);
+    assert.deepEqual(dates(assertOk(expandPlan(flat, quarter))), [
+      ['2020-02-10', '5'], ['2020-04-01', '5'], ['2020-07-01', '5'], ['2020-10-01', '5'], ['2021-01-01', '5'],
+    ]);
     const year = { ...quarter, start: '2020-01-01', end: '2022-06-30', recurring: { amountSgd: '5', every: 'year' } };
-    assert.deepEqual(dates(assertOk(expandPlan(flat, year))), [['2021-01-01', '5'], ['2022-01-01', '5']]);
+    assert.deepEqual(dates(assertOk(expandPlan(flat, year))), [['2020-01-01', '5'], ['2021-01-01', '5'], ['2022-01-01', '5']]);
   });
 
-  it('invests the initial sum plus the amount per executed period', () => {
+  it('makes 12 buys for a monthly plan from January to December', () => {
     const plan = { symbol: 'S', start: '2020-01-15', end: '2020-12-31', initialSgd: '1000', recurring: { amountSgd: '100', every: 'month' } };
     const result = assertOk(simulate(flat, plan));
-    assert.equal(result.investedSgd, '2100.00');
-    assert.equal(result.valueSgd, '2100.00');
+    assert.equal(result.buys, 12);
+    assert.equal(result.investedSgd, '2200.00');
+    assert.equal(result.valueSgd, '2200.00');
     assert.equal(result.start, '2020-01-15');
     assert.equal(result.end, '2020-12-31');
   });

@@ -28,7 +28,7 @@ function planError(plan) {
   return null;
 }
 
-/** First day of each period that begins after `start`, up to `end`. */
+/** First day of each period that begins after the one containing `start`, up to `end`. */
 function periodStarts(start, end, every) {
   const step = PERIOD_MONTHS[every];
   const [year, month] = start.split('-').map(Number);
@@ -69,12 +69,10 @@ export function expandPlan(market, plan) {
   const resolved = resolveStart(market, plan);
   if (!resolved.ok) return resolved;
   const buy = (date, amountSgd) => ({ date, symbol: plan.symbol, side: 'buy', amountSgd });
-  const trades = new Dec(plan.initialSgd).gt(0) ? [buy(resolved.start, plan.initialSgd)] : [];
-  if (plan.recurring) {
-    for (const date of periodStarts(resolved.start, plan.end, plan.recurring.every)) {
-      trades.push(buy(date, plan.recurring.amountSgd));
-    }
-  }
+  if (!plan.recurring) return { ok: true, trades: [buy(resolved.start, plan.initialSgd)], notes: resolved.notes };
+  const { amountSgd, every } = plan.recurring;
+  const trades = [buy(resolved.start, new Dec(plan.initialSgd).plus(amountSgd).toFixed())];
+  for (const date of periodStarts(resolved.start, plan.end, every)) trades.push(buy(date, amountSgd));
   return { ok: true, trades, notes: resolved.notes };
 }
 

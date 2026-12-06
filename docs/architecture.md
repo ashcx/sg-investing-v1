@@ -183,7 +183,8 @@ date and is required.
 
 **Validation.** Input decimals are strings of digits with an optional
 fraction (`^\d+(\.\d+)?$`): no sign, no exponent. Dates are real calendar
-dates written `YYYY-MM-DD`. Checks run in this order and the first failure
+dates written `YYYY-MM-DD`. A trade's `amountSgd`, `shares`, `price` or
+`fees` set to `null` counts as not given. Checks run in this order and the first failure
 wins:
 
 1. `options` must be an object or absent. `reinvestDividends` and
@@ -260,6 +261,7 @@ wins:
 ```js
 Result = { ok: true,
   start, end,                         // first executed trade's day and valuation date
+  buys,                               // number of executed buy trades (an integer)
   investedSgd, valueSgd, gainSgd,     // invested = total SGD paid in by buys
   totalReturn,                        // valueSgd / investedSgd - 1 (null if invested is 0)
   annualReturn,                       // XIRR of SGD flows, a number (null when undefined)
@@ -327,10 +329,15 @@ object whose `amountSgd` is above 0 and whose `every` is a listed period;
 and it invests something (`initialSgd` above 0 or `recurring` present).
 Then the symbol must be in the market (`unknown_symbol`).
 
-A plan expands to buys: `initialSgd` (when > 0) on `start`, plus
-`recurring.amountSgd` on the first calendar day of each later period (the
-calendar month, the quarter starting January, April, July or October, or
-the year) up to `end`. Each buy then resolves to a trading day by rule 1.
+A plan expands to buys. With `recurring`, it buys `recurring.amountSgd` on
+`start` and on the first calendar day of each later period (the calendar
+month, the quarter starting January, April, July or October, or the year)
+up to `end`, so a monthly plan from January to December makes 12 buys.
+`initialSgd` (when > 0) adds to the buy on `start`: that trade's amount is
+`initialSgd` + `recurring.amountSgd`. Without `recurring`, the plan is one
+buy of `initialSgd` on `start`. `buys` in the result counts executed buy
+trades after this merge and after rule 1 drops any.
+Each buy then resolves to a trading day by rule 1.
 The plan's first eligible date is the first trading day on which an FX
 rate exists. If the security has no price on or before `end`, the plan
 fails with `no_price_data`; if the first eligible date is missing or after

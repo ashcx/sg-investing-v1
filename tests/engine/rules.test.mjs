@@ -18,6 +18,7 @@ describe('rule 1: trading days', () => {
     const result = assertOk(replay(usdMarket(), trades, END));
     assert.deepEqual(noteCodes(result), [['trade_after_end', 'AAA', '2024-01-09']]);
     assert.equal(result.investedSgd, '13.00');
+    assert.equal(result.buys, 1);
   });
 
   it('fails with no_price_data when every trade is dropped', () => {
@@ -28,6 +29,7 @@ describe('rule 1: trading days', () => {
     const trades = [sell('2024-01-05', { shares: '5' }), buy('2024-01-04', { shares: '5' })];
     const result = assertOk(replay(usdMarket(), trades, END));
     assert.equal(result.holdings.length, 0);
+    assert.equal(result.buys, 1);
     assert.equal(result.cashSgd, '74.25');
   });
 });
