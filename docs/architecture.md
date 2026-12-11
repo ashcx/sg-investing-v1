@@ -129,7 +129,11 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
   country: no source-country field is stored, so LSE surfaces state that the
   country the dividend income comes from is unknown (Sprint 20 probe).
 - `distribution` is `accumulating` if the security never paid a dividend in
-  its stored history, otherwise `distributing`.
+  its stored history, otherwise `distributing`. Surfaces label the
+  accumulating value as inferred (no dividends were paid in the stored
+  history), because absence in stored history is not documented payout
+  policy. Dividends are credited on the ex-date in this model and no
+  pay-date field is stored, so surfaces make no pay-date timing claim.
 - `check` records the provider's own dividend-and-split-adjusted total return
   over `[from, to]`, as `adjclose(to) / adjclose(from) - 1`. `[from, to]` is
   the part of the published window the provider's adjclose series actually

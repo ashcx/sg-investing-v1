@@ -1,0 +1,29 @@
+S20-T2 ex-date crediting and inferred accumulating status
+Date: 2026-12-11
+Change: tax.js gains DIVIDEND_TIMING_TEXT ("Dividends are credited on the ex-date in
+this model. No pay date is stored, so we do not claim pay-date timing."), payoutText,
+and dividendTimingText as the single wording source.
+- Preview (search.js): distributing shows timing line; accumulating shows
+  "Payout type: accumulating (inferred, because no dividends were paid in the stored
+  dividend history)."
+- Result (result-card.js): assumptions carry dividendTimingText; accumulating fact
+  detail reads "Inferred accumulating: no dividends were paid in the stored dividend
+  history." (replaces "keeps its dividends inside its price").
+- About: "counted when they were paid" removed, replaced with the timing text plus an
+  explicit inferred-accumulating bullet; preview description updated.
+- messages.js dividend_double_count: "also paid one automatically" becomes
+  "also credits one automatically on the ex-date".
+- Architecture 1.4 distribution bullet records inferred labelling and ex-date crediting.
+Scope note: portfolio-form manual-dividend warning still says the price data "pays"
+the same dividend; it is outside the T2 file list and describes same-day overlap, not
+a payment date. Left unchanged to keep T2 to its listed surfaces.
+Engine untouched.
+
+Verify:
+  npm run lint -> exit 0
+  npx playwright test tests/e2e/tax.spec.mjs tests/e2e/discovery.spec.mjs
+    tests/e2e/hybrid.spec.mjs -> 27 passed (2.5m)
+  New specs: distributing QQQ preview+result name ex-date crediting with no
+  "counted when they were paid"; accumulating CSPX.L preview, facts, and assumptions
+  all labelled inferred with stored-history wording.
+Next: T3 Irish source-country honesty (probe already recorded at entry).

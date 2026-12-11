@@ -7,7 +7,7 @@ import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeNotes } from './messages.js';
 import { nameOf } from './names.js';
 import { amountOf, snapshotInputs } from './state.js';
-import { withholdingText } from './tax.js';
+import { dividendTimingText, withholdingText } from './tax.js';
 import { hint, noteList } from './ui.js';
 
 function startText(result, snap) {
@@ -45,7 +45,7 @@ function fact(label, value, detail, explanation) {
 function dividendDetail(symbol, { taxSgd, netSgd }) {
   if (Number(taxSgd) > 0) return `after ${sgd(taxSgd)} tax`;
   if (Number(netSgd) === 0 && catalog.bySymbol.get(symbol)?.distribution === 'accumulating') {
-    return 'This fund keeps its dividends inside its price.';
+    return 'Inferred accumulating: no dividends were paid in the stored dividend history.';
   }
   return 'no tax taken off';
 }
@@ -70,6 +70,7 @@ function assumptions(symbol, snap) {
     : 'Prices are already in Singapore dollars.';
   const lines = [
     snap.reinvest ? 'Dividends are reinvested, so they buy more of the same investment.' : 'Dividends are kept as cash and not reinvested.',
+    dividendTimingText(security),
     tax,
     'No broker fees or platform charges.',
     money,

@@ -1,6 +1,6 @@
 import { longDate } from './format.js';
 import { POPULAR, cleanName, popularLabel } from './popular.js';
-import { withholdingText } from './tax.js';
+import { DIVIDEND_TIMING_TEXT, payoutText, withholdingText } from './tax.js';
 
 function score(security, query, isinQuery) {
   const symbol = security.symbol.toLowerCase();
@@ -41,7 +41,8 @@ export function coverageLines(security) {
       ? `Total-return check: checked ${longDate(security.check.from)} to ${longDate(security.check.to)}`
       : 'Total-return check: none on file (not checked)',
     withholdingText(security),
-    `Payout type: ${security.distribution}`,
+    payoutText(security),
+    ...(security.distribution === 'accumulating' ? [] : [DIVIDEND_TIMING_TEXT]),
     security.isin ? `ISIN: ${security.isin}` : 'No ISIN on file. Search by symbol or name still works.',
   ];
 }

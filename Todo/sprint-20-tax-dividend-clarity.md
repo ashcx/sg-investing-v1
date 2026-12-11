@@ -31,7 +31,7 @@ Sprint 15 provides the engine and result surface. Sprint 16 freezes the publishe
   - Accept: **Given** QQQ, D05.SI, and VUSA.L in results, preview, and About, **when** each surface renders, **then** withholding shows 30%, 0%, and 0% with the basis stated in plain words and identical across surfaces.
   - Verify: `npm run e2e` → exit 0, tax-surfacing specs pass for all three securities
   - Evidence: `docs/sprint-evidence/sprint-20/t1.txt`
-- [ ] **S20-T2 — Label ex-date crediting and inferred accumulating status** (route: feature)
+- [x] **S20-T2 — Label ex-date crediting and inferred accumulating status** (route: feature)
   - Files: `frontend/app/result-card.js`, `frontend/app/views/about.js`, `frontend/app/messages.js`, `docs/architecture.md`
   - Shape: Dividend notes state dividends are credited on the ex-date in this model (no pay-date field is stored). Accumulating status is labelled inferred (no stored dividend history) wherever payout type is shown, including preview.
   - Accept: **Given** a distributing result with dividends and an accumulating security result, **when** each renders, **then** distributing results name ex-date crediting and accumulating results say no dividends were paid in stored history, with no pay-date claim anywhere.
@@ -81,3 +81,7 @@ Status set to in-progress. Bootstrap: `.venv` (Python 3.12.3, pytest 9.2.0, ruff
 ### 2026-12-11 — S20-T1 done
 
 New `frontend/app/tax.js` `withholdingText` is the single withholding sentence used in preview, result assumptions, and compare. QQQ shows 30% US basis, D05.SI 0% Singapore basis, VUSA.L 0% London basis with source country unknown. Lint exit 0; targeted Playwright (tax, discovery, compare, hybrid) 29 passed. Evidence: `docs/sprint-evidence/sprint-20/t1.txt`. Next: T2.
+
+### 2026-12-11 — S20-T2 done
+
+Distributing surfaces now state ex-date crediting and that no pay date is stored; accumulating surfaces (preview, facts, assumptions) say inferred because no dividends were paid in the stored history. About no longer claims dividends are counted when paid. Lint exit 0; targeted Playwright (tax, discovery, hybrid) 27 passed. Evidence: `docs/sprint-evidence/sprint-20/t2.txt`. Next: T3.

@@ -1,6 +1,7 @@
 import { catalog } from '../data.js';
 import { h } from '../dom.js';
 import { longDate, plural } from '../format.js';
+import { DIVIDEND_TIMING_TEXT } from '../tax.js';
 
 export const title = 'About the data';
 
@@ -37,14 +38,16 @@ export function mount(container) {
       section('How we work it out',
         h('ul', null,
           h('li', null, 'We replay what would have happened: you buy on the day you choose, at that day’s closing price.'),
-          h('li', null, 'Dividends are counted when they were paid. US-listed investments lose 30% of each dividend to tax in this simple model, as for a Singapore investor. Singapore-listed ones lose none. London-listed ones lose none in this simple model.'),
+          h('li', null, `${DIVIDEND_TIMING_TEXT} US-listed investments lose 30% of each dividend to tax in this simple model, as for a Singapore investor. Singapore-listed ones lose none. London-listed ones lose none in this simple model.`),
+          h('li', null, 'A payout type of accumulating is inferred: it means no dividends were paid in the stored history, not that fund documents say so.'),
           h('li', null, 'Everything is converted to Singapore dollars using each day’s exchange rate.'),
           h('li', null, 'The same calculation runs for every page, right here in your browser.'))),
       section('Finding an investment',
         h('p', null, 'Search accepts a symbol, a name, or a full ISIN where we hold one. '
           + 'Many investments have no ISIN on file, because our data provider does not supply one for them; '
           + 'those are still found by symbol or name. While you browse the results, a preview shows the '
-          + 'coverage span, whether the total-return check is on file, the dividend withholding, and the payout type.')),
+          + 'coverage span, whether the total-return check is on file, the dividend withholding, the payout type '
+          + '(labelled inferred when no dividends appear in the stored history), and ex-date dividend crediting.')),
       section('Kept simple on purpose',
         h('ul', null,
           h('li', null, 'Regular investing is monthly only. There is no weekly, quarterly or yearly option.'),

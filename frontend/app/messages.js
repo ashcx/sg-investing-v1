@@ -80,7 +80,7 @@ const NOTES = {
     action: null,
   }),
   dividend_double_count: (n) => ({
-    text: `You added a ${shortNameOf(n.symbol)} dividend by hand for a day our price data also paid one automatically, `
+    text: `You added a ${shortNameOf(n.symbol)} dividend by hand for a day our price data also credits one automatically on the ex-date, `
       + 'so it is counted twice here. If your statement shows only one, delete the hand-added one.',
     action: null,
   }),

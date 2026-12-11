@@ -21,3 +21,19 @@ export function withholdingText(security) {
   }
   return '0% dividend withholding in this simple model for this listing.';
 }
+
+export const DIVIDEND_TIMING_TEXT = 'Dividends are credited on the ex-date in this model. '
+  + 'No pay date is stored, so we do not claim pay-date timing.';
+
+/** Payout type from stored history only. Accumulating is inferred, never documented fact. */
+export function payoutText(security) {
+  return security?.distribution === 'accumulating'
+    ? 'Payout type: accumulating (inferred, because no dividends were paid in the stored dividend history).'
+    : 'Payout type: distributing (dividends were paid in the stored dividend history).';
+}
+
+export function dividendTimingText(security) {
+  return security?.distribution === 'accumulating'
+    ? 'No dividends were paid in the stored dividend history, so this security looks accumulating (inferred).'
+    : DIVIDEND_TIMING_TEXT;
+}
