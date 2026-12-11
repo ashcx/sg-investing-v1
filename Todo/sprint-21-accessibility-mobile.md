@@ -1,7 +1,7 @@
 ---
 sprint: 21
 name: accessibility-mobile
-status: not-started
+status: in-progress
 tier: M
 detail: full
 depends_on: [17, 18, 19, 20]
@@ -16,8 +16,8 @@ Every view is usable and legible at 320, 390, 768, 1280, and 1440 widths and at 
 
 ## Entry criteria
 
-- [ ] Sprints 17, 18, 19, and 20 verified on the integrated stack, including portfolio entry states, hybrid retention, discovery preview, and tax surfacing.
-- [ ] Baseline recorded: current axe, keyboard, and layout suite results at each width plus 200% zoom, with every violation or overflow named before fixes.
+- [x] Sprints 17, 18, 19, and 20 verified on the integrated stack, including portfolio entry states, hybrid retention, discovery preview, and tax surfacing.
+- [x] Baseline recorded: current axe, keyboard, and layout suite results at each width plus 200% zoom, with every violation or overflow named before fixes.
 
 ## Depends on
 
@@ -71,3 +71,10 @@ Legacy bar: archived `Todo/sprint-14-release-and-usability.md` US02 and `docs/ux
 ### 2026-12-11 — Planning
 
 Outline expanded at entry. Tier M because surfaces gain semantics and layout fixes without contract changes.
+
+### 2026-12-11 — Entry baseline (status in-progress)
+
+- Bootstrap: `.venv` from `pip install -e ".[dev,market-data]"` (Python 3.12.3, pytest 9.2.0, ruff 0.17.7) and `npm ci` (Node v22.23.2, Playwright 1.65.2, axe 4.14.1), both exit 0. Versions in `docs/sprint-evidence/sprint-21/baseline.txt`.
+- Baseline at 320/390/768/1280/1440: no page overflow and no axe violations in 35 view/state cells; open-dropdown and no-match dense states clean at 390/1280. At 200% zoom (halved CSS width), 384/640/720 clean, but 160/195 overflow in all 14 cells (skip link, fixed-minmax grids, min-width:auto grid items named in evidence).
+- Dense violations named before fixes: serious `color-contrast` on the dimmed retained result in pending retention at 320/768 (`.slot.is-loading` opacity 0.55), `aria-busy="true"` on the polite live slot holding retained outcomes, import preview with no live announcement or focus change, unlabelled non-scrolling `.table-wrap` with `display:none` stacked headers, and a nested chart live readout. Evidence: `docs/sprint-evidence/sprint-21/baseline.txt`, `baseline-raw.txt`, `baseline-dense.txt`.
+- Next action: T1 layout pass at all widths including 200% zoom.
