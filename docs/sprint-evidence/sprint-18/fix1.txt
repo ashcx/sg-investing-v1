@@ -1,0 +1,126 @@
+Sprint 18 gate fix round 1 - 2026-12-11
+Base head: 3ee619e9 (docs(sprint-18): record PR and green CI)
+Fix commits (oldest first):
+- 6a17ffcc fix(hybrid): calculate from the snapshot taken at run start
+- 4fb1a02f fix(hybrid): retain the previous result beside idle guidance
+- af31bcbf fix(hybrid): keep picker years in sync with exact dates
+- 357b014f fix(hybrid): show a plain error for a date that does not exist
+- 5751ad68 fix(portfolio): make import confirmation transactional
+- b57828d4 chore(hybrid): deslop the gate fix diff
+Diff vs base: 12 files, 298 insertions, 96 deletions. frontend/engine and src diff is 0 lines.
+
+1. Label race (gate18A probe race-label)
+   Before, all 3 attempts: label said "Calculated from S$10,000 once into DBS" while the
+   headline said "S$20,000 put into DBS Group Holdings Ltd ... worth S$94,067"
+   (labelSays10000DBS=true headlineSays20000=true).
+   Fix: createLiveSlot takes a snapshot() at run start and passes that one immutable
+   snapshot to inputsLabel, compute and render. snapshotInputs() in state.js freezes the
+   shared inputs. calc.js planFor/simulate/simulateMany/startDate/endDate and runOne take
+   the snapshot (defaults snapshot at synchronous call entry, before any await).
+   result-card.js and compare-result.js render from the snapshot (mode, amounts, reinvest,
+   symbols, requested start/end) instead of the shared mutable inputs. Portfolio snapshots
+   its entry list; evaluatePortfolio copies entries before its await.
+   After, all 3 attempts: label "Calculated from S$10,000 once into DBS" and headline
+   "S$10,000 put into DBS Group Holdings Ltd ... worth S$47,033"
+   (labelSays10000DBS=true headlineSays20000=false). Rerun at final head: same result.
+   New test: hybrid.spec.mjs "an edit during a pending fetch does not rewrite the inputs
+   its result was calculated from" (gated DBS route). It failed before the fix with the
+   S$20,000 headline and passes after.
+
+2. Idle retention (gate18A idle-amount, idle-range; gate18-fail p1a)
+   Before: amount=0 slot was only "Enter an amount above zero, for example 500.",
+   headlineCount 0, hasPreviousLabel false. From == To likewise discarded the result.
+   p1a: P1A_HAS_HEADLINE 0, P1A_HAD_PREVIOUS_LABELLED false.
+   Fix: live-slot idle branch shows the previous node labelled beside the guidance
+   (showPrevious with the blocked node) when a previous result exists; recovery on a
+   valid run succeeds, replaces it and clears the label. No-previous idle is unchanged.
+   After probes: amount=0 headlineCount 1, hasPreviousLabel true, label
+   "Calculated from S$10,000 once into Invesco QQQ Trust" beside the guidance; restoring
+   10000 shows the fresh headline. idle-range: headlineCount 1, hasPrevious true.
+   p1a after: P1A_HAS_HEADLINE 1, P1A_HAD_PREVIOUS_LABELLED true, recovery to S$2,500
+   clears the label (gate18-fail subset rerun at final head: 3 passed).
+   Tests: what-if.spec.mjs idle test updated to the new contract (was: headline count 0;
+   now: previous retained labelled, count 1, same headline text, recovery clears).
+   compare.spec.mjs "up to four..." updated the same way (was: table count 0 when down to
+   one investment; now: guidance visible, Previous label present, table retained).
+   New hybrid test for from == to retention and recovery.
+
+3. Picker range desync (gate18A date-before-first)
+   Before: exact 2017-06-15 left year="" (year select starts 2018); picking month 04 then
+   set the exact input to "" from the non-ISO "-04-01" and the slot showed the
+   invalid-input failure.
+   Fix: month-picker sync adds the exact-entry year to the year select when missing, and
+   read() refuses to form a month from a non-YYYY year. The exact-entry option was chosen
+   over clamping so the requested-versus-resolved disclosure survives.
+   After probe: exact=2017-06-15 month=06 year="2017" with the note "We only have Nasdaq
+   100 prices from 2 Jan 2018, so your result starts then." Month pick 04 gives
+   exact=2017-04-01 year="2017", a valid ISO date. New hybrid test covers both steps.
+
+4. Invalid exact date feedback (gate18-fail p3a; probe date-feb30)
+   Before: filling 2024-02-30 (or 2023-02-30) silently reverted to 2018-01-01 with no
+   message. p3a: P3A_PLAIN_ERROR_VISIBLE false.
+   Fix: month-picker has an inline field-error under the exact input. An invalid exact
+   entry sets "Check the date. That day does not exist, so we kept your last valid date.",
+   marks the input aria-invalid, and syncs month/year/exact back to the last valid date;
+   the result is untouched. A valid exact entry or month/year pick clears the error.
+   Note: the browser sanitises an invalid or cleared date input to "", so the two are
+   indistinguishable at the change event; both get the same guidance and both keep the
+   last valid date. Measured with an event probe on the fixture server.
+   After: probe FORM TEXT contains the error beside the restored 2018-01-01 fields.
+   p3a after: P3A_PLAIN_ERROR_VISIBLE true, P3A_RESULT_CORRUPTED false. New hybrid test
+   asserts the error text, the kept date/result, and clearing on a valid entry.
+
+5. Transactional portfolio import (gate18-fail p5)
+   Before: confirm persisted the candidate list first, so the oversell recompute failure
+   left broken storage (P5_STORED_UNCHANGED false) even though the previous holdings were
+   shown labelled.
+   Fix: import confirm now recomputes against the candidate list first
+   (tryImport in portfolio.js). Only on an ok result does it commit (persist + redraw).
+   On a failing recompute it keeps the old stored list, shows the plain error beside the
+   previous holdings via the live slot fail() path, and says the list is unchanged. A
+   data-load failure retries the same candidate instead of losing it. The entry-edit
+   path (saveOne/commit) is unchanged, as instructed.
+   After: p5 P5_STORED_UNCHANGED true, P5_HAS_PREVIOUS_LABEL true,
+   P5_HAS_PLAIN_ERROR true, headline still the previous portfolio. New hybrid test also
+   reloads the page and asserts the stored list and headline are still the previous ones.
+   Existing portfolio import success tests still pass in the full e2e run.
+
+Adversary reruns
+- Before: probe race-label, idle-amount, idle-range, date-before-first, date-feb30 and
+  gate18-fail p1a/p3a/p5 all reproduced the defects above (p1a, p3a, p5 failed as their
+  logs record).
+- After: the same probes pass as recorded per defect. gate18-fail required subset
+  (p1a|p3a|p5) rerun at the final code head: 3 passed. Full gate18-fail spec at the fix
+  head: 6 passed, 1 failed. The failure was p3b ending with "Test ended" while its own
+  logged headline, disclosure and value all matched; p3b rerun alone passed. Recorded
+  here rather than hidden; the coordinator may see the same flake.
+
+Full gates (at 5751ad68, before the deslop commit; deslop reruns below)
+- npm run lint: exit 0.
+- npm test: exit 0, 113 tests, 113 pass, 0 fail.
+- .venv/bin/python -m pytest -q: exit 0, 92 passed dots, 0 failures (summary line
+  suppressed by repo addopts, 93 collected with 1 live deselected).
+- .venv/bin/ruff check .: All checks passed. .venv/bin/ruff format --check .: 67 files
+  already formatted.
+- npm run e2e: exit 0, 73 passed (68 before this round plus 5 new hybrid tests).
+- npm run check-data -- tests/fixtures/dataset: 10 securities, 0 failures, exit 0.
+- npm run check-data -- /tmp/opencode/sg-site-check/data: 1158 securities, 1153 checks,
+  5 without a check, 0 failures, exit 0.
+Post-deslop reruns (b57828d4): npm run lint exit 0; npm test 113 pass; hybrid plus
+compare specs 17 passed; probe race-label and gate18-fail p1a/p3a/p5 rerun at this head
+pass as recorded above.
+
+Deslop and no-comments (labelled author audit)
+Nested comment-sicko spawn was refused ("Subagent depth limit reached (1)"), so both ran
+as a labelled author audit over git diff 3ee619e9..HEAD. Accepted and applied: removed
+the restating comment on snapshotInputs in state.js, and removed the explicit undefined
+argument by reordering runOne's parameters in calc.js (b57828d4). Kept with reason: the
+live-slot header lines state the snapshot invariant (why compute, render and the label
+share one snapshot), which is not restatable from the signatures alone. No other comments
+were added in the diff. Snapshot defaults in calc.js and the renderers stay because a
+default evaluates synchronously at call entry, before any await, so legacy callers still
+capture run-start inputs; the month-picker year guard stays because the year select can
+be blank before init and the requirement is to never emit a non-ISO date.
+
+Not done here, per instructions: contracts, interrogate and swarm boxes in the Todo are
+not ticked, and the sprint is not set verified.
