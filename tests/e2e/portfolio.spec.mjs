@@ -136,7 +136,7 @@ test('importing a damaged file explains the problem and keeps the current list',
   await page.locator('input[type=file]').setInputFiles({
     name: 'wrong.csv', mimeType: 'text/csv', buffer: Buffer.from('hello\nworld\n'),
   });
-  await expect(page.locator('.import-preview')).toContainText('The first line should name the columns');
+  await expect(page.locator('.import-preview')).toContainText('The first line has a column we do not know: hello.');
   await expect(rows(page)).toHaveCount(1);
 });
 
