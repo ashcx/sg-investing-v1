@@ -1,0 +1,14 @@
+Sprint 16 deslop + no-comments audit (labelled author audit)
+nested comment-sicko spawn refused: Subagent depth limit reached (1). No independent reviewer ran; this is the author audit fallback named in the sprint brief.
+scope: code diff 9508517..HEAD in src/sg_investing/canonical.py, tests/test_canonical.py, .claude/skills/verify/features/freshness.md
+
+deslop findings:
+- canonical.py: 3-line guard at the root cause (partial adjclose window); no defensive try/catch, no casts, no nesting, no new abstraction. Nothing removed.
+- tests: two behaviour tests for the guard, no comments added. Nothing removed.
+- freshness.md: factual journey record, no code comments. Nothing removed.
+
+no-comments verdicts (author audit):
+- canonical.py total_return docstring extension (4 lines): KEEP. Every public function in canonical.py carries a contract docstring; these lines state the architecture section 4 invariant (check window must equal published window) that justifies returning None, which the code alone does not show. Disclosed retained docstring, same disposition as Sprint 15.
+- all other changed hunks: no comments present. 0 deletions required.
+
+reruns after audit (no edits made): pytest tests/test_canonical.py exit 0; ruff check on both files exit 0; full check set in checks.txt ran at this code head.

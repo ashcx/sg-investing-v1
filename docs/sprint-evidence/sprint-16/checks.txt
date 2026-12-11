@@ -1,0 +1,46 @@
+Sprint 16 checks at head b363543b2fed70fa30ca40c83b4043b01ed02761 (2026-12-11T06:58:51Z), base 9508517
+
+== full check set ==
+npm run lint -> exit 0
+npm test -> 74 pass, 0 fail, exit 0
+pytest -> 76 passed, 1 deselected, exit 0 (74 Sprint-15 tests + 2 new total_return window tests)
+ruff check . -> All checks passed, exit 0
+ruff format --check . -> 57 files already formatted, exit 0
+npm run e2e -> 49 passed, exit 0
+npm run check-data -- tests/fixtures/dataset -> 10 securities, 0 failures, exit 0
+
+== required real-data gate (exit criterion) ==
+npm run check-data -- /tmp/opencode/sg-site-check/data
+
+> check-data
+> node tools/check-data.mjs /tmp/opencode/sg-site-check/data
+
+check-data: 1158 securities, 1153 total-return checks, 5 without a check, 0 failures
+CHECK_DATA_EXIT:0
+
+== dataset before/after ==
+december-source generated_at 2026-12-06T16:27:37Z last_price_date 2026-12-04 securities 1217 excluded 72
+refreshed-published generated_at 2026-12-11T06:46:41Z last_price_date 2026-12-10 securities 1158 excluded 131
+
+== exclusion cap accounting ==
+December residual at baseline: 62 failures on 1217 securities (baseline.txt)
+Refreshed failures before reconciliation: 65 on 1218 (62 + HYG, JEPI, TIP)
+Cap recomputed on refreshed count: 62/1217*1218 = 62.05 -> cap 62
+Pipeline-reconciled: 5 check-window symbols (5QY.SI, BLS.SI, DU4.SI, O08.SI, STG.SI), provider adjclose starts after first close, canonical.total_return now returns None for partial windows (commit 1109bd1)
+Excluded at gate: 60 (58 total-return differs, 2 invalid_data) <= 62 cap
+Exclusion list with reasons: docs/sprint-evidence/sprint-16/exclusions.json (the exact file passed to exclude --file)
+Published count after gate: 1158
+
+== canonical append-only contract (refreshed published dataset vs December source) ==
+prices same=22105 append_only_changed=1157 appended_rows=4532 rewritten=0 removed_files=999 new_files=1
+ removed symbols via prices: 60 ['1MZ.SI', '546.SI', '8A1.SI', '8A8.SI', 'A04.SI'] ...
+ NEW prices/SHD.SI/2026.csv
+fx same=95 append_only_changed=4 appended_rows=16 rewritten=0 removed_files=0 new_files=0
+ removed symbols via prices: 0 [] 
+events same=1120 append_only_changed=34 appended_rows=34 rewritten=3 removed_files=60 new_files=1
+ REWRITTEN events/BLS.SI.csv
+ REWRITTEN events/DU4.SI.csv
+ REWRITTEN events/STG.SI.csv
+ removed symbols via prices: 0 [] 
+ NEW events/SHD.SI.csv
+Reading: prices and fx have zero rewritten files (every changed file extends the December bytes); events has 3 rewritten files from the window-five full refetch (BLS.SI, DU4.SI, STG.SI early dividends restated by about 0.1-0.2 percent by the provider), BVA.SI events rewrite left the published set by recorded exclusion, 60 symbols removed by exclusion, SHD.SI added. No price history was rewritten and no canonical file was adjusted.
