@@ -284,8 +284,11 @@ first failure wins:
    no withholding: its gross enters `dividends.grossSgd` and its fees are
    tracked apart from tax so `netSgd = gross − tax − manual fees`. A
    manual dividend row and a market dividend event for the same payment
-   both credit; the engine does not deduplicate them, so the interface
-   must warn about that overlap. Cash rows and manual dividends dated
+   both credit; the engine does not deduplicate them. When a manual
+   dividend executes on a day an automatic dividend was actually paid for
+   the same security, the result carries note `dividend_double_count`
+   with the manual row's symbol and date, and the interface must warn
+   about that overlap. Cash rows and manual dividends dated
    after the valuation date are dropped with `trade_after_end` like any row.
 8. **Valuation.** On each day of the ledger calendar (rule 9) from the
    first executed row to the valuation date: value = Σ (shares × close +
@@ -351,8 +354,9 @@ so far, and days with a peak at or below 0 are skipped. It is 0 when the
 level never falls.
 
 XIRR solves Σ flow / (1 + r)^(days/365) = 0, where days count from the first
-flow. Two funding modes, decided by ledger content (the storage array has
-no envelope for a flag): a ledger with any cash deposit or withdrawal is
+flow. Two funding modes, decided by executed ledger content (the storage array has
+no envelope for a flag; cash rows dropped as `trade_after_end` do not count):
+a ledger with any executed cash deposit or withdrawal is
 cash-funded — deposits are negative flows and withdrawals positive ones on
 their stated dates at stated-date FX, buys, sells and dividends are
 internal transfers, and `investedSgd` is net deposits. A trade-funded
@@ -370,8 +374,8 @@ is the first execution day or when no root lies in [−0.9999, 100].
 
 Failure codes are `unknown_symbol`, `no_price_data`, `no_fx_data`,
 `insufficient_shares` and `invalid_input`, plus `invalid_data` from the
-parsers. Note codes are `end_adjusted`, `start_adjusted`, `fx_stale` and
-`trade_after_end`. Notes are listed once per distinct (code, symbol,
+parsers. Note codes are `end_adjusted`, `start_adjusted`, `fx_stale`,
+`trade_after_end` and `dividend_double_count`. Notes are listed once per distinct (code, symbol,
 currency, date), ordered by date, code, symbol, then currency. The interface
 maps codes to plain-language text and never shows raw engine messages as
 errors.

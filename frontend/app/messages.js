@@ -79,6 +79,11 @@ const NOTES = {
     text: 'Some purchases are dated after our latest prices, so they are left out of these totals.',
     action: null,
   }),
+  dividend_double_count: (n) => ({
+    text: `You added a ${shortNameOf(n.symbol)} dividend by hand for a day our price data also paid one automatically, `
+      + 'so it is counted twice here. If your statement shows only one, delete the hand-added one.',
+    action: null,
+  }),
 };
 
 /** Notes become a short list of { text, action }. Repeats and unimportant notes are dropped. */

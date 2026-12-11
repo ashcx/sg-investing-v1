@@ -24,6 +24,8 @@ export function newBook(market, views, options, cashFunded = false) {
     flows: [],
     staleFx: new Map(),
     pool: new Map(),
+    paidDividends: new Set(),
+    dividendNotes: [],
   };
 }
 

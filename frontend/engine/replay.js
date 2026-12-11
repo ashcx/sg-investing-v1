@@ -51,6 +51,7 @@ function payDividend(book, position, perShare, day) {
   const rate = rateOn(book, view.currency, day);
   if (!rate) return failure('no_fx_data', `No ${view.currency} rate on ${day}.`, { symbol: view.symbol, date: day });
   const gross = position.shares.times(perShare);
+  book.paidDividends.add(`${view.symbol}@${day}`);
   const tax = book.options.applyWithholding ? gross.times(view.withholding) : ZERO;
   const net = gross.minus(tax);
   if (book.options.reinvestDividends) position.shares = position.shares.plus(net.div(closeOn(view, day)));
@@ -108,6 +109,11 @@ function sell(book, position, trade, rate) {
 }
 
 function manualDividend(book, position, trade, rate) {
+  if (book.paidDividends.has(`${trade.symbol}@${trade.day}`)) {
+    book.dividendNotes.push(note('dividend_double_count',
+      `The ${trade.symbol} dividend on ${trade.day} was paid automatically and also entered by hand.`,
+      { symbol: trade.symbol, date: trade.date }));
+  }
   const net = trade.cashAmount.minus(trade.fees);
   if (book.cashFunded) addToPool(book, position.view.currency, net);
   else position.cash = position.cash.plus(net);
@@ -248,5 +254,6 @@ export function replay(market, trades, options) {
   const walked = walk(book, days, executed);
   if (!walked.ok) return walked;
   const buys = executed.filter((trade) => trade.type === 'buy').length;
+  notes.push(...book.dividendNotes);
   return summarize(book, { start: executed[0].day, end, buys, notes, ...walked });
 }

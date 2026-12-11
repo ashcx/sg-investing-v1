@@ -254,6 +254,23 @@ test('import preview lists rows and errors and changes nothing until confirmed',
   await expect(headline(page)).toContainText(worth(expected));
 });
 
+test('import preview warns when a hand-added dividend matches an automatic one', async ({ page, app }) => {
+  await app.open('portfolio');
+  const text = [
+    'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd',
+    '2023-02-01,buy,buy,AAPL,USD,10,150,,,',
+    '2023-02-10,dividend,,AAPL,USD,,,0,2.30,',
+    '2023-03-01,cash_deposit,,,SGD,,,0,10000,',
+  ].join('\n');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'double.csv', mimeType: 'text/csv', buffer: Buffer.from(text),
+  });
+  const preview = page.locator('.import-preview');
+  await expect(preview).toContainText('may already be counted automatically');
+  await page.getByRole('button', { name: 'Import these entries' }).click();
+  await expect(page.locator('[data-view="portfolio"]')).toContainText('counted twice here');
+});
+
 test('old ledger migration imports entries, reports skipped rows and leaves the old ledger untouched', async ({ page, app }) => {
   await app.open('portfolio');
   const record = {

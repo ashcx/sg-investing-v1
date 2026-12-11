@@ -50,6 +50,8 @@ class Ledger:
     flows: list[tuple[str, Decimal]] = field(default_factory=list)
     stale: dict[str, str] = field(default_factory=dict)
     pool: dict[str, Decimal] = field(default_factory=dict)
+    auto_paid: set[tuple[str, str]] = field(default_factory=set)
+    dividend_notes: list[dict[str, object]] = field(default_factory=list)
 
     def rate(self, currency: str, day: str) -> Decimal | None:
         if currency == "SGD":
@@ -81,6 +83,7 @@ def _settle_events(ledger: Ledger, pos: Position, day: str) -> None:
             continue
         rate = ledger.rate(pos.security.currency, day)
         assert rate is not None
+        ledger.auto_paid.add((pos.security.symbol, day))
         gross = pos.shares * event.value
         tax = gross * pos.security.withholding if ledger.withholding else ZERO
         net = gross - tax
@@ -150,6 +153,10 @@ def _execute(ledger: Ledger, order: Order) -> dict[str, object] | None:
         return None
     if order.type == "dividend":
         assert order.cash_amount is not None
+        if (order.symbol, order.day) in ledger.auto_paid:
+            ledger.dividend_notes.append(
+                make_note("dividend_double_count", "double", symbol=order.symbol, date=order.date)
+            )
         net = order.cash_amount - order.fees
         _credit(ledger, pos, net)
         pos.bought = True
@@ -358,6 +365,7 @@ def _replay(market: Market, trades: object, options: object) -> dict[str, object
         return walk
     result = _result(ledger, runnable, valuation, walk)
     notes += [make_note("fx_stale", "stale", currency=c, date=d) for c, d in ledger.stale.items()]
+    notes += ledger.dividend_notes
     result["notes"] = ordered_notes(notes)
     return result
 

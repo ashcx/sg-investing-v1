@@ -8,7 +8,7 @@ import subprocess
 from decimal import Decimal
 from pathlib import Path
 
-from tests.oracle.data import Market, Rates, Security
+from tests.oracle.data import Event, Market, Rates, Security
 from tests.oracle.replay import replay
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,6 +131,39 @@ def test_oracle_ignores_after_end_cash_for_funding_mode() -> None:
     for key in ("investedSgd", "valueSgd", "cashByCurrency"):
         assert with_future[key] == base[key], key
     assert any(n["code"] == "trade_after_end" for n in with_future["notes"])
+
+
+def test_oracle_flags_manual_dividend_that_auto_pays() -> None:
+    market = _market()
+    market.securities["USAETF"].events = [Event("2024-05-20", "dividend", Decimal("1"))]
+    trades = [
+        {"type": "cash_deposit", "date": "2024-01-15", "currency": "USD", "cashAmount": "2000"},
+        {
+            "type": "buy",
+            "side": "buy",
+            "date": "2024-01-15",
+            "symbol": "USAETF",
+            "shares": "10",
+            "price": "100",
+        },
+        {
+            "type": "dividend",
+            "date": "2024-05-20",
+            "symbol": "USAETF",
+            "currency": "USD",
+            "cashAmount": "10",
+        },
+    ]
+    both = replay(market, trades, OPTIONS)
+    assert both["ok"] is True, both
+    flagged = [n for n in both["notes"] if n["code"] == "dividend_double_count"]
+    assert len(flagged) == 1
+    assert flagged[0]["symbol"] == "USAETF"
+    assert flagged[0]["date"] == "2024-05-20"
+
+    auto_only = replay(market, trades[:2], OPTIONS)
+    assert auto_only["ok"] is True, auto_only
+    assert not any(n["code"] == "dividend_double_count" for n in auto_only["notes"])
 
 
 def test_js_engine_matches_oracle_exactly() -> None:

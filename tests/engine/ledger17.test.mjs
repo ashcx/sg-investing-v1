@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { catalog } from '../../frontend/app/data.js';
 import { entriesFromCsv, entriesToCsv } from '../../frontend/app/csv-io.js';
 import { checkEntry } from '../../frontend/app/entry.js';
-import { describeFailure } from '../../frontend/app/messages.js';
+import { describeFailure, describeNotes } from '../../frontend/app/messages.js';
 import { replay } from '../../frontend/engine/index.js';
 import { assertFailure, assertOk, buildMarket, usdMarket } from './support.mjs';
 
@@ -92,6 +92,35 @@ describe('sprint 17 legacy-style sequence', () => {
     }
   });
 
+  it('flags a hand-added dividend that the price data also pays automatically', () => {
+    const prices = [['2024-01-02', '10'], ['2024-01-03', '12'], ['2024-01-05', '11'], ['2024-01-08', '15']];
+    const fx = { USD: [['2024-01-01', '1.30'], ['2024-01-08', '1.35']] };
+    const withEvent = buildMarket({
+      securities: [{ symbol: 'AAA', currency: 'USD', withholding: '0.30', prices, events: [['2024-01-03', 'dividend', '1.00']] }],
+      fx,
+    });
+    const withoutEvent = buildMarket({
+      securities: [{ symbol: 'AAA', currency: 'USD', withholding: '0.30', prices, events: [] }],
+      fx,
+    });
+    const trades = [
+      { type: 'cash_deposit', date: '2024-01-02', currency: 'USD', cashAmount: '2000' },
+      { type: 'buy', side: 'buy', date: '2024-01-02', symbol: 'AAA', shares: '100' },
+      { type: 'dividend', date: '2024-01-03', symbol: 'AAA', currency: 'USD', cashAmount: '100' },
+    ];
+    const opts = { end: '2024-01-08', reinvestDividends: false, applyWithholding: false };
+    const both = assertOk(replay(withEvent, trades, opts));
+    const flagged = both.notes.filter((n) => n.code === 'dividend_double_count');
+    assert.equal(flagged.length, 1);
+    assert.equal(flagged[0].symbol, 'AAA');
+    assert.equal(flagged[0].date, '2024-01-03');
+
+    const manualOnly = assertOk(replay(withoutEvent, trades, opts));
+    assert.equal(manualOnly.notes.some((n) => n.code === 'dividend_double_count'), false);
+    const autoOnly = assertOk(replay(withEvent, trades.slice(0, 2), opts));
+    assert.equal(autoOnly.notes.some((n) => n.code === 'dividend_double_count'), false);
+  });
+
   it('rejects cross-type field mixes and currency mismatches', () => {
     const market = fixtureMarket();
     const bad = [
@@ -109,7 +138,7 @@ describe('sprint 17 legacy-style sequence', () => {
 });
 
 describe('sprint 17 entry and csv', () => {
-  catalog.bySymbol.set('AAA', { symbol: 'AAA', currency: 'USD' });
+  catalog.bySymbol.set('AAA', { symbol: 'AAA', name: 'AAA', currency: 'USD' });
 
   it('accepts pre-Sprint-17 stored buy/sell rows and gains a type', () => {
     const stored = { id: 'old-1', side: 'buy', symbol: 'AAA', date: '2024-01-02', shares: '10', price: '', fees: '' };
@@ -175,6 +204,8 @@ describe('sprint 17 entry and csv', () => {
     assert.doesNotMatch(cash.text, /undefined/);
     const trade = describeFailure({ ok: false, code: 'no_fx_data', symbol: 'AAA', date: '2023-03-01' });
     assert.doesNotMatch(trade.text, /undefined/);
+    const [double] = describeNotes({ notes: [{ code: 'dividend_double_count', symbol: 'AAA', date: '2024-01-03' }] });
+    assert.match(double.text, /counted twice/);
   });
 
   it('rejects duplicate and unknown columns, naming the column', () => {

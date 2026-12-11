@@ -1,4 +1,5 @@
 import { evaluatePortfolio } from '../calc.js';
+import { ensureMarket, market } from '../data.js';
 import { downloadCsv, entriesFromCsv } from '../csv-io.js';
 import { describeEntry } from '../entry.js';
 import { renderEntries } from '../entries-list.js';
@@ -12,10 +13,35 @@ import {
   legacyIndexedDbSource, loadEntries, localStorageTarget, migrateLegacyLedger, resolveLegacySymbol, saveEntries,
 } from '../storage.js';
 import { button, noteList } from '../ui.js';
+import { securityView } from '../../engine/index.js';
 
 export const title = 'My portfolio';
 
-function importPreview(result, currentCount, { onConfirm, onCancel }) {
+function dividendSymbolsOf(entriesList) {
+  return [...new Set(entriesList.filter((e) => e.type === 'dividend').map((e) => e.symbol).filter(Boolean))];
+}
+
+function doubleCountLines(entriesList) {
+  return entriesList
+    .filter((entry) => entry.type === 'dividend' && entry.symbol)
+    .filter((entry) => {
+      const parsed = market.securities.get(entry.symbol);
+      if (!parsed) return false;
+      const view = securityView(parsed);
+      const day = view.dates.find((d) => d >= entry.date);
+      return day !== undefined && (view.events.get(day) ?? []).some((e) => e.type === 'dividend');
+    })
+    .map((entry) => `${describeEntry(entry)} may already be counted automatically, `
+      + 'because the price data pays a dividend on the same day.');
+}
+
+function doubleCountBlock(lines, heading) {
+  return lines.length
+    ? [h('p', null, heading), h('ul', { class: 'import-warnings' }, lines.map((line) => h('li', null, line)))]
+    : [];
+}
+
+function importPreview(result, currentCount, warnings, { onConfirm, onCancel }) {
   const { entries: found, errors } = result;
   const children = [
     h('h3', null, 'Import preview'),
@@ -31,6 +57,7 @@ function importPreview(result, currentCount, { onConfirm, onCancel }) {
     children.push(h('p', null, found.length ? 'These rows have problems and will be skipped:' : 'Problems in that file:'));
     children.push(h('ul', { class: 'import-errors' }, errors.map((error) => h('li', null, error))));
   }
+  children.push(...doubleCountBlock(warnings, 'One of these dividends may be counted twice:'));
   children.push(h('div', { class: 'form-actions' },
     found.length ? button('Import these entries', onConfirm, 'primary') : null,
     button(found.length ? 'Cancel import' : 'Dismiss', onCancel, 'quiet')));
@@ -56,7 +83,7 @@ function createImportPreview(host, countEntries, commitEntries, say) {
     show(result) {
       pending = result.entries.length ? result : null;
       say('');
-      host.replaceChildren(importPreview(result, countEntries(),
+      host.replaceChildren(importPreview(result, countEntries(), doubleCountLines(result.entries),
         { onConfirm: confirmPreview, onCancel: cancelPreview }));
     },
   };
@@ -75,6 +102,8 @@ function migrationReport(report) {
   } else {
     children.push(h('p', null, 'No old rows were skipped.'));
   }
+  children.push(...doubleCountBlock(doubleCountLines(report.added),
+    'One of these dividends may be counted twice in your totals:'));
   return h('section', { class: 'import-preview panel', 'aria-label': 'Old ledger migration result' }, children);
 }
 
@@ -95,6 +124,8 @@ async function importLegacyLedger(host, { refresh, say }) {
     say('No old ledger found in this browser.');
     return;
   }
+  const dividendSymbols = dividendSymbolsOf(report.added);
+  if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
   host.replaceChildren(migrationReport(report));
   if (!report.saved) {
     say('Your browser would not save the migrated entries, so your list is unchanged.');
@@ -176,7 +207,10 @@ export function mount(container) {
     const [file] = importInput.files;
     importInput.value = '';
     if (!file) return;
-    preview.show(entriesFromCsv(await file.text()));
+    const parsed = entriesFromCsv(await file.text());
+    const dividendSymbols = dividendSymbolsOf(parsed.entries);
+    if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
+    preview.show(parsed);
   }
 
   importInput.addEventListener('change', importFile);
