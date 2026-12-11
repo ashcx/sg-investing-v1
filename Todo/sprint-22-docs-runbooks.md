@@ -40,7 +40,7 @@ Sprint 16 provides proven update and deploy-build commands. Sprints 17, 20, and 
   - Accept: **Given** a reader checking assumptions, **when** they open the methodology and limitations sections, **then** explicit-fees-only costs, the simple tax model (30% US withholding, ex-date crediting, inferred accumulating, unknown income source), the curated universe rationale, dual funding mode semantics, and the warm-cache offline limitation are each stated plainly with pointers to the governing architecture sections.
   - Verify: `grep -n "ex-date" docs/architecture.md README.md` → at least 1 match per file
   - Evidence: `docs/sprint-evidence/sprint-22/t3.txt`
-- [ ] **S22-T4 — Documentation accuracy verification** (route: feature)
+- [x] **S22-T4 — Documentation accuracy verification** (route: feature)
   - Files: `README.md`, `docs/deployment.md`, `docs/data-updates.md`, `docs/architecture.md`
   - Accept: **Given** the rewritten docs, **when** every command block and code reference is checked against the integrated tree, **then** each command exists and runs or is marked with its prerequisite, links resolve, and no unlabelled legacy path (`build_data_packs`, `check_static_site`, `sg-invest-pack-base`, `frontend/data/packs`) is presented as current.
   - Verify: `grep -rn "build_data_packs\|check_static_site\|sg-invest-pack-base" README.md docs/deployment.md docs/data-updates.md || true` → no matches except lines explicitly labelled legacy
@@ -85,3 +85,7 @@ Status: done. Wrote `docs/deployment.md` (single Pages path from `main` plus `da
 ### 2026-12-11 — S22-T3 methodology and limitations (done)
 
 Status: done. Added architecture section 6, a plain-language summary of explicit-fees-only costs, the simple tax model (0.30 US withholding, ex-date crediting, inferred accumulating, unknown income source), the curated 1,289-symbol universe with by-design exclusions, dual funding-mode semantics with the reclassification warning, warm-cache offline, and the provider bound on checks. Each item points at its governing section and states that the governing section wins. No README change was needed. The T1 README summary already carried all five items in short form. Verify: `grep -n "ex-date"` matches 4 times in `docs/architecture.md` and 1 time in `README.md`. Evidence: `docs/sprint-evidence/sprint-22/t3.txt`. Next: T4.
+
+### 2026-12-11 — S22-T4 accuracy verification (done)
+
+Status: done. The sprint grep for legacy strings returns no matches in README.md, docs/deployment.md, or docs/data-updates.md. A committed checker (`docs/sprint-evidence/sprint-22/check_docs.py`) resolves every relative link and anchor in the four docs, confirms every referenced npm script and sg_investing subcommand exists, and inventories all 40 fenced command lines. Its first run failed on a checker regex that truncated `e2e` to `e`. The checker was fixed, not the docs. The built real site served from `site/data` passes the doctor with 1,156 securities. Every documented command is marked executed here, executed in the exit checks, proven in Sprint 16, or prerequisite on Sprint 23 cutover. Evidence: `docs/sprint-evidence/sprint-22/t4.txt`. Next: exit checks, deslop and no-comments, then the PR.

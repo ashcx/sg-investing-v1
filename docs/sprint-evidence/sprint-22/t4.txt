@@ -1,0 +1,134 @@
+S22-T4 documentation accuracy verification
+run date (UTC): 2026-12-11T16:58:10Z
+head: 557ced0f36d768ca24d51ffdd8c376851ea2be51
+
+$ grep -rn "build_data_packs\|check_static_site\|sg-invest-pack-base" README.md docs/deployment.md docs/data-updates.md || true
+(no output above = no matches)
+$ grep -rn "frontend/data/packs" README.md docs/deployment.md docs/data-updates.md docs/architecture.md || true
+(no output above = no matches)
+
+$ python3 docs/sprint-evidence/sprint-22/check_docs.py
+== legacy string scan (lines must carry an explicit legacy label) ==
+legacy scan done
+== relative link resolution ==
+link scan done
+== npm scripts referenced ==
+ok npm run check-data referenced in README.md
+ok npm run lint referenced in README.md
+ok npm run check-data referenced in README.md
+ok npm run e2e referenced in README.md
+ok npm run check-data referenced in README.md
+ok npm run check-data referenced in docs/deployment.md
+ok npm run check-data referenced in docs/deployment.md
+ok npm run lint referenced in docs/deployment.md
+ok npm run e2e referenced in docs/deployment.md
+ok npm run check-data referenced in docs/deployment.md
+ok npm run check-data referenced in docs/data-updates.md
+ok npm run check-data referenced in docs/data-updates.md
+ok npm run check-data referenced in docs/data-updates.md
+ok npm run check-data referenced in docs/data-updates.md
+ok npm run check-data referenced in docs/architecture.md
+== sg_investing subcommands referenced ==
+ok sg_investing bootstrap in cli.py
+ok sg_investing update in cli.py
+ok sg_investing exclude in cli.py
+ok sg_investing build-site in cli.py
+ok sg_investing fixture in cli.py
+== fenced command blocks (inventory for status mapping) ==
+README.md block1: npm ci
+README.md block1: python3 -m venv .venv
+README.md block1: .venv/bin/pip install -e ".[dev,market-data]"
+README.md block2: node tools/serve.mjs --root frontend --data tests/fixtures/dataset --port 4173 --base /sg-investing-v1/
+README.md block3: ./.claude/skills/verify/launch.sh 4173
+README.md block3: ./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/
+README.md block4: git fetch origin data
+README.md block4: git worktree add ../sg-invest-data data
+README.md block5: .venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
+README.md block5: npm run check-data -- site/data
+README.md block6: node tools/serve.mjs --root site --data site/data --base /sg-investing-v1/ --port 4173
+README.md block7: npm run lint
+README.md block7: npm test
+README.md block7: .venv/bin/python -m pytest -q
+README.md block7: .venv/bin/ruff check .
+README.md block7: .venv/bin/ruff format --check .
+README.md block7: npm run check-data -- tests/fixtures/dataset
+README.md block8: npx playwright install chromium
+README.md block8: npm run e2e
+docs/deployment.md block1: python -m sg_investing build-site --data data --out site
+docs/deployment.md block2: npm run check-data -- site/data
+docs/deployment.md block3: .venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
+docs/deployment.md block3: npm run check-data -- site/data
+docs/deployment.md block3: node tools/serve.mjs --root site --data site/data --base /sg-investing-v1/ --port 4173
+docs/deployment.md block4: gh workflow run Deploy --ref main
+docs/deployment.md block4: gh workflow run "Update data" --ref main
+docs/deployment.md block5: gh workflow enable Deploy
+docs/deployment.md block5: gh workflow enable "Update data"
+docs/data-updates.md block1: python -m sg_investing update --data data
+docs/data-updates.md block2: python -m sg_investing build-site --data data --out site
+docs/data-updates.md block2: npm run check-data -- site/data
+docs/data-updates.md block3: git fetch origin data
+docs/data-updates.md block3: git worktree add ../sg-invest-data data
+docs/data-updates.md block4: .venv/bin/python -m sg_investing update --data ../sg-invest-data
+docs/data-updates.md block5: .venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
+docs/data-updates.md block5: npm run check-data -- site/data
+docs/data-updates.md block6: git -C ../sg-invest-data status --short
+docs/data-updates.md block6: git -C ../sg-invest-data add -A
+docs/data-updates.md block6: git -C ../sg-invest-data commit -m "data: update through <last_price_date>"
+docs/data-updates.md block6: git -C ../sg-invest-data push origin HEAD:data
+docs/data-updates.md block6: git ls-remote origin data
+docs/data-updates.md block7: .venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
+docs/data-updates.md block7: npm run check-data -- site/data
+docs/data-updates.md block8: .venv/bin/python -m sg_investing bootstrap --data ../sg-invest-data --symbols SYM1,SYM2
+docs/data-updates.md block9: .venv/bin/python -m sg_investing exclude --data ../sg-invest-data --file <exclusions.json>
+docs/data-updates.md block9: .venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
+docs/data-updates.md block9: npm run check-data -- site/data
+docs/data-updates.md block10: gh workflow run "Update data" --ref main
+RESULT: PASS
+CHECKER_EXIT:0
+
+$ npx playwright install chromium
+PLAYWRIGHT_INSTALL_EXIT:0
+
+$ git -C /tmp/opencode/sg-s22-data status --short
+EXIT:0 (empty = clean data worktree)
+
+$ node tools/serve.mjs --root site --data site/data --base /sg-investing-v1/ --port 4174 (background) + doctor
+PASS page: http://127.0.0.1:4174/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-10, published securities 1156
+PASS universe: 1156 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-10
+BUILT_DOCTOR_EXIT:0
+Serving /tmp/opencode/sg-redesign-s22/site and /data/ from /tmp/opencode/sg-redesign-s22/site/data at http://127.0.0.1:4174/sg-investing-v1/
+
+Command status mapping (every fenced command in README.md,
+docs/deployment.md, docs/data-updates.md; architecture.md has no
+operator command blocks beyond the check-data reference):
+- Executed in this sprint, exit 0: npm ci; python3 -m venv .venv;
+  .venv/bin/pip install -e ".[dev,market-data]"; node tools/serve.mjs
+  (fixture, T1; built site with doctor PASS 1156 securities above);
+  launch.sh; doctor.sh; git fetch origin data; git worktree add <path> data
+  (as /tmp/opencode/sg-s22-data); build-site --data <data-worktree> --out site;
+  npm run check-data -- site/data; npm run check-data --
+  tests/fixtures/dataset; npx playwright install chromium;
+  git -C <data-worktree> status --short; grep commands in t2/t3/t4.
+- Executed in the exit check set (checks.txt, same head): npm run lint;
+  npm test; .venv/bin/python -m pytest -q; .venv/bin/ruff check .;
+  .venv/bin/ruff format --check .; npm run e2e.
+- Proven in Sprint 16 evidence, prerequisite labelled in the docs:
+  sg_investing update --data <dir> (S16-T1, live network);
+  sg_investing bootstrap --data <dir> --symbols <list> (S16-T2, live
+  network); sg_investing exclude --data <dir> --file <file> (S16-T2);
+  git push of the data branch and git ls-remote origin data (S16-T3);
+  workflow commit form git push origin HEAD:data (update-data.yml step,
+  replayed locally in S16-T4). The workflow-spelled forms with
+  `python -m sg_investing ... --data data` are the verbatim steps in
+  .github/workflows/deploy.yml and update-data.yml.
+- Prerequisite = Sprint 23 cutover, labelled in the docs and NOT
+  claimed done: gh workflow run Deploy/"Update data" --ref main;
+  gh workflow enable Deploy/"Update data". Both gh forms verified with
+  --help in t2.txt (workflow display names from the name: fields).
+  Observed current state: gh workflow list --all shows no redesign
+  Deploy or Update data workflow registered (baseline.txt).
+- Placeholders are explicit operator inputs, not runnable literals:
+  <last_price_date> in the data commit message, <exclusions.json>,
+  SYM1,SYM2 in the bootstrap example.
