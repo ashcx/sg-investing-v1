@@ -25,7 +25,7 @@ Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 
 
 ## Tasks
 
-- [ ] **S18-T1 — Previous-result protection in the live slot** (route: feature)
+- [x] **S18-T1 — Previous-result protection in the live slot** (route: feature)
   - Files: `frontend/app/live-slot.js`, `frontend/app/views/what-if.js`, `frontend/app/views/compare.js`, `frontend/app/messages.js`
   - Shape: Live-slot state machine gains explicit `previous` retention: every started request captures the last successful result plus its request identity (inputs snapshot). Pending renders previous labelled `Previous result — inputs changed` with original inputs; failure keeps previous labelled with the plain-language error; success replaces and clears the label. Stale responses still discarded by request identity.
   - Accept: **Given** a shown result, **when** an edit triggers a slow or failing recalculation, **then** the previous result remains visible under a Previous label naming its inputs, the error is stated plainly beside it, and on success the label clears with the new figures.
@@ -81,3 +81,7 @@ Outline expanded at entry. Tier L because the sprint changes the user-facing int
 ### 2026-12-11 — Entry: bootstrap and baseline
 
 Status set to in-progress; TODO row 18 set to in-progress. Bootstrap: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev,market-data]"` (Python 3.12.3, pip 24.0, pytest 9.2.0, ruff 0.17.7, pandas 3.1.2, yfinance 1.8.0, sg-investing 2.0.0 editable) and `npm ci` (85 packages, Node v22.23.2, npm 10.9.8, Playwright 1.65.2), recorded in `docs/sprint-evidence/sprint-18/baseline.txt`. Baseline probe (Playwright, exit 0) before any code change: pending keeps the previous headline visible dimmed via `is-loading` with `aria-busy=true` but no Previous label and no inputs named; a failed load replaces the whole slot with the problem alert and discards the previous result; no `input[type=date]` exists and engine dates are always formed as `from-01` / last-day-or-latest. Portfolio compute does not mutate entries, but a failed recompute replaces the previous result the same way. Evidence: `docs/sprint-evidence/sprint-18/baseline.txt`. Next: T1.
+
+### 2026-12-11 — S18-T1 done
+
+Live slot retains the last successful node under a Previous label naming its run-start inputs while pending, and beside the plain error on failure; success replaces it and clears the label. What-if and Compare wire labels and success tests. Evidence: `docs/sprint-evidence/sprint-18/t1.txt` (hybrid spec 3 passed, lint pass, npm test 113 pass). Next: T2.

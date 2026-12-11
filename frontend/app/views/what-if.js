@@ -1,12 +1,14 @@
-import { simulate } from '../calc.js';
+import { endDate, simulate, startDate } from '../calc.js';
 import { h } from '../dom.js';
+import { longDate, sgd } from '../format.js';
 import { createInvestmentPicker } from '../investment-picker.js';
 import { createLiveSlot } from '../live-slot.js';
 import { describeFailure } from '../messages.js';
+import { nameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { renderResult } from '../result-card.js';
 import { go } from '../router.js';
-import { inputs, latestMonth, validate } from '../state.js';
+import { amountOf, inputs, latestMonth, validate } from '../state.js';
 import { catalog } from '../data.js';
 import { button, noteList } from '../ui.js';
 
@@ -38,6 +40,13 @@ export function mount(container) {
       return first ? h('p', { class: 'idle' }, first) : null;
     },
     compute: () => simulate(inputs.symbols[0]),
+    isGood: (result) => result.ok,
+    inputsLabel: () => {
+      const symbol = inputs.symbols[0] ? nameOf(inputs.symbols[0]) : 'that investment';
+      const amount = sgd(amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount));
+      const how = inputs.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
+      return `${how} into ${symbol}, ${longDate(startDate())} to ${longDate(endDate())}`;
+    },
     render: (result) => (result.ok
       ? renderResult({ symbol: inputs.symbols[0], result, onAction: applyAction })
       : failureCard(result, applyAction)),

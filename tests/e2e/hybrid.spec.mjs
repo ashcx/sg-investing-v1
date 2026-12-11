@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from './support.mjs';
+
+const priceBody = (file) => readFileSync(join(import.meta.dirname, '..', 'fixtures', 'dataset', 'prices', file), 'utf8');
+const slot = (page, view) => page.locator(`[data-view="${view}"] .slot`);
+const delayedPrices = async (page, pattern, body, ms = 3000) => {
+  await page.route(pattern, async (route) => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      await route.fulfill({ status: 200, body, contentType: 'text/csv' });
+    } catch { /* already handled */ }
+  });
+};
+
+test('what-if keeps the previous result labelled while a recalculation is pending, then clears the label', async ({ page, app }) => {
+  await delayedPrices(page, '**/data/prices/D05.SI.csv', priceBody('D05.SI.csv'));
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  const shown = page.locator('[data-view="what-if"] .headline');
+  await expect(shown).toBeVisible();
+  await expect(slot(page, 'what-if')).not.toContainText('Previous result');
+
+  await page.getByRole('button', { name: 'DBS', exact: true }).click();
+  await expect(slot(page, 'what-if')).toContainText('Previous result — inputs changed');
+  await expect(slot(page, 'what-if')).toContainText('Calculated from');
+  await expect(slot(page, 'what-if')).toContainText('Invesco QQQ Trust');
+  await expect(shown).toBeVisible();
+
+  await expect(shown).toContainText('DBS');
+  await expect(slot(page, 'what-if')).not.toContainText('Previous result');
+  await page.unroute('**/data/prices/D05.SI.csv');
+});
+
+test('what-if keeps the previous result beside a failed load, and Retry replaces it', async ({ page, app, issues }) => {
+  issues.allow(/Failed to load resource/);
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  const shown = page.locator('[data-view="what-if"] .headline');
+  await expect(shown).toContainText('Invesco QQQ Trust');
+
+  await page.route('**/data/prices/D05.SI.csv', (route) => route.abort());
+  await page.getByRole('button', { name: 'DBS', exact: true }).click();
+  await expect(slot(page, 'what-if')).toContainText('Previous result — the update did not work');
+  await expect(slot(page, 'what-if')).toContainText('Calculated from');
+  await expect(slot(page, 'what-if')).toContainText("couldn't load data for D05.SI");
+  await expect(shown).toContainText('Invesco QQQ Trust');
+
+  await page.unroute('**/data/prices/D05.SI.csv');
+  await slot(page, 'what-if').getByRole('button', { name: 'Retry' }).click();
+  await expect(shown).toContainText('DBS');
+  await expect(slot(page, 'what-if')).not.toContainText('Previous result');
+});
+
+test('compare keeps the previous table labelled while a slower investment loads', async ({ page, app }) => {
+  await delayedPrices(page, '**/data/prices/ES3.SI.csv', priceBody('ES3.SI.csv'));
+  await app.open('compare');
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await expect(slot(page, 'compare')).not.toContainText('Previous result');
+
+  await page.getByRole('button', { name: '+ Singapore STI' }).click();
+  await expect(slot(page, 'compare')).toContainText('Previous result — inputs changed');
+  await expect(slot(page, 'compare')).toContainText('S&P 500');
+  await expect(page.getByRole('row')).toHaveCount(3);
+
+  await expect(page.getByRole('row')).toHaveCount(4);
+  await expect(slot(page, 'compare')).not.toContainText('Previous result');
+  await page.unroute('**/data/prices/ES3.SI.csv');
+});
