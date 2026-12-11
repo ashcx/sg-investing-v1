@@ -331,8 +331,13 @@ Data rollback after cutover:
 
 Pre-cutover status: no rollback drill has run against production. The
 legacy site on `main` is the fallback until Sprint 23 cutover gates
-pass. Sprint 23 task 4 owns the rollback tag and the restore drill.
-Record the drill result there before you rely on this section.
+pass. Sprint 23 task 4 rehearsed this section in a scratch clone on
+2026-12-12 (evidence in `docs/sprint-evidence/sprint-23/t4.txt`): a
+scratch landing merge built and passed check-data, `git revert -m 1` on
+that merge returned to a green tree, and reverting the data tip in a
+scratch data clone also rebuilt green. No force-push was used and no
+real branch was touched. Re-run the drill after landing before relying
+on it in anger.
 
 ## What a publish cannot do
 
