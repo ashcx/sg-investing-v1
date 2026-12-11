@@ -3,6 +3,10 @@ import { h, uid } from './dom.js';
 import { shortNameOf } from './names.js';
 import { searchSecurities } from './search.js';
 
+function nextIndex(active, step, count) {
+  return active < 0 ? (step > 0 ? 0 : count - 1) : (active + step + count) % count;
+}
+
 function optionNode(security, id, onPick) {
   return h('li', {
     id,
@@ -86,7 +90,7 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
 
   function move(step) {
     if (list.hidden) open();
-    if (results.length) setActive((active + step + results.length) % results.length);
+    if (results.length) setActive(nextIndex(active, step, results.length));
   }
 
   const keys = {

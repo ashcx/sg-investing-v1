@@ -17,7 +17,7 @@ test('the search box can be reached, searched and chosen from using only the key
   await expect(search(page)).toHaveAttribute('aria-expanded', 'true');
 
   await page.keyboard.type('dbs');
-  const options = page.getByRole('option');
+  const options = page.getByRole('listbox').getByRole('option');
   await expect(options.first()).toContainText('DBS');
   await page.keyboard.press('ArrowDown');
   await expect(options.first()).toHaveAttribute('aria-selected', 'true');
@@ -34,7 +34,7 @@ test('arrow keys wrap around the list and Escape closes it without choosing', as
   await app.open('what-if');
   await tabToSearch(page);
   await page.keyboard.type('s');
-  const options = page.getByRole('option');
+  const options = page.getByRole('listbox').getByRole('option');
   const count = await options.count();
   expect(count).toBeGreaterThan(1);
 
@@ -45,7 +45,7 @@ test('arrow keys wrap around the list and Escape closes it without choosing', as
 
   await page.keyboard.press('Escape');
   await expect(search(page)).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(0);
 });
 
 test('a search with no match says so and Enter does nothing harmful', async ({ page, app }) => {

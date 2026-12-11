@@ -16,7 +16,7 @@ test('the page has one main heading per view and a labelled main landmark', asyn
   for (const view of VIEWS) {
     await app.open(view);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.getByRole('link', { current: 'page' })).toHaveCount(1);
+    await expect(page.getByRole('main', { name: 'Main content' })).toBeVisible();
+    await expect(page.locator('a[aria-current="page"]')).toHaveCount(1);
   }
 });

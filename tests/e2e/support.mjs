@@ -102,6 +102,7 @@ export async function expectNoSeriousViolations(page) {
 
 /** Put a view into its `empty` (nothing to show yet) or `result` state. */
 export async function showState(page, app, view, state) {
+  await page.reload();
   await app.open(view);
   const slot = page.locator(`[data-view="${view}"] .slot`);
   if (state === 'result') {
@@ -114,5 +115,5 @@ export async function showState(page, app, view, state) {
     await page.getByRole('button', { name: 'Remove World' }).click();
     await page.getByRole('button', { name: 'Remove S&P 500' }).click();
   }
-  if (view !== 'about') await expect(slot.locator('.idle, .empty-state')).toBeVisible();
+  if (view !== 'about') await expect(slot.locator('.empty-state, .idle').first()).toBeVisible();
 }
