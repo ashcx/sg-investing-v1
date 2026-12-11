@@ -16,7 +16,7 @@ A new operator can run, test, build, deploy, and refresh the redesign from the R
 
 ## Entry criteria
 
-- [ ] Sprints 16, 17, 20, and 21 verified on the integrated stack, including proven pipeline, portfolio, tax, and accessibility commands.
+- [x] Sprints 16, 17, 20, and 21 verified on the integrated stack, including proven pipeline, portfolio, tax, and accessibility commands.
 - [x] Baseline recorded: current README stub and missing runbooks inventoried, with every stale legacy command or path named before rewriting.
 
 ## Depends on

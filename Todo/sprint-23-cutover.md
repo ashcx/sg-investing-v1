@@ -68,7 +68,7 @@ Sprints 15–22 provide the integrated app, fresh data branch, portfolio migrati
 - [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-23/deslop.txt`.
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-23/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the landed head: production lane, migration lane, and rollback lane each observed green with output in `checks.txt`.
-- [ ] Landing PRs merged by the user in recorded order, URLs recorded here and in `TODO.md`. Agent-verified is never described as user-landed before the merges happen.
+- [ ] Landing PRs merged by the user in recorded order, CI observed green at each landed head, URLs recorded here and in `TODO.md`. Agent-verified is never described as user-landed before the merges happen.
 
 ## Out of scope
 
