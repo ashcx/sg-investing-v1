@@ -1,0 +1,16 @@
+S23-T6 workflow registration and re-enable: BLOCKED-LANDING (2026-12-12)
+
+Reason: deploy.yml and update-data.yml reach the default branch only when the user merges PR #17 (and later
+sprint PRs). GitHub registers workflows from the default branch only, so listing/enabling before landing
+cannot show the redesign pair. Entry baseline: gh workflow list --all shows CI active and every legacy
+workflow disabled_manually, with no redesign Deploy/Update data registered.
+
+Prepared, ready to run verbatim after landing (docs/deployment.md "After landing" steps 1-2 and
+.claude/skills/verify/features/cutover.md):
+- gh workflow list --all --json name,path,state
+- gh workflow enable deploy.yml        (skip if already active)
+- gh workflow enable update-data.yml   (skip if already active)
+- gh workflow run "Update data" --ref main   (one dispatch; data commit or recorded no-change)
+- confirm weekday cron registered (update-data.yml schedule, active state in the list output)
+
+Nothing dispatched, enabled, or merged by the agent.

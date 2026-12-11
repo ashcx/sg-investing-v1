@@ -257,6 +257,40 @@ If a workflow does not appear in the list output, its file is not on
 `main` yet. Landing the file is the fix. Enabling cannot fix a missing
 file.
 
+## After landing (Sprint 23 tasks 5 and 6)
+
+These steps run only after the user lands the stack. The agent does not
+dispatch, enable, or merge anything before that point.
+
+1. List workflows and enable the redesign pair by file name. Skip any
+   workflow whose state is already `active`.
+
+   ```bash
+   gh workflow list --all --json name,path,state
+   gh workflow enable deploy.yml
+   gh workflow enable update-data.yml
+   ```
+
+2. Dispatch Update data once and watch it finish. A changed run commits
+   to `data` only after check-data passes, then redeploys. A no-change
+   run records that outcome instead. Confirm the weekday cron in
+   `update-data.yml` is registered by the active workflow state above.
+
+   ```bash
+   gh workflow run "Update data" --ref main
+   ```
+
+3. Run the doctor against the live URL. Exit 0 and freshness within
+   five weekdays are the pass bar.
+
+   ```bash
+   ./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/
+   ```
+
+4. Drive the core journeys on the live URL (What-if once and monthly,
+   Compare, and the portfolio migration prompt). The recipe and capture
+   naming live in `.claude/skills/verify/features/cutover.md`.
+
 ## Rollback
 
 Rollback has two halves. Code and data can roll back separately,

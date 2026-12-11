@@ -1,0 +1,12 @@
+S23-T5 production verification after landing: BLOCKED-LANDING (2026-12-12)
+
+Reason: the user landing gate has not happened. No stack PR is merged, production still serves the legacy
+site (entry baseline: doctor exit 1, redesign data paths 404). This task starts only after the user merges
+the stack in the recorded order (docs/deployment.md, Landing sequence).
+
+Prepared, ready to run verbatim after landing:
+- .claude/skills/verify/features/cutover.md (new): doctor against live URL, What-if once/monthly, Compare,
+  portfolio migration prompt journeys, captures named by journey and date.
+- docs/deployment.md "After landing" checklist step 3: ./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/
+
+Nothing dispatched, enabled, or merged by the agent.
