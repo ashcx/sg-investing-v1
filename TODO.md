@@ -13,7 +13,7 @@ Every sprint is verified through the project `verify` skill on the real surface.
 | 17 | Portfolio core-plus-safety: cash-flow types, import preview, migration | verified | https://github.com/ashcx/sg-investing-v1/pull/19 |
 | 18 | Hybrid interaction: previous-state protection and exact dates | verified | https://github.com/ashcx/sg-investing-v1/pull/20 |
 | 19 | Discovery: ISIN search and per-security coverage preview | verified | https://github.com/ashcx/sg-investing-v1/pull/21 |
-| 20 | Tax and dividend clarity within the simple model | in-progress | |
+| 20 | Tax and dividend clarity within the simple model | in-progress | https://github.com/ashcx/sg-investing-v1/pull/22 |
 | 21 | Accessibility and mobile evidence at all widths | not-started | |
 | 22 | README, deployment, and data-update runbooks | not-started | |
 | 23 | Cutover: redesign lands on main and serves production | not-started | |

@@ -5,7 +5,7 @@ status: in-progress
 tier: M
 detail: full
 depends_on: [15, 16]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/22"
 ---
 
 # Sprint 20 — Tax and dividend clarity within the simple model
@@ -58,7 +58,7 @@ Sprint 15 provides the engine and result surface. Sprint 16 freezes the publishe
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-20/deslop.txt`.
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-20/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: tax-display lane, dividend-labelling lane, and regression lane against Sprint 19 preview behaviour each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on Sprint 19, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] PR opened ready stacked on Sprint 19, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -66,7 +66,7 @@ Scenario presets and independent dividend/withholding toggles (user decision: ke
 
 ## References
 
-User decision record: `Todo/attention.md`. Current model: `docs/architecture.md` §1.4 and §2. Sprint 19 preview surfaces withholding and payout type already.
+User decision record: `Todo/attention.md`. Current model: `docs/architecture.md` §1.4 and §2. Sprint 19 preview surfaces withholding and payout type already. PR: https://github.com/ashcx/sg-investing-v1/pull/22 (stacked on `redesign/sprint-19`).
 
 ## Log
 
@@ -101,3 +101,7 @@ Full suite: lint exit 0, node tests 114 pass, pytest 99 pass exit 0, ruff check 
 ### 2026-12-11 — /bro
 
 Here is the plain version. The app now tells you, in the same words everywhere, how much tax it takes off a dividend and why. A US investment like QQQ says 30 percent is taken off, as it would be for a Singapore investor. DBS says zero percent for a Singapore listing. A London listed fund like VUSA says zero percent in this simple model, but it also admits something important: we do not actually store which country the dividend income comes from, so we will not pretend London listings beat US ones on tax. The app also stopped claiming dividends are counted when paid. They are credited on the ex-date in this model, and we store no pay date, so it says exactly that. When a fund is marked accumulating, the app now says that is inferred because no dividends show in the stored history, rather than presenting it as a fact from the fund documents. Nothing about the maths changed. Only the labels got honest.
+
+### 2026-12-11 — PR opened
+
+PR https://github.com/ashcx/sg-investing-v1/pull/22 opened ready, stacked on `redesign/sprint-19`. CI observed green at head 0747f569 (javascript, python, workflows all pass). Status stays in-progress: contracts, interrogate, swarm, and real-surface boxes remain unticked for the coordinator gate. No merge.
