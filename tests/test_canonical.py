@@ -110,6 +110,16 @@ def test_total_return_uses_first_and_last_adjclose():
     assert check == Check(date(2024, 1, 2), date(2024, 12, 2), Decimal("1"))
 
 
+def test_total_return_is_none_when_adjclose_starts_after_first_close():
+    adj = [pt("2024-06-03", "75"), pt("2024-12-02", "100")]
+    assert total_return(adj, date(2024, 1, 2), date(2024, 12, 2)) is None
+
+
+def test_total_return_is_none_when_adjclose_ends_before_last_close():
+    adj = [pt("2024-01-02", "50"), pt("2024-06-03", "75")]
+    assert total_return(adj, date(2024, 1, 2), date(2024, 12, 2)) is None
+
+
 def test_extending_a_check_chains_through_the_recent_window():
     check = Check(date(2020, 1, 2), date(2024, 12, 2), Decimal("1"))
     recent = [pt("2024-12-02", "80"), pt("2024-12-09", "88")]
