@@ -102,7 +102,7 @@ export function parseSecurity(security, prices, events) {
  * `prices`, `events` and `fx` map a symbol or currency to that file's text. Only securities
  * with price text join the market; a missing events file means no events.
  */
-export function parseMarket({ universe, prices = {}, events = {}, fx = {} }) {
+export function parseMarket({ universe, prices = {}, events = {}, fx = {} } = {}) {
   if (!Array.isArray(universe)) return failure('invalid_data', 'universe.json must be an array');
   const securities = new Map();
   for (const security of universe) {

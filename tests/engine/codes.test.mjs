@@ -89,6 +89,7 @@ describe('failure codes', () => {
       parseMarket({ universe: [{ symbol: 'aaa', currency: 'USD', withholding: '0' }], prices: { aaa: ok } }),
       parseMarket({ universe: [{ symbol: 'AAA', currency: 'USD', withholding: '1.5' }], prices: { AAA: ok } }),
       parseMarket({ universe: {} }),
+      parseMarket(),
     ]) {
       assertFailure(result, 'invalid_data');
     }
