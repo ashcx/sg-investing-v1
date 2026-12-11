@@ -19,7 +19,7 @@ One integrated redesign branch exists that boots on the fixture dataset, with la
 - [x] Lane heads are preserved as inventoried: base `4623fd4`, data `1fa0522`, engine `52ab67c`, ui `6d3f001` plus dirty working tree, ops `219c8a0`. No history rewritten during recovery.
 - [x] This plan is committed and pushed on branch `plan/completion-roadmap` so the integration owner can copy it onto the integrated branch.
 - [x] The verify-skill source on branch `skill/verify` (PR #13 against legacy `main`) is available to port.
-- [ ] Baseline recorded: fixture app failure reproduced (console SyntaxError for `runLedger`, empty freshness), and the legacy zero-install checks pass at `70fee98`.
+- [x] Baseline recorded: fixture app failure reproduced (console SyntaxError for `runLedger`, empty freshness), and the legacy zero-install checks pass at `70fee98`.
 
 ## Depends on
 
@@ -38,7 +38,7 @@ Nothing. Provides the integrated branch, frozen engine API and provider-check to
   - Accept: **Given** the dirty ui tree (staged deletion, 8 modified app files, untracked e2e suite), **when** the execution owner commits the recovery on the integrated branch and wraps the over-length line in `tests/e2e/support.mjs`, **then** the tree is clean, all seven e2e files are tracked, and lint passes on the committed tree.
   - Verify: `test -z "$(git status --porcelain)" && test "$(git ls-files tests/e2e | wc -l)" = 7 && npm run lint` → exit 0
   - Evidence: `docs/sprint-evidence/sprint-15/t1.txt`
-- [ ] **S15-T2 — Merge the engine tip and freeze the engine contract** (route: refactoring)
+- [x] **S15-T2 — Merge the engine tip and freeze the engine contract** (route: refactoring)
   - Files: `frontend/engine/adjusted.js`, `frontend/engine/index.js`, `tools/check-data.mjs`, `docs/architecture.md`
   - Shape: Engine API `{simulate, replay, parseMarket, adjustedCloseReturn}` with typed `{ok:false, code}` failures. Provider-convention tolerance is 0.5% (architecture §2.6), superseding the ui lane 2% text. A local alias such as `simulate as runPlan` is fine; missing exports are not.
   - Accept: **Given** the recovered integrated branch, **when** engine tip `52ab67c` is merged (arena first if the merge shape is contested), **then** the fixture-served app boots with zero console errors and every import resolves to a real export.
@@ -102,3 +102,6 @@ Status: done. Copied TODO.md and Todo/ (orchestration, attention, sprints 15-24)
 
 ### 2026-12-11 — S15-T1 recover ui dirty tree (done)
 Status: done. Captured git diff HEAD from /home/user/sgi-wt/ui (9 files incl staged parse.js deletion), applied in integrated, copied untracked tests/e2e/ (7 files) with cp -a, wrapped 123-char line 35 in tests/e2e/support.mjs. npm ci succeeded, no symlink needed. Pre-fix lint failure preserved in evidence (support.mjs max-len 123 plus 20 .venv JS errors); added .venv/** to eslint ignores because the local Python env is gitignored env artifact and breaks every later lint gate. Verify after commit: `test -z "$(git status --porcelain)" && test "$(git ls-files tests/e2e | wc -l)" = 7 && npm run lint` exit 0. Evidence: docs/sprint-evidence/sprint-15/t1.txt. Decisions: smallest wrap only on line 35; .venv ignore recorded as integration necessity, not a product change. Next: S15-T2 merge engine tip.
+
+### 2026-12-11 — S15-T2 merge engine tip and freeze contract (done)
+Status: done. Merge-base 872236c, engine tip was one clean commit 52ab67c ahead, so merge was uncontested (no arena). Merged ort cleanly (11 files): adjusted.js, engine index export adjustedCloseReturn, check-data 0.5% provider tolerance superseding 2%, architecture section 2.6, oracle/differential coverage. Engine API now {simulate, replay, parseMarket, adjustedCloseReturn} all functions (node import check), app imports resolve (replay, simulate as runPlan). Baseline preserved: pre-merge npm test 57 pass after ui recovery alias; committed ui 6d3f001 runLedger import documented in t0. Legacy 70fee98 zero-install checks rerun from git archive in /tmp: check_static, selftest 68/68, parity 27/27, property PASS, worker 90/90, all exit 0 (appended to t2.txt), satisfying entry baseline with t0 grep. Verify: `npm run lint && npm test` exit 0, 68 tests pass. Evidence: docs/sprint-evidence/sprint-15/t2.txt. Next: S15-T3 fix e2e suite.
