@@ -44,3 +44,21 @@ events same=1120 append_only_changed=34 appended_rows=34 rewritten=3 removed_fil
  removed symbols via prices: 0 [] 
  NEW events/SHD.SI.csv
 Reading: prices and fx have zero rewritten files (every changed file extends the December bytes); events has 3 rewritten files from the window-five full refetch (BLS.SI, DU4.SI, STG.SI early dividends restated by about 0.1-0.2 percent by the provider), BVA.SI events rewrite left the published set by recorded exclusion, 60 symbols removed by exclusion, SHD.SI added. No price history was rewritten and no canonical file was adjusted.
+
+== Gate-fix addendum (fix1, 2026-12-11) ==
+This addendum appends to the record above. It does not rewrite the counts recorded earlier.
+
+Correction to the T1/T4 "at this head" wording in the sprint Log. T1 ran 2026-12-11T06:41:10Z to 06:42:50Z on pre-fix code. Fix 1109bd1 landed 2026-12-11T06:45:45Z. Post-fix live coverage is the fix1 five-symbol bootstrap on fixed code plus the covered-window unit tests. A full post-fix update rerun did not happen and is not claimed.
+
+Code: c534b3a2 ports arena B covered-window checks (canonical.total_return returns the adjclose-covered sub-window; check-data requires the check window inside the published window). Arena A annotated DU4.SI/STG.SI reasons were grafted on.
+
+Cap accounting corrected: the earlier "60 excluded against the 62 cap" left the two null-check symbols published. Correct total is 60 + 2 = 62 gate exclusions, at the cap. The 2 appended entries in docs/sprint-evidence/sprint-16/exclusions.json (original 60 preserved verbatim) carry A's annotated reasons with probe numbers recomputed on the 2026-12-10 covered windows and the arena source recorded.
+
+Before fix (exit criterion run above): check-data: 1158 securities, 1153 total-return checks, 5 without a check, 0 failures (old null-check design).
+After fix (npm run check-data -- /tmp/opencode/sg-site-fix1/data): check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures. Full rerun in docs/sprint-evidence/sprint-16/fix1.txt.
+
+Dataset: /tmp/opencode/sg-dataset-fix1 (fresh copy of sg-dataset-refresh, bootstrap --symbols 5QY.SI,BLS.SI,DU4.SI,O08.SI,STG.SI exit 0, then exclude DU4.SI/STG.SI). Published 1156, excluded 133, last_price_date 2026-12-10.
+
+Data branch republished: 73223b9a67f3db7af21a556b55129bf1eac64e91 -> 9758f301ad245582ad05f6af852ddaed8121f77c. Remote tree c98bf70176c4631e7b5dda919a0615b076cfe63d, 24494 files, 0 blob mismatches against sg-dataset-fix1. Remote status.json: 1156 published, 133 excluded, last_price_date 2026-12-10.
+
+Events note: the DU4.SI and STG.SI rewritten events files left the published set by exclusion. BLS.SI early dividends restated again on the fix1 bootstrap refetch (about 0.1 percent), disclosed for the contracts gate, which stays unticked.
