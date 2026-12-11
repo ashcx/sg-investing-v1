@@ -1,7 +1,7 @@
 ---
 sprint: 22
 name: docs-runbooks
-status: not-started
+status: in-progress
 tier: S
 detail: full
 depends_on: [16, 17, 20, 21]
@@ -17,7 +17,7 @@ A new operator can run, test, build, deploy, and refresh the redesign from the R
 ## Entry criteria
 
 - [ ] Sprints 16, 17, 20, and 21 verified on the integrated stack, including proven pipeline, portfolio, tax, and accessibility commands.
-- [ ] Baseline recorded: current README stub and missing runbooks inventoried, with every stale legacy command or path named before rewriting.
+- [x] Baseline recorded: current README stub and missing runbooks inventoried, with every stale legacy command or path named before rewriting.
 
 ## Depends on
 
@@ -69,3 +69,7 @@ Proven commands: Sprint 15 checks, Sprint 16 pipeline evidence (`docs/sprint-evi
 ### 2026-12-11 — Planning
 
 Outline expanded at entry. Tier S because the change is documentation only.
+
+### 2026-12-11 — Entry baseline (done)
+
+Status: done. Bootstrapped `.venv` (`pip install -e ".[dev,market-data]"` exit 0; Python 3.12.3, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0; pyproject defines no `market-data` extra) and `npm ci` exit 0 (Node v22.23.2, npm 10.9.8, 85 packages, 0 vulnerabilities). Recorded the README stub inventory, the missing runbooks, and every stale legacy command/path from `main` before rewriting. Evidence: `docs/sprint-evidence/sprint-22/baseline.txt`. Next: T1.

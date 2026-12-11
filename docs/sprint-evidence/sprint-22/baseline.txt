@@ -1,0 +1,102 @@
+S22 entry baseline (recorded before any README/docs rewrite)
+date (UTC): 2026-12-11T16:52:17Z
+worktree: /tmp/opencode/sg-redesign-s22
+branch: redesign/sprint-22
+base head: 85ff6d78df33bbcc50fce13a28ebe07e6f7acf88 (redesign/sprint-21 remote head, verified by git ls-remote)
+predecessors in TODO.md at base: 16 verified, 17 verified, 20 verified, 21 verified
+
+Bootstrap (this worktree, gitignored artifacts only)
+  python3 -m venv .venv -> exit 0
+  .venv/bin/pip install -e ".[dev,market-data]" -> exit 0
+    Note: pyproject.toml defines no "market-data" extra. pip installed the
+    package, its main dependency yfinance, and the dev extra (pytest, ruff),
+    and exited 0. No code depends on the extra name.
+  node: v22.23.2, npm: 10.9.8
+  npm ci -> exit 0, 85 packages added, 0 vulnerabilities
+Versions recorded (pip freeze subset):
+  Python 3.12.3, pip 24.0, sg-investing 2.0.0, pytest 9.2.0, ruff 0.17.7,
+  yfinance 1.8.0, pandas 3.1.2
+
+README stub inventory (README.md at base, 11 lines, read in full)
+  L1-6   Title and product question. Present and accurate.
+  L8-9   "The site runs entirely on GitHub Pages. A scheduled GitHub Actions
+         job keeps the data fresh. See docs/architecture.md."
+         STALE as a present-tense claim on this branch: the redesign
+         workflows (.github/workflows/update-data.yml, deploy.yml) are not
+         on default branch main yet, so they are not registered on the
+         remote. Observed 2026-12-11: `gh workflow list --all` shows only
+         CI active plus the legacy workflows disabled_manually. Workflow
+         re-enable after landing on main is Sprint 23 scope.
+  L11    "This branch is mid-redesign. The full README arrives with the
+         interface." Stub marker. The interface has arrived (Sprints
+         15-21 verified); no operator instructions follow it.
+  Missing entirely: prerequisites, install, local serve (fixture and
+  built), test/lint/check-data/e2e commands, build-site prerequisite
+  (a checkout of the data branch), data refresh commands, deployment,
+  rollback, limitations (explicit-fees-only, simple tax model, curated
+  universe, warm-cache offline), and links to runbooks.
+  Legacy command/path strings in the stub itself: none.
+
+Missing runbook files at base (this branch)
+  docs/deployment.md   absent
+  docs/data-updates.md absent
+  docs/architecture.md present, 564 lines, sections 1-5. It already
+  governs data layout, engine rules, updates (section 3), data checks
+  (section 4), and hybrid interaction (section 5). Gaps for T3: no
+  plain-language methodology/limitations section; explicit-fees-only
+  appears only as one clause in section 5; warm-cache offline is not
+  mentioned; curated-universe rationale is scattered (section 1.4).
+
+Legacy inventory from main (git show main:docs/deployment.md,
+git show main:docs/data-updates.md, git ls-tree main) — reference only.
+None of the following may be presented as current in the redesign docs:
+  Commands (main scripts/, none exist on this branch):
+    python scripts/build_data_packs.py
+    python scripts/prune_packs_for_pages.py [--verify-only]
+    python scripts/check_static_site.py
+    python scripts/update_incremental.py --since auto [--dry-run]
+      [--no-build-packs] [--skip-actions] [--reconciliation-days N]
+      [--securities ...]
+    python scripts/refresh_universe.py
+    python scripts/update_data.py
+    python scripts/frontend_server.py
+    rclone sync frontend/data/packs r2:sg-investing-v1/data/packs ...
+    git lfs install (legacy LFS canonical store on main)
+    python -m pytest -m "not smoke" (legacy marker wording)
+  Paths: frontend/data/packs/, frontend/build-info.json,
+         data/ as the LFS-tracked canonical store on the code branch,
+         pack manifest.json under frontend/data/
+  Workflows (main .github/workflows/): deploy-tier1.yml, pages.yml,
+    data-packs.yml, sync-r2.yml, update-incremental.yml,
+    update-data.yml (legacy, different job), static-checks.yml, test.yml
+  Systems/terms: data packs, Tier-1/Tier-2 publication, adapter pack
+    origin, sg-invest-pack-base, Cloudflare R2 bucket sg-investing-v1,
+    IndexedDB portfolio storage, Web Worker engine, Parquet canonical
+    store, Python-authoritative engine with a JS port, ~3,186-security
+    catalog and Russell 2000 exclusion story from legacy main README.
+
+Current-tree commands verified to exist at base (source for the rewrite)
+  package.json scripts: lint (eslint .), test (node --test
+    tests/engine/**/*.test.mjs), check-data (node tools/check-data.mjs),
+    e2e (playwright test). Engines: node >=22.
+  tools/serve.mjs flags: --root, --data, --port, --base.
+  .claude/skills/verify/launch.sh [port] and doctor.sh [base-url].
+  Python CLI (sg_investing --help): bootstrap --data [--universe]
+    [--fx-seed] [--symbols] [--limit]; update --data [--universe]
+    [--fx-seed]; exclude --data --file; build-site --data --out
+    [--frontend]; fixture --data --out --symbols --from.
+  config/universe.csv (1289 data rows + header), config/fx-seed/USD.csv.
+  Fixture dataset tests/fixtures/dataset: 10 securities, last_price_date
+    2026-12-04, check values null.
+  Workflows on this branch: ci.yml (ruff, pytest, lint, npm test,
+    playwright chromium, e2e, actionlint), deploy.yml (checkout main +
+    data branch, build-site, check-data site/data, upload-pages-artifact,
+    deploy-pages), update-data.yml (cron 30 22 * * 1-5 plus
+    workflow_dispatch; update, build-site, check-data, commit to data
+    branch, then deploy workflow_call when changed).
+  Proven command evidence: docs/sprint-evidence/sprint-15/checks.txt,
+    sprint-16/{t1,t2,t3,t4,t5,checks}.txt, sprint-21/{checks,report}.md.
+
+Baseline checks run at entry (before rewrite)
+  npm run check-data -- tests/fixtures/dataset -> recorded under T1
+  (run again as the T1 verify; exit code captured there).
