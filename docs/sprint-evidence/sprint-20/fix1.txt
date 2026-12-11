@@ -1,0 +1,101 @@
+Sprint 20 gate fix round 1 — evidence
+Base head: 1f17152d. Branch: redesign/sprint-20. Worktree: /tmp/opencode/sg-redesign-s20.
+Scope: the six verified gate defects only. Contracts/interrogate/swarm/real-surface boxes untouched; sprint not marked verified.
+
+Commits:
+  0b1ac67c fix(tax): validate withholding text, derive About, label payout honestly
+  0ed1806b fix(data): cross-check distribution against stored dividend events
+  c2702075 fix(words): use ex-date crediting language and credited dividend totals
+  f7caac83 fix(compare): keep good rows when one investment fails to load
+  fdfecb52 fix(verify): align doctor freshness with the 5-weekday rule
+  327a4b4a test(about): assert derived withholding wording in kept-simple assumptions
+
+Adversary repros rerun before and after: gate20B/unit-tax.mjs, gate20-fail/probe12.mjs
+pattern (imports repointed at this worktree), gate20A/drive.mjs baseline/mut15/missing
+serves, gate20B/attack-browser-2 (section C lies) / -4 (portfolio) / -5 (compare WTWO).
+
+1. Preview withholding validation (frontend/app/tax.js)
+   Before (unit-tax): missing -> "0% dividend withholding ... for this listing.";
+   "abc" -> same 0% claim; "2" -> "200% dividend withholding ... US listing.";
+   "-0.30" -> 0% claim. parseSecurity rejects all four.
+   After: missing/abc/"2"/-0.30/null/numeric render
+   "Dividend withholding is not stored in a usable form here, so the rate is unknown
+   in this simple model." with no asserted percentage, for US/SG/GB/other.
+   Valid "0.15" renders "15% ... US listing." as before. GB at any valid rate
+   (0, 0.15) now always appends "The country the dividend income comes from is not
+   stored, so it is unknown here." Drive missing serve after: QQQ and D05.SI
+   previews show the unknown sentence and no %. Unit tests: tests/engine/tax-text.test.mjs (8 tests).
+
+2. About derivation (views/about.js via tax.js catalogWithholdingText)
+   Before (drive mut15): About contained "30%" and no "15%" while QQQ/VUSA previews
+   showed 15% — hardcoded literals diverged under mutation.
+   After (drive mut15): About contains the derived sentences
+   "15% dividend withholding ... US listing." and "15% ... London listing." taken
+   from the mutated catalog entries (30% remains only for securities whose stored
+   rate in that dataset really is 0.30). Baseline serve: About derives the
+   30%/0%/0% sentences from the fixture catalog. Empty catalog returns a generic
+   stored-rate sentence with no numbers (unit-tested). No "30%"/"0%" literals remain in about.js.
+
+3. Payout honesty
+   (a) tools/check-data.mjs now cross-checks distribution against stored dividend
+       events: distributing with 0 dividend events and accumulating with >0 each
+       produce a named per-symbol failure; unknown distribution values also fail.
+       Fixture dataset: 10 securities, 0 failures. Real dataset
+       (/tmp/opencode/sg-site-fix1/data): 1156 securities, 1156 total-return checks, 0 failures.
+   (b) Before (probe12 P2a/P2b, attack-browser-2): payoutText asserted "dividends
+       were paid in the stored dividend history" from the field alone; LIE2
+       (accumulating field, events exist) assumptions said no dividends were paid
+       while facts showed dividends.
+       After: preview payout is listed-as wording ("the stored dividend history is
+       not checked in this preview"). Results derive from loaded events/result
+       actuals: LIE1 facts read "Inferred accumulating: no dividends appear in the
+       stored dividend history." with matching assumptions; LIE2 facts read
+       "Dividends credited S$9,523" with ex-date timing assumptions — no contradiction.
+
+4. Ex-date wording completion
+   Before: portfolio manual warning "price data pays this same dividend
+   automatically"; doubleCountLines "price data pays a dividend on the same day";
+   modelled totals labelled "Dividends received" in result-card.js and
+   portfolio-results.js.
+   After: warnings use ex-date crediting language ("already credits this dividend
+   on its ex-date", "may already be credited on the ex-date"); both result
+   surfaces label the total "Dividends credited". Grep for the stale phrases in
+   frontend/app, tests/e2e and the verify portfolio journey returns nothing.
+   E2e assertions updated to the new contract (what-if, portfolio, hybrid specs).
+
+5. Compare partial load failures (calc.js simulateMany, data.js, compare-result.js)
+   Before (attack-browser-5, WTWO withholding "2"): slot showed "Previous result —
+   the update did not work ... check your connection, then try again. Retry" over
+   the stale table.
+   After: QQQ row recomputes and renders in the table; WTWO shows an
+   "unavailable-card": "Withholding probe two could not be loaded:
+   universe.json: invalid withholding" with a Remove button; no connection/Retry
+   wording. All-fail compares still retain the previous table via the live slot
+   (Sprint 18 semantics, covered by the existing compare e2e). New e2e in
+   compare.spec.mjs drives the same path through a mutated universe route.
+
+6. Doctor freshness (.claude/skills/verify/doctor.sh)
+   Before: warning past 7 calendar days.
+   After: counts weekdays (Mon–Fri) between last_price_date and today, warns past 5.
+   Live runs against a scratch serve (today Fri 2026-12-11):
+   last 2026-12-04 -> PASS freshness; last 2026-12-03 -> WARN (6 weekdays ago).
+   Distinguishing case for the counting rule: 2026-12-04 -> 2026-12-12 is 8 calendar
+   days (old rule warns) but 5 weekdays (new rule passes).
+
+Full gates at head 327a4b4a:
+  npm run lint                          exit 0
+  npm test                              123 pass, 0 fail
+  .venv/bin/python -m pytest -q         exit 0 (99 passed, 1 live deselected)
+  .venv/bin/ruff check .                pass
+  .venv/bin/ruff format --check .       74 files already formatted
+  npm run check-data -- tests/fixtures/dataset          10 securities, 0 failures
+  npm run check-data -- /tmp/opencode/sg-site-fix1/data 1156 securities, 1156 checks, 0 failures
+  npm run e2e                           94 passed, exit 0
+  targeted e2e during units: tax+discovery 16 passed; compare+tax 14 passed; hybrid 13 passed
+
+deslop + no-comments: labelled author audit. The nested comment-sicko spawn was
+refused ("Subagent depth limit reached (1)"), so the author audited the diff
+1f17152d..HEAD directly: zero comments added by the diff, no defensive-copy or
+cast slop introduced (the per-symbol try/catch in simulateMany is the defect-5
+mechanism itself), no findings requiring edits. Checks rerun after the audit:
+lint exit 0, full e2e 94 passed.
