@@ -138,7 +138,7 @@ async function importLegacyLedger(host, { refresh, say }) {
     return;
   }
   refresh();
-  say(`Imported ${report.added.length} entries from your old ledger.`);
+  say(`Imported ${report.added.length} ${report.added.length === 1 ? 'entry' : 'entries'} from your old ledger.`);
 }
 
 async function offerLegacyMigration(host, { refresh, say }) {

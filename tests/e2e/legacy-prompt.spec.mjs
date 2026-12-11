@@ -26,6 +26,9 @@ test('first visit offers the old ledger once, UUID rows resolve to the direct-ti
   await expect(page.getByText('Import your old ledger?')).toBeVisible();
   await page.getByRole('button', { name: 'Import my old ledger' }).click();
   await expect(rows(page)).toHaveCount(2);
+  const statusLine = page.locator('[data-view="portfolio"] .status-line');
+  await expect(statusLine).toHaveText('Imported 2 entries from your old ledger.');
+  expect(await statusLine.evaluate((el) => el.textContent)).toBe('Imported 2 entries from your old ledger.');
   await expect(page.locator('.import-preview')).toContainText(`Row 3: unknown security ${unknownUuid}`);
 
   const expected = engineLedger([
@@ -38,6 +41,25 @@ test('first visit offers the old ledger once, UUID rows resolve to the direct-ti
   await page.reload();
   await expect(page.getByText('Import your old ledger?')).toHaveCount(0);
   await expect(rows(page)).toHaveCount(2);
+});
+
+test('old ledger migration status line singularizes exactly one imported entry', async ({ page, app }) => {
+  await app.open('portfolio');
+  const record = {
+    schema: 'sg-invest-ledger',
+    version: 1,
+    saved_at: '2024-01-01T00:00:00.000Z',
+    rows: [
+      { transaction_type: 'CASH_DEPOSIT', security_id: null, transaction_date: '2023-03-01', quantity: '0', cash_amount: '5000', currency: 'SGD', fees: '0' },
+    ],
+  };
+  await seedLegacyLedger(page, record);
+  await page.getByRole('button', { name: 'Import old ledger' }).click();
+  await expect(rows(page)).toHaveCount(1);
+  const statusLine = page.locator('[data-view="portfolio"] .status-line');
+  await expect(statusLine).toHaveText('Imported 1 entry from your old ledger.');
+  expect(await statusLine.evaluate((el) => el.textContent)).toBe('Imported 1 entry from your old ledger.');
+  expect(await readLegacyLedger(page)).toEqual(record);
 });
 
 test('declining the first-visit offer is remembered and leaves the old ledger untouched', async ({ page, app }) => {
