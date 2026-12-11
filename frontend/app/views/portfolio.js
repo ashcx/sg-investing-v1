@@ -119,7 +119,12 @@ export function mount(container) {
   const previewHost = h('div');
   const migrationHost = h('div');
   const importInput = h('input', { type: 'file', accept: '.csv,text/csv', hidden: true });
-  const form = createEntryForm({ onSave: saveOne, onCancel: () => say('') });
+  const form = createEntryForm({
+    onSave: saveOne,
+    onCancel: () => say(''),
+    hasTradesWithoutCash: () => entries.some((e) => e.type === 'buy' || e.type === 'sell')
+      && !entries.some((e) => e.type === 'cash_deposit' || e.type === 'cash_withdrawal'),
+  });
 
   const slot = createLiveSlot({
     wait: 0,

@@ -354,8 +354,36 @@ test('buying beyond the recorded cash warns that the return misses that money in
   ]);
   const warnings = page.locator('[data-view="portfolio"] .result-warnings');
   await expect(warnings).toContainText('below zero');
-  await expect(warnings).toContainText('does not count that missing money as money you put in');
+  await expect(warnings).toContainText('of buys is not counted as money you put in');
+  await expect(warnings).toContainText('Money in here counts only the cash you put in and took out');
   await expect(warnings).toContainText('reworks earlier buys the same way');
+  await expect(warnings).toContainText('buys stop counting as money put in');
+});
+
+test('a small cash deposit behind a big buy explains the negative total and the missing per-year figure', async ({ page, app }) => {
+  await app.open('portfolio');
+  await seedEntries(page, [
+    { id: 'seed-deposit', type: 'cash_deposit', date: '2023-03-01', currency: 'USD', cashAmount: '100' },
+    { id: 'seed-buy', type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', shares: '10', price: '400', fees: '' },
+  ]);
+  const warnings = page.locator('[data-view="portfolio"] .result-warnings');
+  await expect(warnings).toContainText('3,873');
+  await expect(warnings).toContainText('of buys is not counted as money you put in');
+  await expect(warnings).toContainText('Your total is below zero');
+  await expect(warnings).toContainText('There is no per-year figure');
+  await expect(page.locator('[data-view="portfolio"] .gain-line')).not.toContainText('per year');
+});
+
+test('the first cash entry warns before saving when buys are already listed', async ({ page, app }) => {
+  await app.open('portfolio');
+  await seedEntries(page, [
+    { id: 'seed-buy', type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', shares: '10', price: '150', fees: '' },
+  ]);
+  await page.getByRole('radio', { name: 'Cash in' }).check();
+  await expect(page.locator('.cash-warning')).toContainText('first cash entry');
+  await expect(page.locator('.cash-warning')).toContainText('stop counting as money put in');
+  await page.getByRole('radio', { name: 'Bought' }).check();
+  await expect(page.locator('.cash-warning')).toBeHidden();
 });
 
 test('a cash entry dated after our latest prices does not switch the funding mode', async ({ page, app }) => {

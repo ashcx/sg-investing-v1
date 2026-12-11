@@ -118,6 +118,7 @@ function refreshLabels(view) {
   view.amountWrap.hidden = !(type === 'dividend' || cash || state.gross);
   view.currencyWrap.hidden = !(type === 'dividend' || cash || state.gross);
   view.dividendWarning.hidden = type !== 'dividend';
+  view.cashWarning.hidden = !(cash && view.hasTradesWithoutCash());
 }
 
 function fillForLoad(state, entry, { dom, combo, sideEl }) {
@@ -137,11 +138,20 @@ function fillForLoad(state, entry, { dom, combo, sideEl }) {
   return type;
 }
 
+function entryWarnings() {
+  const dividendWarning = h('p', { class: 'dividend-warning', role: 'note', hidden: true },
+    'Add a dividend only if it is not already counted. If the price data pays this same dividend automatically, adding it here counts it twice. Check your statement first.');
+  const cashWarning = h('p', { class: 'cash-warning', role: 'note', hidden: true },
+    'This is your first cash entry, and buys are already in the list. Adding it changes how those buys are counted: '
+    + 'they stop counting as money put in, so the worth, the money in and the per-year figure are worked out again.');
+  return { dividendWarning, cashWarning };
+}
+
 /**
  * Form for one entry of any of the five types. `onSave(entry)` runs when it is valid.
  * `load(entry)` fills it for editing, `reset()` clears it.
  */
-export function createEntryForm({ onSave, onCancel }) {
+export function createEntryForm({ onSave, onCancel, hasTradesWithoutCash = () => false }) {
   const id = uid('entry');
   const state = { type: 'buy', symbol: '', editing: null, priceTouched: false, gross: false };
   const combo = createCombobox({
@@ -163,8 +173,7 @@ export function createEntryForm({ onSave, onCancel }) {
     onDateChange: () => refreshPrice(),
     onPriceInput: () => { state.priceTouched = true; },
   });
-  const dividendWarning = h('p', { class: 'dividend-warning', role: 'note', hidden: true },
-    'Add a dividend only if it is not already counted. If the price data pays this same dividend automatically, adding it here counts it twice. Check your statement first.');
+  const { dividendWarning, cashWarning } = entryWarnings();
   const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Add purchase');
   const cancel = h('button', {
     type: 'button', class: 'btn', hidden: true, onClick: () => { reset(); onCancel(); },
@@ -174,7 +183,7 @@ export function createEntryForm({ onSave, onCancel }) {
     fees: fees.error, cashAmount: amount.error, currency: currency.error };
 
   const view = { state, price, fees, amount, submit, symbolWrap, sharesWrap, priceWrap, feesWrap,
-    amountWrap, currencyWrap, dividendWarning };
+    amountWrap, currencyWrap, dividendWarning, cashWarning, hasTradesWithoutCash };
   const labels = () => refreshLabels(view);
 
   async function refreshPrice() {
@@ -223,7 +232,7 @@ export function createEntryForm({ onSave, onCancel }) {
   const el = h('form', { class: 'form', novalidate: true, 'aria-label': 'Add an entry', onSubmit: submitForm },
     h('h2', { class: 'step' }, 'Add an entry'), side, symbolWrap,
     h('div', { class: 'form-grid two' }, date.el, sharesWrap, priceWrap, feesWrap, amountWrap, currencyWrap),
-    dividendWarning,
+    dividendWarning, cashWarning,
     h('div', { class: 'form-actions' }, submit, cancel));
   labels();
   return { el, load, reset, focus: combo.focus };

@@ -64,16 +64,27 @@ function facts(result) {
 
 function warnings(result, cashFunded) {
   const items = [];
+  let unfunded = false;
   for (const [currency, native] of Object.entries(result.cashByCurrency ?? {})) {
     if (Number(native) < 0) {
+      unfunded = true;
       items.push(`Your cash in ${currency} is below zero (${plain(native, 2)} ${currency}). `
-        + 'You bought more than the cash you recorded putting in, so the return does not count '
-        + 'that missing money as money you put in.');
+        + `You bought more than the cash you recorded putting in, so ${plain(Math.abs(Number(native)), 2)} ${currency} `
+        + 'of buys is not counted as money you put in. That missing cash is subtracted from what you hold, '
+        + 'so your worth is lower, and it can go below zero.');
     }
   }
+  if (unfunded && Number(result.valueSgd) < 0) {
+    items.push('Your total is below zero for that reason: the missing cash is subtracted from what you hold.');
+  }
+  if (unfunded && result.annualReturn === null) {
+    items.push('There is no per-year figure. With cash below zero, a yearly rate cannot be worked out '
+      + 'from the money in and the worth alone.');
+  }
   if (cashFunded) {
-    items.push('Money in here counts the cash you put in and took out. Adding a first cash entry '
-      + 'to a list that had none reworks earlier buys the same way, so figures such as money in can change.');
+    items.push('Money in here counts only the cash you put in and took out. Adding a first cash entry '
+      + 'reworks earlier buys the same way, so figures such as money in, your worth and the per-year figure '
+      + 'change: buys stop counting as money put in.');
   }
   if (!items.length) return null;
   return h('div', { class: 'result-warnings', role: 'note' }, items.map((text) => h('p', null, text)));
