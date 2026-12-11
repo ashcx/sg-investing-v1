@@ -5,7 +5,7 @@ status: in-progress
 tier: L
 detail: full
 depends_on: [15]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/19"
 ---
 
 # Sprint 17 — Portfolio core-plus-safety
@@ -73,7 +73,7 @@ Sprint 15 provides the integrated app, engine, oracle, and verify skill. This sp
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-17/deslop.txt`.
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-17/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: engine differential lane and e2e lane each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -81,7 +81,7 @@ TWR and benchmark overlay (deferred beyond completion by user decision). Broker-
 
 ## References
 
-Legacy portfolio contract: `git show main:docs/portfolio-static.md` and archived `Todo/sprint-13-portfolio-workflow.md`. Legacy fixture shapes: main-tree `frontend/engine/parity/fixtures/portfolio-cash-only.json` (symbol-less cash rows, per-currency cash). Current gaps: `frontend/app/csv-io.js` (generic import, immediate replace), `frontend/app/portfolio-results.js` (realised gain computed but unshown), `frontend/engine/summary.js` (no cash-by-currency). User decision record: `Todo/attention.md`.
+Legacy portfolio contract: `git show main:docs/portfolio-static.md` and archived `Todo/sprint-13-portfolio-workflow.md`. Legacy fixture shapes: main-tree `frontend/engine/parity/fixtures/portfolio-cash-only.json` (symbol-less cash rows, per-currency cash). Current gaps: `frontend/app/csv-io.js` (generic import, immediate replace), `frontend/app/portfolio-results.js` (realised gain computed but unshown), `frontend/engine/summary.js` (no cash-by-currency). User decision record: `Todo/attention.md`. PR (stacked on `redesign/sprint-16`, whose head is the Sprint 16 verified head this branch forked from): https://github.com/ashcx/sg-investing-v1/pull/19
 
 ## Log
 
@@ -132,3 +132,7 @@ Exact results in `docs/sprint-evidence/sprint-17/checks.txt`: `npm run lint` cle
 ### 2026-12-11 — /bro
 
 Your portfolio page can now keep track of all the money that moves, not just buys and sales: dividends you received, cash you put in, and cash you took out each get their own form, their own row, and their own effect on the totals, with any fees you type in staying attached to the trade when the list is exported and brought back. Importing a file now shows you a preview of what is in it and lets you cancel before anything is replaced, and a damaged file tells you exactly which lines are wrong instead of failing silently. If you still have the old app's ledger on this device, there is an Import old ledger button that brings those old entries across and lists any rows it could not read, without touching the old data. The results now spell out in words what you made or lost on sales, what your current holdings are worth above or below their cost, what dividends landed, and how much cash sits in each currency, including a warning when you have bought more than the cash you recorded putting in. All of this was checked in a real browser against the same numbers the calculation engine produces on its own, and your existing buy and sell lists keep working exactly as before.
+
+### 2026-12-11 — PR opened
+
+PR https://github.com/ashcx/sg-investing-v1/pull/19 opened ready, stacked on `redesign/sprint-16`. CI observed green at `ddfe2946` (javascript, python and workflows checks all passed) before this recording commit; CI on this recording head is re-observed before the owner report. Status remains `in-progress`: contracts, interrogate and swarm boxes stay unticked for the coordinator gate.
