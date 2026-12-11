@@ -68,15 +68,26 @@ and waits for its doctor to pass. It records the server PID for cleanup.
 
 The real dataset lives on the `data` branch, not in this checkout. You
 need a local checkout of that branch first. The commands below create a
-worktree beside this repository. Run `git fetch origin data` first if you
-have not fetched it recently. If a local `data` branch already exists and
-is checked out elsewhere, use that checkout instead of creating a second
-worktree for the same branch.
+detached worktree beside this repository at the current `origin/data`
+tip. Run the fetch first. The fetch updates `origin/data`. It does not
+move a local `data` branch. A local `data` branch can lag behind
+`origin/data` by several publishes, and building from the local branch
+name silently builds that older snapshot. In the Sprint 16 evidence, a
+stale local branch built 1,158 securities while the `origin/data` tip
+built 1,156. Always detach from `origin/data`.
 
 ```bash
-git fetch origin data
-git worktree add ../sg-invest-data data
+git fetch origin +refs/heads/data:refs/remotes/origin/data
+git worktree add --detach ../sg-invest-data origin/data
 ```
+
+If `../sg-invest-data` already exists as a worktree, update it instead
+of creating a second one. After the fetch, run
+`git -C ../sg-invest-data checkout --detach origin/data`. Run that
+command only when the worktree has no uncommitted changes you still
+need. A detached checkout is enough for builds and updates. The publish
+commands in [`docs/data-updates.md`](docs/data-updates.md) push
+`HEAD:data`, so a detached HEAD does not block a publish.
 
 Build the serving layout from the data checkout, then check the built
 data with the engine.
@@ -152,10 +163,15 @@ The short version matters before you trust a number.
   accumulating, and that label is inferred from the stored history. No
   income-source country is stored, so no surface claims a US-versus-Ireland
   withholding advantage. See architecture sections 1.4 and 2.3.
-- The universe is curated. It covers roughly 1,289 listed symbols from
-  the US, SG, and GB. Russell 2000, EUR, and `.SW` listings are excluded
-  by design. Securities that fail a data check leave the published set
-  with a recorded reason. See architecture sections 1.4 and 4.
+- The universe is curated. `config/universe.csv` lists roughly 1,289
+  symbols. Published listing countries are US, SG, and GB. Russell 2000
+  constituent stocks are not in the universe. The IWM Russell 2000 ETF
+  is in the universe and is published. One `.SW` candidate sits in the
+  config and is excluded at publish because its listing country is not
+  supported. EUR is a currency, not a listing country. `8U7U.SI` has an
+  SG listing and EUR currency, and it is published. Securities that fail
+  a data check leave the published set with a recorded reason. See
+  architecture sections 1.4 and 4.
 - Offline use depends on a warm browser cache. There is no service
   worker. A cold visit needs the network. A repeat visit may serve data
   and code from cache, but that is browser behaviour, not an offline
