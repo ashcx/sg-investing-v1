@@ -107,6 +107,9 @@ test('export then import gives back the same list and the same total', async ({ 
   await expect(rows(page)).toHaveCount(0);
 
   await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.locator('.import-preview')).toContainText('Import preview');
+  await expect(rows(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Import these entries' }).click();
   await expect(rows(page)).toHaveCount(2);
   await expect(headline(page)).toContainText(worth(expected));
   await expect(page.getByText('Imported 2 entries.')).toBeVisible();
@@ -120,13 +123,15 @@ test('importing a damaged file explains the problem and keeps the current list',
     mimeType: 'text/csv',
     buffer: Buffer.from('date,side,symbol,shares\n2023-13-45,buy,AAPL,ten\n'),
   });
-  await expect(page.getByText(/We could not import that file\. Line 2:/)).toBeVisible();
+  await expect(page.locator('.import-preview')).toContainText('Line 2:');
+  await expect(page.getByRole('button', { name: 'Import these entries' })).toHaveCount(0);
   await expect(rows(page)).toHaveCount(1);
+  await page.getByRole('button', { name: 'Dismiss' }).click();
 
   await page.locator('input[type=file]').setInputFiles({
     name: 'wrong.csv', mimeType: 'text/csv', buffer: Buffer.from('hello\nworld\n'),
   });
-  await expect(page.getByText(/We could not import that file\. The first line should name the columns/)).toBeVisible();
+  await expect(page.locator('.import-preview')).toContainText('The first line should name the columns');
   await expect(rows(page)).toHaveCount(1);
 });
 
@@ -205,6 +210,41 @@ test('dividend and cash movements validate inline, appear as rows and move the t
     buy('2023-03-15', '10'),
     { type: 'dividend', date: '2023-03-20', symbol: 'AAPL', currency: 'USD', cashAmount: '20' },
     { type: 'cash_withdrawal', date: '2023-04-03', currency: 'SGD', cashAmount: '1000' },
+  ]);
+  await expect(headline(page)).toContainText(worth(expected));
+});
+
+test('import preview lists rows and errors and changes nothing until confirmed', async ({ page, app }) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '5', price: '150' });
+  await expect(rows(page)).toHaveCount(1);
+
+  const row = (...cells) => cells.join(',');
+  const text = [
+    row('date', 'type', 'side', 'symbol', 'currency', 'shares', 'price', 'fees', 'cashAmount', 'amountSgd'),
+    row('2023-03-15', 'buy', 'buy', 'AAPL', 'USD', '10', '150', '', '', ''),
+    row('2023-13-01', 'buy', 'buy', 'AAPL', 'USD', '10', '150', '', '', ''),
+    row('2023-03-01', 'cash_deposit', '', '', 'SGD', '', '', '', '10000', ''),
+  ].join('\n');
+  const file = { name: 'mixed.csv', mimeType: 'text/csv', buffer: Buffer.from(text) };
+
+  await page.locator('input[type=file]').setInputFiles(file);
+  const preview = page.locator('.import-preview');
+  await expect(preview).toContainText('purchase of 10');
+  await expect(preview).toContainText('cash deposit of 10000 SGD');
+  await expect(preview).toContainText('Line 3: Enter a date');
+  await expect(rows(page)).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Cancel import' }).click();
+  await expect(page.locator('.import-preview')).toHaveCount(0);
+  await expect(rows(page)).toHaveCount(1);
+
+  await page.locator('input[type=file]').setInputFiles(file);
+  await page.getByRole('button', { name: 'Import these entries' }).click();
+  await expect(rows(page)).toHaveCount(2);
+  const expected = engineLedger([
+    { type: 'cash_deposit', date: '2023-03-01', currency: 'SGD', cashAmount: '10000' },
+    { date: '2023-03-15', symbol: 'AAPL', side: 'buy', shares: '10', price: '150' },
   ]);
   await expect(headline(page)).toContainText(worth(expected));
 });

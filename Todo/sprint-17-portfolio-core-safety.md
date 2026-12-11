@@ -37,7 +37,7 @@ Sprint 15 provides the integrated app, engine, oracle, and verify skill. This sp
   - Accept: **Given** the portfolio view, **when** the user adds a dividend, a cash deposit, and a withdrawal, **then** each validates inline, appears as its own row, and updates totals without a reload.
   - Verify: `npm run e2e` → exit 0, portfolio specs extended for the new types
   - Evidence: `docs/sprint-evidence/sprint-17/t2.txt`
-- [ ] **S17-T3 — Import preview before replacement** (route: feature)
+- [x] **S17-T3 — Import preview before replacement** (route: feature)
   - Files: `frontend/app/csv-io.js`, `frontend/app/views/portfolio.js`
   - Accept: **Given** a valid CSV import, **when** the user starts the import, **then** a preview lists parsed rows and errors and the current list is unchanged until the user confirms. A damaged file keeps the current list and names the failing line.
   - Verify: `npm run e2e` → exit 0, import preview and damaged-file specs pass
@@ -104,3 +104,7 @@ Exact checks: baseline at `757f0c72` was `npm test` 75 pass and differential pas
 ### 2026-12-11 — S17-T2 entry forms for dividends and cash movements
 
 Status: done. The entry form now offers Bought, Sold, Dividend received, Cash in and Cash out, showing only the fields each type takes (investment and shares/price for trades, amount and currency for dividends and cash, fees except on cash movements). Validation reuses `checkEntry`, so errors appear inline next to their field. The entries list renders each type as its own row (`frontend/app/entries-list.js`, a necessary supporting file outside the task list). Double-credit decision: no engine dedupe rule; the form warns, whenever Dividend received is chosen, that a dividend the price data already pays automatically would be counted twice, and architecture rule 7 records the same. Exact checks: `npm run lint` clean, `npm test` 91 pass, `npm run e2e` 50 passed including the new portfolio dividend-and-cash journey (deposit, buy, dividend and withdrawal rows, four rows, headline equals the engine ledger). Evidence: `docs/sprint-evidence/sprint-17/t2.txt`. Next: T3 import preview.
+
+### 2026-12-11 — S17-T3 import preview before replacement
+
+Status: done. Importing a CSV now shows an import preview panel listing the parsed rows in plain words and every row error with its line number; the current list is untouched until the user clicks Import these entries, and Cancel import clears the preview with the list unchanged. A file with no valid rows shows its line errors and a Dismiss button only. Confirming a partially damaged file imports the valid rows and reports how many rows were skipped. Exact checks: `npm run lint` clean and `npm run e2e` 51 passed, including the new preview journey and the updated damaged-file journey. Evidence: `docs/sprint-evidence/sprint-17/t3.txt`. Next: T4 leader migration with reporting, using the grafted legacy mapper.

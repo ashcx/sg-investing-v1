@@ -13,10 +13,58 @@ import { button, noteList } from '../ui.js';
 
 export const title = 'My portfolio';
 
+function importPreview(result, currentCount, { onConfirm, onCancel }) {
+  const { entries: found, errors } = result;
+  const children = [
+    h('h3', null, 'Import preview'),
+    found.length
+      ? h('p', null, `These ${found.length} ${found.length === 1 ? 'entry' : 'entries'} will replace your `
+        + `current list of ${currentCount}. Nothing changes until you confirm.`)
+      : h('p', null, 'Nothing in that file can be imported. Your current list is unchanged.'),
+  ];
+  if (found.length) {
+    children.push(h('ul', { class: 'import-rows' }, found.map((entry) => h('li', null, describeEntry(entry)))));
+  }
+  if (errors.length) {
+    children.push(h('p', null, found.length ? 'These rows have problems and will be skipped:' : 'Problems in that file:'));
+    children.push(h('ul', { class: 'import-errors' }, errors.map((error) => h('li', null, error))));
+  }
+  children.push(h('div', { class: 'form-actions' },
+    found.length ? button('Import these entries', onConfirm, 'primary') : null,
+    button(found.length ? 'Cancel import' : 'Dismiss', onCancel, 'quiet')));
+  return h('section', { class: 'import-preview panel', 'aria-label': 'Import preview' }, children);
+}
+
+function createImportPreview(host, countEntries, commitEntries, say) {
+  let pending = null;
+  function confirmPreview() {
+    if (!pending) return;
+    const { entries: found, errors } = pending;
+    pending = null;
+    host.replaceChildren();
+    const skipped = errors.length ? ` Skipped ${errors.length} ${errors.length === 1 ? 'row' : 'rows'} with problems.` : '';
+    commitEntries(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.${skipped}`);
+  }
+  function cancelPreview() {
+    pending = null;
+    host.replaceChildren();
+    say('Import cancelled. Your list is unchanged.');
+  }
+  return {
+    show(result) {
+      pending = result.entries.length ? result : null;
+      say('');
+      host.replaceChildren(importPreview(result, countEntries(),
+        { onConfirm: confirmPreview, onCancel: cancelPreview }));
+    },
+  };
+}
+
 export function mount(container) {
   let entries = loadEntries();
   const status = h('div', { class: 'status-line', role: 'status', hidden: true });
   const listHost = h('div');
+  const previewHost = h('div');
   const importInput = h('input', { type: 'file', accept: '.csv,text/csv', hidden: true });
   const form = createEntryForm({ onSave: saveOne, onCancel: () => say('') });
 
@@ -64,13 +112,13 @@ export function mount(container) {
     slot.run();
   }
 
+  const preview = createImportPreview(previewHost, () => entries.length, commit, say);
+
   async function importFile() {
     const [file] = importInput.files;
     importInput.value = '';
     if (!file) return;
-    const { entries: found, errors } = entriesFromCsv(await file.text());
-    if (errors.length) say(`We could not import that file. ${errors.slice(0, 3).join(' ')}`);
-    else commit(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.`);
+    preview.show(entriesFromCsv(await file.text()));
   }
 
   importInput.addEventListener('change', importFile);
@@ -84,7 +132,7 @@ export function mount(container) {
           button('Export CSV', () => downloadCsv(entries)),
           button('Import CSV', () => importInput.click()),
           button('Clear all', () => commit([], 'Cleared your list.'), 'quiet')), importInput),
-      status, listHost));
+      status, previewHost, listHost));
   redraw();
   return slot.stop;
 }
