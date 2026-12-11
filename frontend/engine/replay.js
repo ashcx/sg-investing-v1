@@ -1,6 +1,6 @@
 import { firstOnOrAfter, lastOnOrBefore } from './dates.js';
 import { parseLedger, parseReplayOptions } from './ledger.js';
-import { closeOn, newBook, rateOn } from './book.js';
+import { addToPool, closeOn, newBook, rateOn } from './book.js';
 import { securityView } from './market.js';
 import { money, ONE, ZERO } from './num.js';
 import { failure, note } from './result.js';
@@ -20,10 +20,19 @@ function tradingCalendar(views, end) {
   return [...days].sort();
 }
 
-function schedule(book, entries, valuationDate) {
+function schedule(book, entries, days, valuationDate) {
   const executed = [];
   const notes = [];
   for (const entry of entries) {
+    if (entry.symbol === null) {
+      const day = book.positions.length ? days[firstOnOrAfter(days, entry.date)] : entry.date;
+      if (day === undefined || day > valuationDate) {
+        notes.push(note('trade_after_end', `The cash entry dated ${entry.date} falls after the valuation date and was left out.`, { date: entry.date }));
+      } else {
+        executed.push({ ...entry, day });
+      }
+      continue;
+    }
     const { dates } = book.bySymbol.get(entry.symbol).view;
     const index = firstOnOrAfter(dates, entry.date);
     if (index < 0 || dates[index] > valuationDate) {
@@ -67,35 +76,71 @@ function applyEvents(book, position, day) {
 
 function buy(book, position, trade, rate) {
   const close = closeOn(position.view, trade.day);
-  const costSgd = trade.amountSgd ?? trade.shares.times(trade.price ?? close).plus(trade.fees).times(rate);
+  const nativeCost = trade.amountSgd
+    ? trade.amountSgd.div(rate)
+    : trade.cashAmount
+      ? trade.cashAmount.plus(trade.fees)
+      : trade.shares.times(trade.price ?? close).plus(trade.fees);
+  const costSgd = trade.amountSgd ?? nativeCost.times(rate);
   const shares = trade.amountSgd ? trade.amountSgd.div(rate).div(close) : trade.shares;
   position.shares = position.shares.plus(shares);
   position.cost = position.cost.plus(costSgd);
   position.started = true;
-  book.investedSgd = book.investedSgd.plus(costSgd);
-  book.flows.push({ date: trade.day, amount: costSgd.neg() });
+  if (book.cashFunded) {
+    addToPool(book, position.view.currency, nativeCost.neg());
+  } else {
+    book.investedSgd = book.investedSgd.plus(costSgd);
+    book.flows.push({ date: trade.day, amount: costSgd.neg() });
+  }
 }
 
 function sell(book, position, trade, rate) {
-  const proceeds = trade.shares.times(trade.price ?? closeOn(position.view, trade.day)).minus(trade.fees);
+  const gross = trade.cashAmount ?? trade.shares.times(trade.price ?? closeOn(position.view, trade.day));
+  const proceeds = gross.minus(trade.fees);
   const removed = trade.shares.eq(position.shares)
     ? position.cost
     : position.cost.div(position.shares).times(trade.shares);
   position.shares = position.shares.minus(trade.shares);
-  position.cash = position.cash.plus(proceeds);
+  if (book.cashFunded) addToPool(book, position.view.currency, proceeds);
+  else position.cash = position.cash.plus(proceeds);
   position.cost = position.cost.minus(removed);
   book.realisedSgd = book.realisedSgd.plus(proceeds.times(rate).minus(removed));
 }
 
+function manualDividend(book, position, trade, rate) {
+  const net = trade.cashAmount.minus(trade.fees);
+  if (book.cashFunded) addToPool(book, position.view.currency, net);
+  else position.cash = position.cash.plus(net);
+  position.started = true;
+  book.grossSgd = book.grossSgd.plus(trade.cashAmount.times(rate));
+  book.manualFeesSgd = book.manualFeesSgd.plus(trade.fees.times(rate));
+  return null;
+}
+
+function cashFlow(book, trade) {
+  const rate = rateOn(book, trade.currency, trade.date);
+  if (!rate) {
+    return failure('no_fx_data', `No ${trade.currency} rate on or before ${trade.date}.`, { currency: trade.currency, date: trade.date });
+  }
+  const amountSgd = trade.cashAmount.times(rate);
+  const sign = trade.type === 'cash_deposit' ? 1 : -1;
+  addToPool(book, trade.currency, trade.cashAmount.times(sign));
+  book.investedSgd = book.investedSgd.plus(amountSgd.times(sign));
+  book.flows.push({ date: trade.date, amount: amountSgd.times(-sign) });
+  return null;
+}
+
 function applyTrade(book, trade) {
+  if (trade.type === 'cash_deposit' || trade.type === 'cash_withdrawal') return cashFlow(book, trade);
   const position = book.bySymbol.get(trade.symbol);
   const context = { symbol: trade.symbol, date: trade.date };
   const rate = rateOn(book, position.view.currency, trade.day);
   if (!rate) return failure('no_fx_data', `No ${position.view.currency} rate on or before ${trade.day}.`, context);
-  if (trade.side === 'buy') {
+  if (trade.type === 'buy') {
     buy(book, position, trade, rate);
     return null;
   }
+  if (trade.type === 'dividend') return manualDividend(book, position, trade, rate);
   if (trade.shares.gt(position.shares)) {
     return failure('insufficient_shares', `Selling ${trade.shares} ${trade.symbol} exceeds the shares held.`, context);
   }
@@ -103,7 +148,7 @@ function applyTrade(book, trade) {
   return null;
 }
 
-/** Each started position contributes (shares x close + cash) x FX, summed in symbol order. */
+/** Each started position contributes (shares x close + cash) x FX, plus the cash pool, summed in symbol order. */
 export function valueOn(book, day) {
   let total = ZERO;
   for (const position of book.positions) {
@@ -113,6 +158,10 @@ export function valueOn(book, day) {
     if (!position.cash.isZero()) value = value.plus(position.cash);
     if (rate !== ONE) value = value.times(rate);
     total = total.plus(value);
+  }
+  for (const currency of [...book.pool.keys()].sort()) {
+    const rate = rateOn(book, currency, day);
+    total = total.plus(book.pool.get(currency).times(rate));
   }
   return total;
 }
@@ -168,7 +217,7 @@ function walk(book, days, executed) {
       investedText = money(investedAt);
     }
     series.push({ date: day, valueSgd: money(value), investedSgd: investedText });
-    trackDrawdown(drawdown, value.div(book.investedSgd));
+    if (book.investedSgd.gt(0)) trackDrawdown(drawdown, value.div(book.investedSgd));
   }
   return { ok: true, value, series, maxDrawdown: drawdown.worst };
 }
@@ -180,16 +229,24 @@ export function replay(market, trades, options) {
   const ledger = parseLedger(market, trades);
   if (!ledger.ok) return ledger;
   const opts = parsedOptions.value;
-  const symbols = [...new Set(ledger.entries.map((entry) => entry.symbol))].sort();
+  const symbols = [...new Set(ledger.entries.filter((e) => e.symbol !== null).map((e) => e.symbol))].sort();
   const views = symbols.map((symbol) => securityView(market.securities.get(symbol)));
-  const days = tradingCalendar(views, opts.end);
-  const book = newBook(market, views, opts);
-  const { executed, notes } = schedule(book, ledger.entries, days.at(-1) ?? '');
+  const cashFunded = ledger.entries.some((e) => e.type === 'cash_deposit' || e.type === 'cash_withdrawal');
+  let days;
+  if (views.length) {
+    days = tradingCalendar(views, opts.end);
+  } else {
+    const cashDays = new Set(ledger.entries.map((e) => e.date).filter((d) => d <= opts.end));
+    cashDays.add(opts.end);
+    days = [...cashDays].sort();
+  }
+  const end = days.at(-1) ?? '';
+  const book = newBook(market, views, opts, cashFunded);
+  const { executed, notes } = schedule(book, ledger.entries, days, end);
   if (executed.length === 0) return failure('no_price_data', `No trade executes on or before ${opts.end}.`);
-  const end = days.at(-1);
-  if (opts.end > end) notes.push(note('end_adjusted', `Valued on ${end}, the last trading day on or before ${opts.end}.`, { date: end }));
+  if (views.length && opts.end > end) notes.push(note('end_adjusted', `Valued on ${end}, the last trading day on or before ${opts.end}.`, { date: end }));
   const walked = walk(book, days, executed);
   if (!walked.ok) return walked;
-  const buys = executed.filter((trade) => trade.side === 'buy').length;
+  const buys = executed.filter((trade) => trade.type === 'buy').length;
   return summarize(book, { start: executed[0].day, end, buys, notes, ...walked });
 }

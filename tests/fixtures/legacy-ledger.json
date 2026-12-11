@@ -1,0 +1,70 @@
+{
+  "name": "legacy-ledger",
+  "sprint": 17,
+  "sources": [
+    "/home/user/sg-investing-v1/frontend/engine/parity/fixtures/portfolio-mixed-currency.json",
+    "/home/user/sg-investing-v1/frontend/engine/parity/fixtures/portfolio-cash-only.json"
+  ],
+  "end": "2024-06-28",
+  "securities": [
+    { "legacy_security_id": "40000000-0000-0000-0000-000000000001", "symbol": "USAETF", "currency": "USD" },
+    { "legacy_security_id": "40000000-0000-0000-0000-000000000002", "symbol": "SGREIT", "currency": "SGD" }
+  ],
+  "fx_usd_to_sgd": [["2024-01-15", "1.34"], ["2024-06-28", "1.35"]],
+  "prices": {
+    "USAETF": [["2024-01-15", "100.00"], ["2024-05-20", "105.00"], ["2024-06-28", "112.00"]],
+    "SGREIT": [["2024-02-15", "3.20"], ["2024-04-10", "3.30"], ["2024-06-28", "3.40"]]
+  },
+  "legacy_transactions": [
+    {"transaction_id": "00000000-0000-0000-0000-a00000000001", "transaction_date": "2024-01-15", "security_id": null, "transaction_type": "CASH_DEPOSIT", "quantity": "0", "cash_amount": "10000", "currency": "USD", "fees": "0"},
+    {"transaction_id": "00000000-0000-0000-0000-a00000000002", "transaction_date": "2024-01-15", "security_id": "40000000-0000-0000-0000-000000000001", "transaction_type": "BUY", "quantity": "50", "cash_amount": "5000", "currency": "USD", "fees": "5"},
+    {"transaction_id": "00000000-0000-0000-0000-a00000000003", "transaction_date": "2024-02-15", "security_id": null, "transaction_type": "CASH_DEPOSIT", "quantity": "0", "cash_amount": "5000", "currency": "SGD", "fees": "0"},
+    {"transaction_id": "00000000-0000-0000-0000-a00000000004", "transaction_date": "2024-02-15", "security_id": "40000000-0000-0000-0000-000000000002", "transaction_type": "BUY", "quantity": "1000", "cash_amount": "3200", "currency": "SGD", "fees": "5"},
+    {"transaction_id": "00000000-0000-0000-0000-a00000000005", "transaction_date": "2024-04-10", "security_id": "40000000-0000-0000-0000-000000000002", "transaction_type": "DIVIDEND", "quantity": "0", "cash_amount": "55", "currency": "SGD", "fees": "0"},
+    {"transaction_id": "00000000-0000-0000-0000-a00000000006", "transaction_date": "2024-05-20", "security_id": "40000000-0000-0000-0000-000000000001", "transaction_type": "SELL", "quantity": "10", "cash_amount": "1050", "currency": "USD", "fees": "4"},
+    {"transaction_id": "00000000-0000-0000-0000-a00000000007", "transaction_date": "2024-06-10", "security_id": null, "transaction_type": "CASH_WITHDRAWAL", "quantity": "0", "cash_amount": "1000", "currency": "SGD", "fees": "0"}
+  ],
+  "expected_trades": [
+    {"id": "00000000-0000-0000-0000-a00000000001", "type": "cash_deposit", "date": "2024-01-15", "currency": "USD", "cashAmount": "10000"},
+    {"id": "00000000-0000-0000-0000-a00000000002", "type": "buy", "side": "buy", "date": "2024-01-15", "symbol": "USAETF", "currency": "USD", "shares": "50", "price": "100", "fees": "5"},
+    {"id": "00000000-0000-0000-0000-a00000000003", "type": "cash_deposit", "date": "2024-02-15", "currency": "SGD", "cashAmount": "5000"},
+    {"id": "00000000-0000-0000-0000-a00000000004", "type": "buy", "side": "buy", "date": "2024-02-15", "symbol": "SGREIT", "currency": "SGD", "shares": "1000", "price": "3.20", "fees": "5"},
+    {"id": "00000000-0000-0000-0000-a00000000005", "type": "dividend", "date": "2024-04-10", "symbol": "SGREIT", "currency": "SGD", "cashAmount": "55", "fees": "0"},
+    {"id": "00000000-0000-0000-0000-a00000000006", "type": "sell", "side": "sell", "date": "2024-05-20", "symbol": "USAETF", "currency": "USD", "shares": "10", "price": "105", "fees": "4"},
+    {"id": "00000000-0000-0000-0000-a00000000007", "type": "cash_withdrawal", "date": "2024-06-10", "currency": "SGD", "cashAmount": "1000"}
+  ],
+  "expected": {
+    "investedSgd": "17400.00",
+    "valueSgd": "18453.35",
+    "gainSgd": "1053.35",
+    "realisedGainSgd": "60.30",
+    "unrealisedGainSgd": "877.64",
+    "cashSgd": "9005.35",
+    "cashByCurrency": { "SGD": "850.00", "USD": "6041.00" },
+    "dividends": { "grossSgd": "55.00", "taxSgd": "0.00", "netSgd": "55.00" },
+    "legacy_golden_cash_by_currency": { "SGD": "850", "USD": "6041" },
+    "legacy_golden_cash_value_sgd": "9005.3500",
+    "legacy_golden_total_market_value_sgd": "18453.350000"
+  },
+  "cash_only": {
+    "as_of": "2024-06-28",
+    "legacy_transactions": [
+      {"transaction_id": "00000000-0000-0000-0000-c00000000001", "transaction_date": "2024-01-15", "security_id": null, "transaction_type": "CASH_DEPOSIT", "quantity": "0", "cash_amount": "10000", "currency": "SGD", "fees": "0"},
+      {"transaction_id": "00000000-0000-0000-0000-c00000000002", "transaction_date": "2024-02-15", "security_id": null, "transaction_type": "CASH_DEPOSIT", "quantity": "0", "cash_amount": "2000", "currency": "USD", "fees": "0"},
+      {"transaction_id": "00000000-0000-0000-0000-c00000000003", "transaction_date": "2024-03-15", "security_id": null, "transaction_type": "CASH_WITHDRAWAL", "quantity": "0", "cash_amount": "2500", "currency": "USD", "fees": "0"}
+    ],
+    "expected_trades": [
+      {"id": "00000000-0000-0000-0000-c00000000001", "type": "cash_deposit", "date": "2024-01-15", "currency": "SGD", "cashAmount": "10000"},
+      {"id": "00000000-0000-0000-0000-c00000000002", "type": "cash_deposit", "date": "2024-02-15", "currency": "USD", "cashAmount": "2000"},
+      {"id": "00000000-0000-0000-0000-c00000000003", "type": "cash_withdrawal", "date": "2024-03-15", "currency": "USD", "cashAmount": "2500"}
+    ],
+    "expected": {
+      "investedSgd": "9330.00",
+      "valueSgd": "9325.00",
+      "gainSgd": "-5.00",
+      "realisedGainSgd": "0.00",
+      "cashSgd": "9325.00",
+      "cashByCurrency": { "SGD": "10000.00", "USD": "-500.00" }
+    }
+  }
+}

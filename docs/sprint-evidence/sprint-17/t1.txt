@@ -1,0 +1,35 @@
+S17-T1 verify
+baseline (pre-port, 757f0c72): npm test 75 pass 0 fail; pytest tests/test_differential.py passed
+--- npm test && .venv/bin/python -m pytest tests/test_differential.py -q
+▶ rule 9: arithmetic
+  ✔ rounds half to even (0.306734ms)
+  ✔ keeps 28 significant digits and prints a rounded zero without a sign (0.206744ms)
+✔ rule 9: arithmetic (0.575019ms)
+ℹ tests 91
+ℹ suites 20
+ℹ pass 91
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1583.052239
+..                                                                       [100%]
+--- extra differential
+......                                                                   [100%]
+6 passed in 14.52s
+--- lint/ruff touched
+> lint
+> eslint .
+
+All checks passed!
+3 files already formatted
+--- arena A differential numbers (fixture legacy-ledger.json)
+mixed valueSgd 18453.35 cashByCurrency SGD 850.00 USD 6041.00 realisedGainSgd 60.30 unrealisedGainSgd 877.64 investedSgd 17400.00 gainSgd 1053.35 dividends netSgd 55.00
+cash-only cashByCurrency SGD 10000.00 USD -500.00 cashSgd=valueSgd 9325.00 investedSgd 9330.00
+--- field mapping (arena A, adapted in docs/architecture.md 2.2-2.4)
+BUY/SELL: quantity->shares, cash_amount->price=cash_amount/quantity when terminating, else gross cashAmount+shares+fees (engine+oracle exact); fees kept separate in native currency.
+DIVIDEND: quantity 0 dropped, cash_amount->cashAmount total, symbol-linked, fees deducted (manualFeesSgd, not tax).
+CASH_DEPOSIT/CASH_WITHDRAWAL: security_id must be null, quantity 0 dropped, cash_amount->unsigned cashAmount, sign from type, fees must be 0/dropped.
+FX: trades/dividends at executed (snapped trading) day; cash rows at stated date for FX and XIRR flow, series pickup next union day; valuation at end (cash-only uses end, no end_adjusted).
+Modes: cash-funded if any deposit/withdrawal (invested=net deposits, buys internal) else trade-funded (invested=sum buy costs, pre-S17 identical). Mode-switch retroactivity documented in architecture 2.4.
+Naming unified: unrealisedGainSgd everywhere (JS key, oracle key, variable names); B's unrealisedSgd not used.

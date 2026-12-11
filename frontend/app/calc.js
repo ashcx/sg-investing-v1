@@ -66,18 +66,27 @@ export async function simulateMany(symbols) {
   return { runs, common };
 }
 
+const TRADE_ORDER = { cash_deposit: 0, buy: 1, dividend: 2, sell: 3, cash_withdrawal: 4 };
+
 /** Value the user's own purchases and sales up to the latest prices. */
 export async function evaluatePortfolio(entries) {
-  const market = await ensureMarket([...new Set(entries.map((e) => e.symbol))]);
-  const trades = entries.map((e) => ({
-    date: e.date,
-    symbol: e.symbol,
-    side: e.side,
-    shares: e.shares,
-    ...(e.price ? { price: e.price } : {}),
-    ...(e.fees ? { fees: e.fees } : {}),
-  }));
-  trades.sort((a, b) => a.date.localeCompare(b.date) || (a.side === b.side ? 0 : a.side === 'buy' ? -1 : 1));
+  const market = await ensureMarket([...new Set(entries.map((e) => e.symbol).filter(Boolean))]);
+  const trades = entries.map((e) => {
+    const type = e.type ?? e.side;
+    return {
+      date: e.date,
+      type,
+      ...(e.side ? { side: e.side } : {}),
+      ...(e.symbol ? { symbol: e.symbol } : {}),
+      ...(e.currency ? { currency: e.currency } : {}),
+      ...(e.shares ? { shares: e.shares } : {}),
+      ...(e.price ? { price: e.price } : {}),
+      ...(e.fees ? { fees: e.fees } : {}),
+      ...(e.cashAmount ? { cashAmount: e.cashAmount } : {}),
+      ...(e.amountSgd ? { amountSgd: e.amountSgd } : {}),
+    };
+  });
+  trades.sort((a, b) => a.date.localeCompare(b.date) || (TRADE_ORDER[a.type] ?? 9) - (TRADE_ORDER[b.type] ?? 9));
   return safely(() => replay(market, trades, {
     end: catalog.status.last_price_date,
     reinvestDividends: false,

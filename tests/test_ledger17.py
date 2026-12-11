@@ -1,0 +1,132 @@
+"""Sprint 17 T1: oracle replay of the legacy fixture, differentially against the JS engine."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from decimal import Decimal
+from pathlib import Path
+
+from tests.oracle.data import Market, Rates, Security
+from tests.oracle.replay import replay
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURE_PATH = ROOT / "tests" / "fixtures" / "legacy-ledger.json"
+FIXTURE = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+OPTIONS = {"end": FIXTURE["end"], "reinvestDividends": False, "applyWithholding": False}
+KEYS = (
+    "investedSgd",
+    "valueSgd",
+    "gainSgd",
+    "realisedGainSgd",
+    "unrealisedGainSgd",
+    "cashSgd",
+    "cashByCurrency",
+    "dividends",
+    "holdings",
+)
+
+
+def _market() -> Market:
+    securities = {}
+    for entry in FIXTURE["securities"]:
+        rows = FIXTURE["prices"][entry["symbol"]]
+        securities[entry["symbol"]] = Security(
+            symbol=entry["symbol"],
+            currency=entry["currency"],
+            withholding=Decimal(0),
+            dates=[r[0] for r in rows],
+            closes=[Decimal(r[1]) for r in rows],
+            close_texts=[r[1] for r in rows],
+            events=[],
+        )
+    fx = {
+        "USD": Rates(
+            [r[0] for r in FIXTURE["fx_usd_to_sgd"]],
+            [Decimal(r[1]) for r in FIXTURE["fx_usd_to_sgd"]],
+        )
+    }
+    return Market(securities, fx)
+
+
+def _js_results() -> dict[str, dict[str, object]]:
+    node = shutil.which("node")
+    assert node, "node is required for the differential proof"
+    completed = subprocess.run(
+        [node, str(ROOT / "tests" / "ledger17-proof.mjs")],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=ROOT,
+        timeout=60,
+    )
+    return json.loads(completed.stdout)
+
+
+def test_oracle_matches_hand_totals() -> None:
+    result = replay(_market(), FIXTURE["expected_trades"], OPTIONS)
+    assert result["ok"] is True, result
+    for key, value in FIXTURE["expected"].items():
+        if key.startswith("legacy_"):
+            continue
+        assert result[key] == value, key
+
+
+def test_oracle_cash_only_matches_hand_totals() -> None:
+    result = replay(_market(), FIXTURE["cash_only"]["expected_trades"], OPTIONS)
+    assert result["ok"] is True, result
+    for key, value in FIXTURE["cash_only"]["expected"].items():
+        assert result[key] == value, key
+
+
+def test_oracle_gross_cash_amount_buy_sell_exact() -> None:
+    trades = [
+        {"type": "cash_deposit", "date": "2024-01-15", "currency": "USD", "cashAmount": "200"},
+        {
+            "type": "buy",
+            "side": "buy",
+            "date": "2024-01-15",
+            "symbol": "USAETF",
+            "currency": "USD",
+            "shares": "3",
+            "cashAmount": "100",
+            "fees": "1",
+        },
+        {
+            "type": "sell",
+            "side": "sell",
+            "date": "2024-05-20",
+            "symbol": "USAETF",
+            "currency": "USD",
+            "shares": "1",
+            "cashAmount": "40",
+            "fees": "2",
+        },
+    ]
+    result = replay(_market(), trades, OPTIONS)
+    assert result["ok"] is True, result
+    assert result["investedSgd"] == "268.00"
+    assert result["cashByCurrency"] == {"USD": "137.00"}
+    assert result["cashSgd"] == "184.95"
+    assert result["valueSgd"] == "487.35"
+    assert result["realisedGainSgd"] == "5.81"
+    assert result["holdings"][0]["costSgd"] == "90.23"
+
+
+def test_js_engine_matches_oracle_exactly() -> None:
+    market = _market()
+    oracle_mixed = replay(market, FIXTURE["expected_trades"], OPTIONS)
+    oracle_cash = replay(market, FIXTURE["cash_only"]["expected_trades"], OPTIONS)
+    js = _js_results()
+    for label, oracle in (("mixed", oracle_mixed), ("cashOnly", oracle_cash)):
+        engine = js[label]
+        assert engine["ok"] is True, engine
+        for key in KEYS:
+            assert engine[key] == oracle[key], (
+                f"{label}.{key}: js={engine[key]!r} oracle={oracle[key]!r}"
+            )
+        a, b = oracle["annualReturn"], engine["annualReturn"]
+        assert (a is None) == (b is None)
+        if a is not None:
+            assert abs(a - b) <= 1e-6, f"{label}.annualReturn: oracle={a} js={b}"

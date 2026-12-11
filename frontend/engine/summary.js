@@ -22,12 +22,27 @@ function holdingOf(book, position, end) {
   };
 }
 
-function cashSgd(book, end) {
-  let total = ZERO;
+/** Native cash per currency: the pool plus cash held inside positions, in currency order. */
+function cashByNativeCurrency(book) {
+  const totals = new Map();
+  for (const currency of [...book.pool.keys()].sort()) totals.set(currency, book.pool.get(currency));
   for (const position of book.positions) {
-    if (position.started) total = total.plus(position.cash.times(rateOn(book, position.view.currency, end)));
+    if (position.started && !position.cash.isZero()) {
+      const currency = position.view.currency;
+      totals.set(currency, (totals.get(currency) ?? ZERO).plus(position.cash));
+    }
   }
-  return total;
+  return new Map([...totals.entries()].sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+function cashTotals(book, end) {
+  const byCurrency = {};
+  let total = ZERO;
+  for (const [currency, native] of cashByNativeCurrency(book)) {
+    byCurrency[currency] = money(native);
+    total = total.plus(native.times(rateOn(book, currency, end)));
+  }
+  return { byCurrency, totalSgd: money(total) };
 }
 
 function staleNotes(book) {
@@ -36,7 +51,8 @@ function staleNotes(book) {
 }
 
 function annualReturn(book, end, value) {
-  return xirr([...book.flows, { date: end, amount: value }].map((flow) => ({
+  const flows = [...book.flows].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return xirr([...flows, { date: end, amount: value }].map((flow) => ({
     date: flow.date,
     amount: flow.amount.toNumber(),
   })));
@@ -48,6 +64,10 @@ export function summarize(book, { start, end, buys, notes, value, series, maxDra
   const valueSgd = money(value);
   const grossSgd = money(book.grossSgd);
   const taxSgd = money(book.taxSgd);
+  const manualFeesSgd = money(book.manualFeesSgd);
+  const holdings = book.positions.filter((position) => position.shares.gt(0)).map((p) => holdingOf(book, p, end));
+  const unrealisedGainSgd = money(holdings.reduce((sum, h) => sum.plus(h.gainSgd), ZERO));
+  const cash = cashTotals(book, end);
   return {
     ok: true,
     start,
@@ -59,10 +79,16 @@ export function summarize(book, { start, end, buys, notes, value, series, maxDra
     totalReturn: book.investedSgd.isZero() ? null : fraction(value.div(book.investedSgd).minus(ONE)),
     annualReturn: annualReturn(book, end, value),
     maxDrawdown: fraction(maxDrawdown),
-    dividends: { grossSgd, taxSgd, netSgd: difference(grossSgd, taxSgd) },
+    dividends: {
+      grossSgd,
+      taxSgd,
+      netSgd: money(new Dec(grossSgd).minus(taxSgd).minus(manualFeesSgd)),
+    },
     realisedGainSgd: money(book.realisedSgd),
-    cashSgd: money(cashSgd(book, end)),
-    holdings: book.positions.filter((position) => position.shares.gt(0)).map((p) => holdingOf(book, p, end)),
+    unrealisedGainSgd,
+    cashSgd: cash.totalSgd,
+    cashByCurrency: cash.byCurrency,
+    holdings,
     series,
     notes: normalizeNotes([...notes, ...staleNotes(book)]),
   };

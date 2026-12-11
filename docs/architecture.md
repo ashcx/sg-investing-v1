@@ -169,16 +169,28 @@ date) and return `{ ok: false, code: 'invalid_data' }` on malformed files.
 All calculations replay a ledger of trades against the market:
 
 ```js
-Trade = { date, symbol, side: 'buy'|'sell',
+Trade = { date, type, side?, symbol?, currency?,
           amountSgd?,      // buy only: spend this much SGD at that day's close
           shares?, price?, // explicit trade: shares at price (native currency)
+          cashAmount?,     // total native cash: dividend received, cash movement
+                            // magnitude, or gross buy/sell total in place of price
           fees? }          // native currency, default "0"
 ```
 
-A buy gives either `amountSgd`, or `shares` (with optional `price`, which
-defaults to that day's close). A sell gives `shares` (with optional `price`).
-A one-time investment is a ledger with one buy. Regular investing is a
-ledger with one buy per period. A portfolio is the user's own ledger.
+`type` is canonical (`buy`, `sell`, `dividend`, `cash_deposit`,
+`cash_withdrawal`). `side` is the buy/sell alias kept for ledgers written
+before Sprint 17: `type` wins when both are given, and giving both with
+different values is `invalid_input`. Buy, sell and dividend rows carry a
+`symbol`; cash rows carry none. A buy gives `amountSgd`, or `shares` with
+an optional `price` (defaulting to that day's close), or `shares` with a
+gross native `cashAmount` in place of `price` (the migrated-legacy form,
+used only where cash ÷ quantity does not terminate as a price). A sell
+gives `shares` with an optional `price`, or `shares` with a gross native
+`cashAmount`. A dividend gives `cashAmount`: the total received, never
+per-share. A cash deposit or withdrawal gives `cashAmount` and `currency`
+and carries no symbol. A one-time investment is a ledger with one buy.
+Regular investing is a ledger with one buy per period. A portfolio is the
+user's own ledger.
 
 `replay(market, trades, options)` takes `options = { end, reinvestDividends
 = true, applyWithholding = true }`, where `end` is the requested valuation
@@ -186,21 +198,32 @@ date and is required.
 
 **Validation.** Input decimals are strings of digits with an optional
 fraction (`^\d+(\.\d+)?$`): no sign, no exponent. Dates are real calendar
-dates written `YYYY-MM-DD`. A trade's `amountSgd`, `shares`, `price` or
-`fees` set to `null` counts as not given. Checks run in this order and the
+dates written `YYYY-MM-DD`. A trade's `amountSgd`, `shares`, `price`,
+`fees`, `cashAmount` or `currency` set to `null` counts as not given. Checks run in this order and the
 first failure wins:
 
 1. `options` must be an object or absent. `reinvestDividends` and
    `applyWithholding` must be booleans when present. `end` must be a date.
 2. `trades` must be a non-empty array.
-3. Each trade, in ledger order: it is an object; `symbol` is a string;
-   `date` is a date; `side` is `buy` or `sell`; then its amounts. A sell
+3. Each trade, in ledger order: it is an object; `date` is a date; the
+   resolved type (`type`, or `side` when `type` is absent) is one of the
+   five types; then its symbol and amounts, which depend on type. Buy,
+   sell and dividend carry a `symbol` string; cash rows carry none. A sell
    must not give `amountSgd`. A buy with `amountSgd` must not also give
-   `shares`, `price` or `fees`, and `amountSgd` must be above 0. Otherwise
+   `shares`, `price`, `fees`, `currency` or `cashAmount`, and `amountSgd`
+   must be above 0. A buy or sell with `cashAmount` must not give `price`
+   or `amountSgd`, `cashAmount` and `shares` must be above 0, and `fees`
+   (when given) a decimal. A dividend must not give `amountSgd`, `shares`
+   or `price`, needs `cashAmount` above 0 not exceeding it by `fees`, and
+   `fees` (when given) a decimal. A cash deposit or withdrawal must not
+   give `shares`, `price` or `amountSgd`, needs `cashAmount` above 0 and a
+   three-letter `currency`, and takes no nonzero `fees`. Otherwise
    `shares` must be above 0, `price` (when given) above 0 and `fees` (when
-   given) a decimal. Any of these fails with `invalid_input`. Then the
-   symbol must be in the market (`unknown_symbol`) and have at least one
-   price (`no_price_data`), both carrying `symbol`.
+   given) a decimal. Any of these fails with `invalid_input`. Then for a
+   symbol row: the symbol must be in the market (`unknown_symbol`), a
+   stated `currency` must equal the security's currency
+   (`invalid_input`), and the symbol must have at least one price
+   (`no_price_data`), the market failures carrying `symbol`.
 
 ### 2.3 Rules
 
@@ -216,8 +239,8 @@ first failure wins:
    `d`, the result fails with `no_fx_data`. If the row is more than 7
    calendar days older than `d`, the result carries note `fx_stale`: one
    per currency, with `currency` and the first date a stale rate was used.
-   The engine looks up a rate for each executed trade, each dividend paid,
-   and each valuation of a started security (rule 7).
+   The engine looks up a rate for each executed row, each dividend paid,
+   and each valuation of a started security or cash-pool balance (rule 8).
 3. **Daily order.** For each trading day: (a) apply splits, multiplying
    shares held; (b) pay dividends on shares held before today's trades;
    (c) execute today's trades. Events of each security apply in file
@@ -233,28 +256,52 @@ first failure wins:
    cost basis or invested.
 5. **Buys.** With `amountSgd`, the native amount is amountSgd / FX(d), and
    shares = native / close(d). Fees are 0 and the SGD cost is exactly
-   `amountSgd`. With `shares`, native cost is shares × price + fees. The SGD
-   cost is native cost × FX(d). Cost basis and the invested total grow by
-   that SGD cost.
+   `amountSgd`. With `shares`, native cost is shares × price + fees, or a
+   gross `cashAmount` + fees where that form is given. The SGD cost is
+   native cost × FX(d). Cost basis always grows by that SGD cost. In a
+   trade-funded ledger the invested total and XIRR flows grow by the SGD
+   cost. In a cash-funded ledger (section 2.4) the buy instead draws its
+   native cost from the cash pool and is an internal transfer: it adds
+   nothing to invested or to the flows.
 6. **Sells.** A trade first needs an FX rate (rule 2). Selling more shares
    than held fails with `insufficient_shares`. Native proceeds are
-   shares × price − fees and go to native cash; they stay in the portfolio.
-   The SGD cost basis falls by (cost basis / shares held) × shares sold, or
-   by the whole cost basis when the sale empties the position. Realised
-   gain = proceeds × FX(d) − cost removed. Failures caused by a trade carry
-   that trade's `symbol` and `date`.
-7. **Valuation.** On each day of the ledger calendar (rule 8) from the
-   first executed trade to the valuation date: value = Σ (shares × close +
-   cash) × FX(d) over started securities (those with an executed buy),
-   summed in symbol order. The valuation date is the last day of the
-   ledger calendar on or before the requested end. If the requested end
-   falls after it, the result carries note `end_adjusted` dated on the
-   valuation date.
-8. **Multiple securities.** Each security keeps its own calendar. The
+   shares × price − fees (or a gross `cashAmount` − fees). In a
+   trade-funded ledger they go to the position's native cash; in a
+   cash-funded ledger they go to the cash pool. Either way they stay in
+   the portfolio. The SGD cost basis falls by (cost basis / shares held) ×
+   shares sold, or by the whole cost basis when the sale empties the
+   position. Realised gain = proceeds × FX(d) − cost removed. Failures
+   caused by a trade carry that trade's `symbol` and `date`.
+7. **Cash rows and manual dividends.** A cash deposit adds `cashAmount`
+   and a cash withdrawal subtracts it from the pool for its `currency`;
+   a withdrawal may drive the pool negative, as legacy cash did, and a
+   buy may do the same (the pool is never floored). Cash rows convert at
+   FX on their stated date, which is also their XIRR flow date; the daily
+   series picks the movement up on the next ledger-calendar day. A manual
+   dividend row executes on its security's next trading day, converts at
+   that day's rate, and credits `cashAmount − fees` to the pool (or the
+   position cash in a trade-funded ledger). It never reinvests and carries
+   no withholding: its gross enters `dividends.grossSgd` and its fees are
+   tracked apart from tax so `netSgd = gross − tax − manual fees`. A
+   manual dividend row and a market dividend event for the same payment
+   both credit; the engine does not deduplicate them, so the interface
+   must warn about that overlap. Cash rows and manual dividends dated
+   after the valuation date are dropped with `trade_after_end` like any row.
+8. **Valuation.** On each day of the ledger calendar (rule 9) from the
+   first executed row to the valuation date: value = Σ (shares × close +
+   cash) × FX(d) over started securities (those with an executed buy or
+   manual dividend), summed in symbol order, plus Σ pool balances × FX(d)
+   in currency order. The valuation date is the last day of the ledger
+   calendar on or before the requested end. If the requested end falls
+   after it, the result carries note `end_adjusted` dated on the valuation
+   date. A cash-only ledger (no securities) uses its own cash-row dates
+   plus the requested end as its calendar and valuation date, with no
+   `end_adjusted` note.
+9. **Multiple securities.** Each security keeps its own calendar. The
    ledger calendar is the union of the trading days of every security in
    the ledger, and each security's last close carries forward over days it
    did not trade.
-9. **Arithmetic.** Decimal throughout, 28 significant digits, half-even.
+10. **Arithmetic.** Decimal throughout, 28 significant digits, half-even.
    Inputs convert to decimals exactly. Each formula above evaluates left to
    right as written, and running totals accumulate in processing order.
    Only XIRR uses binary floating point.
@@ -265,13 +312,15 @@ first failure wins:
 Result = { ok: true,
   start, end,                         // first executed trade's day and valuation date
   buys,                               // number of executed buy trades (an integer)
-  investedSgd, valueSgd, gainSgd,     // invested = total SGD paid in by buys
+  investedSgd, valueSgd, gainSgd,     // invested: buy costs, or net cash deposits in a cash-funded ledger
   totalReturn,                        // valueSgd / investedSgd - 1 (null if invested is 0)
   annualReturn,                       // XIRR of SGD flows, a number (null when undefined)
   maxDrawdown,                        // largest peak-to-trough fall of value/invested, as a negative fraction
   dividends: { grossSgd, taxSgd, netSgd },
-  realisedGainSgd,
-  cashSgd,
+  realisedGainSgd,                     // realised gain of sells, in SGD at trade-date FX
+  unrealisedGainSgd,                   // Σ holdings' gainSgd: held shares at close minus cost basis
+  cashSgd,                             // every portfolio cash balance: per-security cash plus the cash pool
+  cashByCurrency,                      // the same cash by currency, sorted, zero currencies shown as "0.00"
   holdings: [{ symbol, shares, close, valueSgd, costSgd, gainSgd }],
   series: [{ date, valueSgd, investedSgd }],
   notes: [{ code, symbol?, currency?, date, message }] }
@@ -285,13 +334,16 @@ without a sign. `totalReturn` divides the unrounded value by invested. Three
 outputs are differences of already rounded outputs, so the displayed
 figures add up: `gainSgd` = `valueSgd` − `investedSgd`, a holding's
 `gainSgd` = its `valueSgd` − `costSgd`, and `netSgd` = `grossSgd` −
-`taxSgd`.
+`taxSgd` − manual dividend fees.
 
 `holdings` lists securities with shares above 0, in symbol order. `close`
 is the stored close text carried to the valuation date, a holding's
 `valueSgd` is shares × close × FX, and `costSgd` its remaining cost basis.
-`cashSgd` is Σ cash × FX over started securities. `series` has one point per
-day of rule 7.
+`cashSgd` is Σ cash × FX over started securities plus the cash-pool
+balances, converted at valuation-day FX. `cashByCurrency` merges the same
+cash by currency in native amounts. `unrealisedGainSgd` is Σ holding
+`gainSgd` over the rounded holding figures. `series` has one point per
+day of rule 8.
 
 `maxDrawdown` is the minimum over series days of level / peak − 1, where
 level = value / invested on that day (unrounded), peak is the highest level
@@ -299,12 +351,22 @@ so far, and days with a peak at or below 0 are skipped. It is 0 when the
 level never falls.
 
 XIRR solves Σ flow / (1 + r)^(days/365) = 0, where days count from the first
-flow. Flows are each buy's SGD cost, negative, on its execution day, and
-the final unrounded value, positive, on the valuation date. Sells and
-dividends are not flows: their proceeds stay in the portfolio as cash and
-the final value already counts them. `annualReturn` is `null` when the
-valuation date is the first execution day or when no root lies in
-[−0.9999, 100].
+flow. Two funding modes, decided by ledger content (the storage array has
+no envelope for a flag): a ledger with any cash deposit or withdrawal is
+cash-funded — deposits are negative flows and withdrawals positive ones on
+their stated dates at stated-date FX, buys, sells and dividends are
+internal transfers, and `investedSgd` is net deposits. A trade-funded
+ledger (buys, sells and dividends only) is exactly the pre-Sprint-17
+behaviour: each buy's SGD cost is a negative flow on its execution day,
+`sells` and dividends are not flows, and `investedSgd` is the sum of buy
+costs. In both modes the final unrounded value is the positive terminal
+flow on the valuation date, and `gainSgd = valueSgd − investedSgd`.
+Adding the first cash row to a trade-funded ledger therefore
+retroactively reclassifies its buys from external to internal and changes
+`investedSgd`, `gainSgd`, `totalReturn` and `annualReturn`; interfaces
+should surface that switch rather than present the new figures as if only
+the new row had changed. `annualReturn` is `null` when the valuation date
+is the first execution day or when no root lies in [−0.9999, 100].
 
 Failure codes are `unknown_symbol`, `no_price_data`, `no_fx_data`,
 `insufficient_shares` and `invalid_input`, plus `invalid_data` from the
@@ -373,7 +435,7 @@ growth(d) = close(d) / prior(d) / (1 - paid(d) / prior(d))
 ```
 
 `totalReturn` is the product of every `growth(d)` minus 1, as a decimal
-string with 6 decimal places, using the arithmetic of rule 9. The result is
+string with 6 decimal places, using the arithmetic of rule 10. The result is
 `{ ok: true, totalReturn }` or a failure. `invalid_input` means `symbol` is not
 a string, `from` or `to` is not a date, or `from` is after `to`.
 `unknown_symbol` and `no_price_data` (fewer than two trading days in the

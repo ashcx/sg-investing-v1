@@ -1,11 +1,14 @@
 import { checkEntry } from './entry.js';
 
-const COLUMNS = ['date', 'side', 'symbol', 'shares', 'price', 'fees'];
+const COLUMNS = ['date', 'type', 'side', 'symbol', 'currency', 'shares', 'price', 'fees', 'cashAmount', 'amountSgd'];
 const BOM = new RegExp(`^${String.fromCharCode(0xfeff)}`);
-const REQUIRED = ['date', 'side', 'symbol', 'shares'];
 
 export function entriesToCsv(entries) {
-  const rows = entries.map((e) => COLUMNS.map((c) => e[c] ?? '').join(','));
+  const rows = entries.map((e) => COLUMNS.map((c) => {
+    if (c === 'side') return e.side ?? (e.type === 'buy' || e.type === 'sell' ? e.type : '');
+    if (c === 'type') return e.type ?? e.side ?? '';
+    return e[c] ?? '';
+  }).join(','));
   return `${[COLUMNS.join(','), ...rows].join('\n')}\n`;
 }
 
@@ -13,8 +16,14 @@ export function entriesToCsv(entries) {
 export function entriesFromCsv(text) {
   const lines = text.replace(BOM, '').split(/\r?\n/).filter((line) => line.trim() !== '');
   if (!lines.length) return { entries: [], errors: ['That file is empty.'] };
-  const header = lines[0].split(',').map((cell) => cell.trim().toLowerCase());
-  const missing = REQUIRED.filter((name) => !header.includes(name));
+  const canonical = { amountsgd: 'amountSgd', cashamount: 'cashAmount' };
+  const header = lines[0].split(',').map((cell) => {
+    const name = cell.trim().toLowerCase();
+    return canonical[name] ?? name;
+  });
+  const missing = [];
+  if (!header.includes('date')) missing.push('date');
+  if (!header.includes('type') && !header.includes('side')) missing.push('type (or side)');
   if (missing.length) {
     return { entries: [], errors: [`The first line should name the columns, including ${missing.join(', ')}.`] };
   }

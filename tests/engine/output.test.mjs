@@ -53,7 +53,7 @@ describe('result output', () => {
     const result = assertOk(replay(market, [buy('2024-01-02', { shares: '1' }, 'S')], { end: '2024-01-02' }));
     assert.deepEqual(Object.keys(result), [
       'ok', 'start', 'end', 'buys', 'investedSgd', 'valueSgd', 'gainSgd', 'totalReturn', 'annualReturn', 'maxDrawdown',
-      'dividends', 'realisedGainSgd', 'cashSgd', 'holdings', 'series', 'notes',
+      'dividends', 'realisedGainSgd', 'unrealisedGainSgd', 'cashSgd', 'cashByCurrency', 'holdings', 'series', 'notes',
     ]);
   });
 });

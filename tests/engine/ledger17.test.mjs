@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import { catalog } from '../../frontend/app/data.js';
+import { entriesFromCsv, entriesToCsv } from '../../frontend/app/csv-io.js';
+import { checkEntry } from '../../frontend/app/entry.js';
+import { replay } from '../../frontend/engine/index.js';
+import { assertFailure, assertOk, buildMarket, usdMarket } from './support.mjs';
+
+const fixture = JSON.parse(readFileSync(new URL('../fixtures/legacy-ledger.json', import.meta.url), 'utf8'));
+const OPTIONS = { end: fixture.end, reinvestDividends: false, applyWithholding: false };
+
+function fixtureMarket() {
+  return buildMarket({
+    securities: fixture.securities.map((s) => ({
+      symbol: s.symbol,
+      currency: s.currency,
+      prices: fixture.prices[s.symbol],
+    })),
+    fx: { USD: fixture.fx_usd_to_sgd },
+  });
+}
+
+describe('sprint 17 legacy-style sequence', () => {
+  it('replays buy, dividend, deposits, partial sell and withdrawal to the hand totals', () => {
+    const result = assertOk(replay(fixtureMarket(), fixture.expected_trades, OPTIONS));
+    for (const [key, value] of Object.entries(fixture.expected)) {
+      if (key.startsWith('legacy_')) continue;
+      assert.deepEqual(result[key], value, key);
+    }
+    assert.equal(result.buys, 2);
+    assert.deepEqual(result.holdings.map((h) => [h.symbol, h.shares]), [['SGREIT', '1000.000000'], ['USAETF', '40.000000']]);
+  });
+
+  it('replays a cash-only ledger with negative currency cash', () => {
+    const result = assertOk(replay(fixtureMarket(), fixture.cash_only.expected_trades, OPTIONS));
+    for (const [key, value] of Object.entries(fixture.cash_only.expected)) {
+      assert.deepEqual(result[key], value, key);
+    }
+    assert.deepEqual(result.holdings, []);
+  });
+
+  it('keeps side-only buy/sell ledgers identical to type-ful ones', () => {
+    const market = usdMarket();
+    const legacy = [
+      { date: '2024-01-02', symbol: 'AAA', side: 'buy', shares: '100' },
+      { date: '2024-01-05', symbol: 'AAA', side: 'sell', shares: '50', fees: '5' },
+    ];
+    const typed = legacy.map((t) => ({ ...t, type: t.side }));
+    const a = assertOk(replay(market, legacy, { end: '2024-01-08' }));
+    const b = assertOk(replay(market, typed, { end: '2024-01-08' }));
+    assert.deepEqual({ ...a, annualReturn: null }, { ...b, annualReturn: null });
+    assert.equal(a.investedSgd, '1300.00');
+    assert.equal(a.cashSgd, '735.75');
+  });
+
+  it('keeps gross cashAmount exact on a buy and sell where price division would not terminate', () => {
+    const market = usdMarket();
+    const trades = [
+      { type: 'cash_deposit', date: '2024-01-02', currency: 'USD', cashAmount: '200' },
+      { type: 'buy', side: 'buy', date: '2024-01-02', symbol: 'AAA', currency: 'USD', shares: '3', cashAmount: '100', fees: '1' },
+      { type: 'sell', side: 'sell', date: '2024-01-05', symbol: 'AAA', currency: 'USD', shares: '1', cashAmount: '40', fees: '2' },
+    ];
+    const result = assertOk(replay(market, trades, { end: '2024-01-08' }));
+    assert.equal(result.investedSgd, '260.00');
+    assert.deepEqual(result.cashByCurrency, { USD: '137.00' });
+    assert.equal(result.cashSgd, '184.95');
+    assert.equal(result.valueSgd, '225.45');
+    assert.equal(result.realisedGainSgd, '9.43');
+    assert.equal(result.holdings[0].costSgd, '87.53');
+  });
+
+  it('rejects cross-type field mixes and currency mismatches', () => {
+    const market = fixtureMarket();
+    const bad = [
+      { type: 'dividend', date: '2024-04-10', symbol: 'SGREIT', cashAmount: '55', shares: '10' },
+      { type: 'cash_deposit', date: '2024-01-15', symbol: 'SGREIT', currency: 'SGD', cashAmount: '5' },
+      { type: 'cash_deposit', date: '2024-01-15', cashAmount: '5' },
+      { type: 'buy', date: '2024-01-15', symbol: 'USAETF', currency: 'SGD', shares: '1' },
+      { type: 'sell', date: '2024-01-15', symbol: 'USAETF', shares: '1', cashAmount: '100', price: '100' },
+      { type: 'dividend', date: '2024-04-10', symbol: 'SGREIT', cashAmount: '55', fees: '60' },
+    ];
+    for (const trade of bad) {
+      assertFailure(replay(market, [trade], OPTIONS), 'invalid_input');
+    }
+  });
+});
+
+describe('sprint 17 entry and csv', () => {
+  catalog.bySymbol.set('AAA', { symbol: 'AAA', currency: 'USD' });
+
+  it('accepts pre-Sprint-17 stored buy/sell rows and gains a type', () => {
+    const stored = { id: 'old-1', side: 'buy', symbol: 'AAA', date: '2024-01-02', shares: '10', price: '', fees: '' };
+    const { entry, errors } = checkEntry(stored);
+    assert.equal(errors, undefined);
+    assert.equal(entry.type, 'buy');
+    assert.equal(entry.side, 'buy');
+    assert.equal(entry.id, 'old-1');
+  });
+
+  it('accepts a gross cashAmount buy entry for migrated non-terminating prices', () => {
+    const { entry, errors } = checkEntry({ type: 'buy', date: '2024-01-02', symbol: 'AAA', currency: 'USD', shares: '3', cashAmount: '100', fees: '1' });
+    assert.equal(errors, undefined);
+    assert.equal(entry.cashAmount, '100');
+    assert.equal(entry.shares, '3');
+    assert.equal('price' in entry, false);
+  });
+
+  it('accepts a symbol-less cash deposit', () => {
+    const { entry } = checkEntry({ type: 'cash_deposit', date: '2024-01-08', currency: 'sgd', cashAmount: '500' });
+    assert.equal(entry.type, 'cash_deposit');
+    assert.equal(entry.currency, 'SGD');
+    assert.equal('symbol' in entry, false);
+  });
+
+  it('reports every damaged import line and keeps the valid rows', () => {
+    const text = readFileSync(new URL('../fixtures/damaged-import.csv', import.meta.url), 'utf8');
+    const { entries, errors } = entriesFromCsv(text);
+    assert.equal(entries.length, 2);
+    assert.deepEqual(errors.map((e) => e.split(':')[0]), ['Line 3', 'Line 4', 'Line 5', 'Line 6', 'Line 7', 'Line 8']);
+    assert.match(entriesToCsv(entries), /^date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd\n/);
+  });
+
+  it('still reads the old six-column csv header', () => {
+    const text = 'date,side,symbol,shares,price,fees\n2024-01-02,buy,AAA,10,,\n';
+    const { entries, errors } = entriesFromCsv(text);
+    assert.deepEqual(errors, []);
+    assert.equal(entries[0].type, 'buy');
+  });
+});
