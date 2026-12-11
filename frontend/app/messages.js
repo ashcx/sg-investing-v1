@@ -50,6 +50,10 @@ const FAILURES = {
     text: 'Something in your choices does not look right. Check the amount and the dates.',
     action: null,
   }),
+  data_unavailable: (f) => ({
+    text: `${f.symbol ? shortNameOf(f.symbol) : 'This investment'} could not be loaded: ${f.message ?? 'the stored data did not pass its checks'}.`,
+    action: f.symbol ? { label: `Remove ${shortNameOf(f.symbol)}`, type: 'remove', symbol: f.symbol } : null,
+  }),
 };
 
 /** A failure result becomes { text, action }. Raw engine messages are never shown. */
@@ -107,8 +111,15 @@ export function previousResultLabel(inputsLabel, failed = false) {
 }
 
 export function describeLoadError(error) {
+  const subject = error.subject ?? 'this investment';
+  if (error.validationReason) {
+    return {
+      title: `We couldn't load data for ${subject}`,
+      text: `The stored data did not pass its checks: ${error.validationReason}.`,
+    };
+  }
   return {
-    title: `We couldn't load data for ${error.subject ?? 'this investment'}`,
+    title: `We couldn't load data for ${subject}`,
     text: 'Please check your connection, then try again.',
   };
 }

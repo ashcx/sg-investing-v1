@@ -8,7 +8,7 @@ import { startDate } from './calc.js';
 import { dayOf } from './dates.js';
 import { amountOf, snapshotInputs } from './state.js';
 import { withholdingText } from './tax.js';
-import { noteList } from './ui.js';
+import { button, noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
 
@@ -25,10 +25,21 @@ function commonStartNote(common, snap) {
 }
 
 function failureNotes(runs) {
-  return runs.filter((r) => !r.result.ok).map((r) => ({
-    text: describeFailure(r.result).text,
-    action: { label: `Remove ${shortNameOf(r.symbol)}`, type: 'remove', symbol: r.symbol },
-  }));
+  return runs
+    .filter((r) => !r.result.ok && r.result.code !== 'data_unavailable')
+    .map((r) => ({
+      text: describeFailure(r.result).text,
+      action: { label: `Remove ${shortNameOf(r.symbol)}`, type: 'remove', symbol: r.symbol },
+    }));
+}
+
+function unavailableCards(runs, onAction) {
+  return runs
+    .filter((r) => r.result.code === 'data_unavailable')
+    .map(({ symbol, result }) => h('div', { class: 'result unavailable-card' },
+      h('h2', { class: 'headline' }, `${shortNameOf(symbol)} is unavailable`),
+      h('p', null, `${shortNameOf(symbol)} could not be loaded: ${result.message}`),
+      onAction ? button(`Remove ${shortNameOf(symbol)}`, () => onAction({ type: 'remove', symbol })) : null));
 }
 
 function otherNotes(good) {
@@ -85,5 +96,6 @@ export function renderCompare({ runs, common }, onAction, snap = snapshotInputs(
   const good = runs.filter((r) => r.result.ok);
   const notes = [...(common ? [commonStartNote(common, snap)] : []), ...failureNotes(runs), ...otherNotes(good)];
   return h('div', { class: 'result' }, noteList(notes, onAction),
-    good.length ? [headline(good, snap), chartFor(good, snap), table(good, snap)] : null);
+    good.length ? [headline(good, snap), chartFor(good, snap), table(good, snap)] : null,
+    unavailableCards(runs, onAction));
 }

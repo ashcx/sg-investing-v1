@@ -26,6 +26,27 @@ test('preview states withholding rate and basis for US, SG and GB listings', asy
   await expect(preview(page)).toContainText(GB_TAX);
 });
 
+test('preview never asserts a withholding rate the engine would reject', async ({ page, app }) => {
+  await page.route('**/data/universe.json', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    delete body.find((entry) => entry.symbol === 'QQQ').withholding;
+    body.find((entry) => entry.symbol === 'VUSA.L').withholding = '0.15';
+    await route.fulfill({ response, body: JSON.stringify(body) });
+  });
+  await showPreview(page, app, 'qqq');
+  await expect(preview(page)).toContainText(
+    'Dividend withholding is not stored in a usable form here, so the rate is unknown in this simple model.',
+  );
+  await expect(preview(page)).not.toContainText('0% dividend withholding');
+  await showPreview(page, app, 'vusa');
+  await expect(preview(page)).toContainText(
+    '15% dividend withholding in this simple model, as for a Singapore investor in a London listing. '
+    + 'The country the dividend income comes from is not stored, so it is unknown here.',
+  );
+  await page.unroute('**/data/universe.json');
+});
+
 test('result assumptions state the same withholding basis as the preview', async ({ page, app }) => {
   await app.open('what-if');
   await search(page).fill('qqq');
@@ -82,6 +103,25 @@ test('about states the source country is unknown and claims no withholding advan
   await expect(body).toContainText('We do not store the country dividend income comes from, so it is unknown here');
   await expect(body).toContainText('we make no claim that a London-listed investment has a withholding advantage over a US one');
   await expect(body).not.toContainText('Irish');
+});
+
+test('about withholding follows the catalog rates when they are mutated', async ({ page, app }) => {
+  await page.route('**/data/universe.json', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.find((entry) => entry.symbol === 'QQQ').withholding = '0.15';
+    body.find((entry) => entry.symbol === 'VUSA.L').withholding = '0.15';
+    await route.fulfill({ response, body: JSON.stringify(body) });
+  });
+  await app.open('about');
+  const body = page.locator('[data-view="about"]');
+  await expect(body).toContainText(
+    '15% dividend withholding in this simple model, as for a Singapore investor in a US listing.',
+  );
+  await expect(body).toContainText(
+    '15% dividend withholding in this simple model, as for a Singapore investor in a London listing.',
+  );
+  await page.unroute('**/data/universe.json');
 });
 
 test('compare shows the withholding basis for each investment', async ({ page, app }) => {

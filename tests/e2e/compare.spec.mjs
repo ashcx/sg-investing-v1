@@ -58,6 +58,25 @@ test('up to four investments can be added, and removing one down to a single one
   await expect(page.getByRole('row').first()).toBeVisible();
 });
 
+test('one investment that fails to load shows an unavailable card with the reason and the rest still compare', async ({ page, app }) => {
+  await page.route('**/data/universe.json', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.find((entry) => entry.symbol === 'QQQ').withholding = '2';
+    await route.fulfill({ response, body: JSON.stringify(body) });
+  });
+  await app.open('compare');
+  await page.getByRole('button', { name: '+ Nasdaq 100' }).click();
+
+  const slot = page.locator('[data-view="compare"] .slot');
+  await expect(page.locator('.unavailable-card')).toContainText('Nasdaq 100 is unavailable');
+  await expect(page.locator('.unavailable-card')).toContainText('invalid withholding');
+  await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'S&P 500', exact: true }) })).toBeVisible();
+  await expect(slot).not.toContainText('check your connection');
+  await page.unroute('**/data/universe.json');
+});
+
 test('an investment with no prices for the dates is explained and can be removed, the rest still compare', async ({ page, app }) => {
   const sp500 = enginePlan({ symbol: 'CSPX.L', start: '2018-01-01', end: '2018-06-30', initialSgd: '10000' });
   await app.open('compare');
