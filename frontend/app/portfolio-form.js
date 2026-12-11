@@ -6,6 +6,14 @@ import { shortNameOf } from './names.js';
 import { suggestPrice } from './price-prefill.js';
 import { fieldError } from './ui.js';
 
+const LABELS = {
+  buy: 'Add purchase',
+  sell: 'Add sale',
+  dividend: 'Add dividend',
+  cash_deposit: 'Add cash in',
+  cash_withdrawal: 'Add cash out',
+};
+
 function textField(id, label, attrs) {
   const input = h('input', { id, type: 'text', autocomplete: 'off', 'aria-describedby': `${id}-err`, ...attrs });
   const error = fieldError(`${id}-err`);
@@ -13,11 +21,16 @@ function textField(id, label, attrs) {
   return { el: h('div', { class: 'field' }, labelEl, input, error), input, error, labelEl };
 }
 
-function sideChoice(id, onChange) {
+function typeChoice(id, onChange) {
   const make = (value, text, checked) => h('label', { class: 'segment' },
     h('input', { type: 'radio', name: `${id}-side`, value, checked, onChange: () => onChange(value) }), h('span', null, text));
   return h('fieldset', { class: 'segmented' }, h('legend', null, 'What did you do?'),
-    h('div', { class: 'segment-row' }, make('buy', 'Bought', true), make('sell', 'Sold', false)));
+    h('div', { class: 'segment-row' },
+      make('buy', 'Bought', true),
+      make('sell', 'Sold', false),
+      make('dividend', 'Dividend received', false),
+      make('cash_deposit', 'Cash in', false),
+      make('cash_withdrawal', 'Cash out', false)));
 }
 
 function showErrors(fields, errors) {
@@ -29,61 +42,135 @@ function showErrors(fields, errors) {
 
 function submitLabel(state) {
   if (state.editing) return 'Save changes';
-  return state.side === 'buy' ? 'Add purchase' : 'Add sale';
+  return LABELS[state.type] ?? 'Add purchase';
 }
 
 function readEntry(state, fields) {
+  const base = { id: state.editing ?? undefined, type: state.type, date: fields.date.input.value };
+  if (state.type === 'buy' || state.type === 'sell') {
+    return checkEntry({
+      ...base,
+      symbol: state.symbol,
+      shares: fields.shares.input.value,
+      price: fields.price.input.value,
+      fees: fields.fees.input.value,
+    });
+  }
+  if (state.type === 'dividend') {
+    return checkEntry({
+      ...base,
+      symbol: state.symbol,
+      cashAmount: fields.amount.input.value,
+      currency: fields.currency.input.value,
+      fees: fields.fees.input.value,
+    });
+  }
   return checkEntry({
-    id: state.editing ?? undefined,
-    side: state.side,
-    symbol: state.symbol,
-    date: fields.date.input.value,
-    shares: fields.shares.input.value,
-    price: fields.price.input.value,
-    fees: fields.fees.input.value,
+    ...base,
+    cashAmount: fields.amount.input.value,
+    currency: fields.currency.input.value,
   });
 }
 
+function entryFields(id, { onDateChange, onPriceInput }) {
+  const date = textField(`${id}-date`, 'Date', { type: 'date', onChange: onDateChange });
+  const shares = textField(`${id}-shares`, 'Number of shares', { inputmode: 'decimal' });
+  const price = textField(`${id}-price`, 'Price per share', { inputmode: 'decimal', onInput: onPriceInput });
+  const fees = textField(`${id}-fees`, 'Fees (optional)', { inputmode: 'decimal' });
+  const amount = textField(`${id}-amount`, 'Amount', { inputmode: 'decimal' });
+  const currency = textField(`${id}-currency`, 'Currency', { autocomplete: 'off', placeholder: 'SGD' });
+  const priceHint = h('p', { class: 'price-hint', 'aria-live': 'polite' });
+  const priceWrap = h('div', null, price.el, priceHint);
+  return {
+    date, shares, price, fees, amount, currency, priceHint,
+    sharesWrap: h('div', null, shares.el),
+    priceWrap,
+    feesWrap: h('div', null, fees.el),
+    amountWrap: h('div', null, amount.el),
+    currencyWrap: h('div', null, currency.el),
+  };
+}
+
+function refreshLabels(view) {
+  const { state, price, fees, amount, submit } = view;
+  const type = state.type;
+  const cash = type === 'cash_deposit' || type === 'cash_withdrawal';
+  const securityCurrency = catalog.bySymbol.get(state.symbol)?.currency;
+  const suffix = securityCurrency ? ` (${securityCurrency})` : '';
+  price.labelEl.textContent = `Price per share${suffix}`;
+  fees.labelEl.textContent = `Fees${suffix} (optional)`;
+  amount.labelEl.textContent = type === 'dividend' ? 'Dividend received' : 'Amount';
+  submit.textContent = submitLabel(state);
+  view.symbolWrap.hidden = cash;
+  view.sharesWrap.hidden = !(type === 'buy' || type === 'sell');
+  view.priceWrap.hidden = !(type === 'buy' || type === 'sell');
+  view.feesWrap.hidden = cash;
+  view.amountWrap.hidden = !(type === 'dividend' || cash);
+  view.currencyWrap.hidden = !(type === 'dividend' || cash);
+  view.dividendWarning.hidden = type !== 'dividend';
+}
+
+function fillForLoad(state, entry, { dom, combo, sideEl }) {
+  const type = entry.type ?? entry.side;
+  Object.assign(state, { type, symbol: entry.symbol ?? '', editing: entry.id });
+  state.priceTouched = Boolean(entry.price);
+  dom.date.input.value = entry.date;
+  dom.shares.input.value = entry.shares ?? '';
+  dom.price.input.value = entry.price ?? '';
+  dom.fees.input.value = entry.fees ?? '';
+  dom.amount.input.value = entry.cashAmount ?? '';
+  dom.currency.input.value = entry.currency
+    ?? (entry.symbol ? catalog.bySymbol.get(entry.symbol)?.currency ?? '' : '');
+  combo.setText(entry.symbol ? shortNameOf(entry.symbol) : '');
+  sideEl.querySelector(`input[value=${type}]`).checked = true;
+  return type;
+}
+
 /**
- * Form for one purchase or sale. `onSave(entry)` runs when it is valid.
+ * Form for one entry of any of the five types. `onSave(entry)` runs when it is valid.
  * `load(entry)` fills it for editing, `reset()` clears it.
  */
 export function createEntryForm({ onSave, onCancel }) {
   const id = uid('entry');
-  const state = { side: 'buy', symbol: '', editing: null, priceTouched: false };
+  const state = { type: 'buy', symbol: '', editing: null, priceTouched: false };
   const combo = createCombobox({
     label: 'Investment',
     placeholder: 'Search by name or symbol',
-    onSelect: (symbol) => { state.symbol = symbol; refreshPrice(); },
+    onSelect: (symbol) => {
+      state.symbol = symbol;
+      const found = catalog.bySymbol.get(symbol)?.currency;
+      if (found && state.type === 'dividend') currency.input.value = found;
+      refreshPrice();
+    },
   });
   const symbolError = fieldError(`${id}-symbol-err`);
-  const date = textField(`${id}-date`, 'Date', { type: 'date', onChange: () => refreshPrice() });
-  const shares = textField(`${id}-shares`, 'Number of shares', { inputmode: 'decimal' });
-  const price = textField(`${id}-price`, 'Price per share', {
-    inputmode: 'decimal',
-    onInput: () => { state.priceTouched = true; },
+  const symbolWrap = h('div', null, combo.el, symbolError);
+  const {
+    date, shares, price, fees, amount, currency,
+    sharesWrap, priceWrap, feesWrap, amountWrap, currencyWrap, priceHint,
+  } = entryFields(id, {
+    onDateChange: () => refreshPrice(),
+    onPriceInput: () => { state.priceTouched = true; },
   });
-  const fees = textField(`${id}-fees`, 'Fees (optional)', { inputmode: 'decimal' });
-  const priceHint = h('p', { class: 'price-hint', 'aria-live': 'polite' });
+  const dividendWarning = h('p', { class: 'dividend-warning', role: 'note', hidden: true },
+    'Add a dividend only if it is not already counted. If the price data pays this same dividend automatically, adding it here counts it twice. Check your statement first.');
   const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Add purchase');
   const cancel = h('button', {
     type: 'button', class: 'btn', hidden: true, onClick: () => { reset(); onCancel(); },
   }, 'Cancel');
-  const side = sideChoice(id, (value) => { state.side = value; labels(); });
-  const fields = { symbol: symbolError, date: date.error, shares: shares.error, price: price.error, fees: fees.error };
+  const side = typeChoice(id, (value) => { state.type = value; labels(); });
+  const fields = { symbol: symbolError, date: date.error, shares: shares.error, price: price.error,
+    fees: fees.error, cashAmount: amount.error, currency: currency.error };
 
-  function labels() {
-    const currency = catalog.bySymbol.get(state.symbol)?.currency;
-    const suffix = currency ? ` (${currency})` : '';
-    price.labelEl.textContent = `Price per share${suffix}`;
-    fees.labelEl.textContent = `Fees${suffix} (optional)`;
-    submit.textContent = submitLabel(state);
-  }
+  const view = { state, price, fees, amount, submit, symbolWrap, sharesWrap, priceWrap, feesWrap,
+    amountWrap, currencyWrap, dividendWarning };
+  const labels = () => refreshLabels(view);
 
   async function refreshPrice() {
     labels();
     priceHint.textContent = '';
     const { symbol } = state;
+    if (state.type !== 'buy' && state.type !== 'sell') return;
     if (!symbol || !date.input.value || state.priceTouched) return;
     const { close, hint } = await suggestPrice(symbol, date.input.value);
     if (symbol !== state.symbol || state.priceTouched) return;
@@ -95,7 +182,7 @@ export function createEntryForm({ onSave, onCancel }) {
 
   function reset() {
     Object.assign(state, { symbol: '', editing: null, priceTouched: false });
-    for (const field of [date, shares, price, fees]) field.input.value = '';
+    for (const field of [date, shares, price, fees, amount, currency]) field.input.value = '';
     combo.setText('');
     priceHint.textContent = '';
     cancel.hidden = true;
@@ -104,33 +191,28 @@ export function createEntryForm({ onSave, onCancel }) {
   }
 
   function load(entry) {
-    Object.assign(state, { side: entry.side, symbol: entry.symbol, editing: entry.id });
-    state.priceTouched = Boolean(entry.price);
-    date.input.value = entry.date;
-    shares.input.value = entry.shares;
-    price.input.value = entry.price;
-    fees.input.value = entry.fees;
-    combo.setText(shortNameOf(entry.symbol));
-    side.querySelector(`input[value=${entry.side}]`).checked = true;
+    const type = fillForLoad(state, entry,
+      { dom: { date, shares, price, fees, amount, currency }, combo, sideEl: side });
     cancel.hidden = false;
     show({});
     labels();
-    combo.focus();
+    if (type === 'cash_deposit' || type === 'cash_withdrawal') date.input.focus();
+    else combo.focus();
   }
 
   function submitForm(event) {
     event.preventDefault();
-    const { entry, errors } = readEntry(state, { date, shares, price, fees });
+    const { entry, errors } = readEntry(state, { date, shares, price, fees, amount, currency });
     show(errors ?? {});
     if (!entry) return;
     onSave(entry);
     reset();
   }
 
-  const el = h('form', { class: 'form', novalidate: true, 'aria-label': 'Add a purchase or sale', onSubmit: submitForm },
-    h('h2', { class: 'step' }, 'Add a purchase or sale'), side, h('div', null, combo.el, symbolError),
-    h('div', { class: 'form-grid two' }, date.el, shares.el),
-    h('div', { class: 'form-grid two' }, h('div', null, price.el, priceHint), h('div', null, fees.el)),
+  const el = h('form', { class: 'form', novalidate: true, 'aria-label': 'Add an entry', onSubmit: submitForm },
+    h('h2', { class: 'step' }, 'Add an entry'), side, symbolWrap,
+    h('div', { class: 'form-grid two' }, date.el, sharesWrap, priceWrap, feesWrap, amountWrap, currencyWrap),
+    dividendWarning,
     h('div', { class: 'form-actions' }, submit, cancel));
   labels();
   return { el, load, reset, focus: combo.focus };

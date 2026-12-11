@@ -60,7 +60,7 @@ export function mount(container) {
     listHost.replaceChildren(entries.length ? renderEntries(entries, {
       onEdit: (entry) => form.load(entry),
       onDelete: (entry) => commit(entries.filter((e) => e.id !== entry.id), `Deleted the ${describeEntry(entry)}.`),
-    }) : h('p', { class: 'idle' }, 'Your purchases and sales will be listed here.'));
+    }) : h('p', { class: 'idle' }, 'Your entries will be listed here.'));
     slot.run();
   }
 
@@ -79,7 +79,7 @@ export function mount(container) {
       h('p', { class: 'lede' }, 'Keep a list of what you have bought and sold. It is saved only in this browser.')),
     h('div', { class: 'two-col' }, h('div', { class: 'panel' }, form.el), slot.el),
     h('section', { class: 'panel', 'aria-labelledby': 'entries-heading' },
-      h('div', { class: 'toolbar' }, h('h2', { id: 'entries-heading' }, 'Your purchases and sales'),
+      h('div', { class: 'toolbar' }, h('h2', { id: 'entries-heading' }, 'Your entries'),
         h('div', { class: 'toolbar-group' },
           button('Export CSV', () => downloadCsv(entries)),
           button('Import CSV', () => importInput.click()),

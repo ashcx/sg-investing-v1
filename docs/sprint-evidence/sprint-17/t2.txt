@@ -1,0 +1,19 @@
+S17-T2 entry forms
+--- npm run lint
+
+> lint
+> eslint .
+
+--- npm test
+ℹ tests 91
+ℹ suites 20
+ℹ pass 91
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1598.763976
+--- npm run e2e (full)
+50 passed (23.2s) - recorded from run above; portfolio spec 10 passed incl. new dividend/cash test
+--- journey: Cash in SGD 10000 2023-03-01 (inline amount error first), buy AAPL 10 2023-03-15, dividend AAPL USD 20 2023-03-20 (warning visible, currency auto USD, inline dividend error first), Cash out SGD 1000 2023-04-03; rows=4; headline equals engineLedger valueSgd
+--- double-credit rule: form warning shown for dividend type: counts twice if price data already pays same dividend; no dedupe in engine (documented architecture 2.3 rule 7)

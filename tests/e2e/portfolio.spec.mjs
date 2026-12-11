@@ -97,10 +97,10 @@ test('export then import gives back the same list and the same total', async ({ 
   const file = testInfo.outputPath('portfolio.csv');
   await download.saveAs(file);
   const lines = readFileSync(file, 'utf8').trim().split('\n');
-  expect(lines[0]).toBe('date,side,symbol,shares,price,fees');
+  expect(lines[0]).toBe('date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd');
   expect(lines).toHaveLength(3);
   expect(lines.slice(1).map((line) => line.split(',').slice(1, 4).join(','))).toEqual(
-    expect.arrayContaining(['buy,AAPL,10', 'sell,AAPL,4']),
+    expect.arrayContaining(['buy,buy,AAPL', 'sell,sell,AAPL']),
   );
 
   await page.getByRole('button', { name: 'Clear all' }).click();
@@ -160,4 +160,51 @@ test('a failed price download on the portfolio offers Retry and recovers', async
   await expect(headline(page)).toContainText(
     worth(engineLedger([{ date: '2023-03-15', symbol: 'AAPL', side: 'buy', shares: '3', price: '150' }])),
   );
+});
+
+test('dividend and cash movements validate inline, appear as rows and move the total', async ({ page, app }) => {
+  await app.open('portfolio');
+
+  await page.getByRole('radio', { name: 'Cash in' }).check();
+  await page.getByRole('button', { name: 'Add cash in' }).click();
+  await expect(page.getByText('Enter an amount above zero.')).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+
+  await page.getByLabel('Date', { exact: true }).fill('2023-03-01');
+  await page.getByLabel('Amount', { exact: true }).fill('10000');
+  await page.getByLabel('Currency', { exact: true }).fill('SGD');
+  await page.getByRole('button', { name: 'Add cash in' }).click();
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).first()).toContainText('Cash in');
+
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10' });
+
+  await page.getByRole('radio', { name: 'Dividend received' }).check();
+  await expect(page.locator('.dividend-warning')).toContainText('counts it twice');
+  await page.getByRole('combobox', { name: 'Investment' }).fill('apple');
+  await page.getByRole('option', { name: /Apple/ }).click();
+  await page.getByLabel('Date', { exact: true }).fill('2023-03-20');
+  await page.getByRole('button', { name: 'Add dividend' }).click();
+  await expect(page.getByText('Enter the dividend received, above zero.')).toBeVisible();
+  await expect(page.getByLabel('Currency', { exact: true })).toHaveValue('USD');
+  await page.getByRole('textbox', { name: 'Dividend received', exact: true }).fill('20');
+  await page.getByRole('button', { name: 'Add dividend' }).click();
+  await expect(rows(page)).toHaveCount(3);
+  await expect(rows(page).first()).toContainText('Dividend Apple');
+
+  await page.getByRole('radio', { name: 'Cash out' }).check();
+  await page.getByLabel('Date', { exact: true }).fill('2023-04-03');
+  await page.getByLabel('Amount', { exact: true }).fill('1000');
+  await page.getByLabel('Currency', { exact: true }).fill('SGD');
+  await page.getByRole('button', { name: 'Add cash out' }).click();
+  await expect(rows(page)).toHaveCount(4);
+  await expect(rows(page).first()).toContainText('Cash out');
+
+  const expected = engineLedger([
+    { type: 'cash_deposit', date: '2023-03-01', currency: 'SGD', cashAmount: '10000' },
+    buy('2023-03-15', '10'),
+    { type: 'dividend', date: '2023-03-20', symbol: 'AAPL', currency: 'USD', cashAmount: '20' },
+    { type: 'cash_withdrawal', date: '2023-04-03', currency: 'SGD', cashAmount: '1000' },
+  ]);
+  await expect(headline(page)).toContainText(worth(expected));
 });
