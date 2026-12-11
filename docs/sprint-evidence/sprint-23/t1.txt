@@ -1,0 +1,57 @@
+T1 evidence 2026-12-11T17:47:53Z
+
+#26 redesign/02-scaffold -> redesign/01-subtract MERGEABLE/UNSTABLE build(scaffold): strict lint, test runner and CI workflow
+#25 redesign/01-subtract -> main MERGEABLE/CLEAN chore(redesign): subtract legacy engines, data packs and adapter
+#24 redesign/sprint-22 -> redesign/sprint-21 MERGEABLE/CLEAN docs(sprint-22): README, deployment and data-update runbooks
+#23 redesign/sprint-21 -> redesign/sprint-20 MERGEABLE/CLEAN fix(a11y): accessibility and mobile evidence at all widths
+#22 redesign/sprint-20 -> redesign/sprint-19 MERGEABLE/CLEAN feat(tax): surface withholding basis, ex-date crediting, and inferred payout labels
+#21 redesign/sprint-19 -> redesign/sprint-18 MERGEABLE/CLEAN feat(discovery): ISIN search and per-security coverage preview
+#20 redesign/sprint-18 -> redesign/sprint-17 MERGEABLE/CLEAN feat(hybrid): previous-result protection and exact-date entry
+#19 redesign/sprint-17 -> redesign/sprint-16 MERGEABLE/CLEAN feat(portfolio): core-plus-safety cash-flow ledger, import preview and legacy migration
+#18 redesign/sprint-16 -> redesign/integrated MERGEABLE/CLEAN feat(data): refresh, check, and publish real dataset to data branch
+#17 redesign/integrated -> main MERGEABLE/CLEAN feat(redesign): integrated candidate, ops workflows and verify skill
+#16 redesign/04-engine -> redesign/03-data MERGEABLE/UNSTABLE feat(engine): calculation engine, oracle and provider check
+#15 redesign/03-data -> redesign/02-scaffold MERGEABLE/UNSTABLE feat(data): serving-layout pipeline and fixture dataset
+
+== #25 29bc3c31a47587b63b77b3c21d9f4fd80a6e6298 mergeable=MERGEABLE state=CLEAN
+== #26 4623fd4e2033993b114597a4fdb6b26eb7d75242 mergeable=MERGEABLE state=UNSTABLE
+  python: IN_PROGRESS/
+  javascript: IN_PROGRESS/
+== #15 1fa052290d852ad4b9a444ed8e5e8f3d55668454 mergeable=MERGEABLE state=UNSTABLE
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/FAILURE
+== #16 52ab67ce37d393cc970c9165e81dc4ca759045f5 mergeable=MERGEABLE state=UNSTABLE
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/FAILURE
+== #17 9508517b860d3960e7a973b83a9cc2156ff9c436 mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS
+== #18 757f0c72b8cc86506e35aa54483d07b3fc35cd52 mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS
+== #19 5124df859d157cbfea37504eb6370ab494c05b90 mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS
+== #20 55cb03a5da99a243d1961afbb4823d6887a4e990 mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS
+== #21 d2e0ea40ae968a3d3fc0a71e3ecf6ffe3f7f160c mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS
+== #22 6e1a53d6104103b7e87f01c2f739f3115b828deb mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS
+== #23 85ff6d78df33bbcc50fce13a28ebe07e6f7acf88 mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS
+== #24 8858c664e6131d24b6c0bbef15d07b8a3b23aefc mergeable=MERGEABLE state=CLEAN
+  python: COMPLETED/SUCCESS
+  javascript: COMPLETED/SUCCESS
+  workflows: COMPLETED/SUCCESS

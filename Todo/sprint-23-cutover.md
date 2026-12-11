@@ -26,7 +26,7 @@ Sprints 15–22 provide the integrated app, fresh data branch, portfolio migrati
 
 ## Tasks
 
-- [ ] **S23-T1 — Landing sequence preparation and pre-merge verification** (route: feature)
+- [x] **S23-T1 — Landing sequence preparation and pre-merge verification** (route: feature)
   - Files: `docs/deployment.md`, `Todo/sprint-23-cutover.md` (Log landing record)
   - Shape: Exact merge order recorded before any landing: 01→main, 02→01, 03→02 (PR #15), 04→03 (PR #16), integrated→main (PR #17), then sprint PRs 18–24 bottom-up as their bases merge. Interim `main` tips after the integrated merge publish via Deploy and must each build and pass check-data; the runbook states this instead of presenting enable as the gate.
   - Accept: **Given** every stack PR head, **when** the owner verifies CI, diff scope, and mergeability per PR, **then** a written landing sequence with expected interim publishes and stop points exists, and each PR is confirmed ready for the user to merge in order.
@@ -87,3 +87,7 @@ Outline expanded at entry. Tier L because cutover touches production serving, sc
 ### 2026-12-12 — Entry (owner)
 
 Status in-progress. Bootstrap in worktree: `python3 -m venv .venv; .venv/bin/pip install -e ".[dev,market-data]"` exit 0 (Python 3.12.3, pip 24.0, sg-investing 2.0.0 editable, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0); `npm ci` exit 0 (node v22.23.2, npm 10.9.8, 85 packages). Evidence: `docs/sprint-evidence/sprint-23/entry.txt`. Production legacy baseline before any landing: doctor against the live URL exits 1 (page PASS, redesign `data/status.json` and `data/universe.json` 404 on the legacy layout); legacy `data/catalog.json` is 200. Stack baseline: PRs #15–#24 all MERGEABLE in landing order, 01/02 lane branches exist with no PR. Landing gate stands: the agent merges nothing and dispatches nothing.
+
+### 2026-12-12 — S23-T1 landing sequence (done, landing itself BLOCKED-LANDING)
+
+Verified every stack PR head with `gh`: #25 01→main and #26 02→01 opened as landing prep (no lane PRs existed), #15 (03→02) and #16 (04→03) MERGEABLE with red standalone JavaScript checks on the incomplete lane heads, #17–#24 MERGEABLE/CLEAN with all checks green at their heads. Wrote the exact 13-step bottom-up sequence with per-merge publish expectations and stop points into `docs/deployment.md` (Landing sequence). Nothing merged. Evidence: `docs/sprint-evidence/sprint-23/t1.txt`.

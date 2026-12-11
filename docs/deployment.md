@@ -127,6 +127,52 @@ including the check-data gate before any commit to `data`. Watch the run
 to completion. A green build job with a failed check-data step means no
 publish happened.
 
+## Landing sequence (Sprint 23)
+
+The user lands the stack bottom-up. The agent merges nothing. Pages
+publishing is workflow-based (`build_type: workflow`), so only a push to
+`main` that carries a deploy workflow publishes. Merge in this order and
+stop at each stop point.
+
+1. Merge PR #25, `redesign/01-subtract` into `main`. Expect no publish.
+   This tip has no workflows, so the live legacy site stays up. The
+   `main` tree is intentionally incomplete until step 5.
+2. Merge PR #26, `redesign/02-scaffold` into `redesign/01-subtract`.
+   Expect no publish. This updates a lane branch only and does not push
+   to `main`.
+3. Merge PR #15, `redesign/03-data` into `redesign/02-scaffold`. Expect
+   no publish. The JavaScript check is red on this lane head alone. That
+   is the incomplete-stack state, not a landing blocker. The integrated
+   head in step 5 is the gate.
+4. Merge PR #16, `redesign/04-engine` into `redesign/03-data`. Expect no
+   publish, for the same reason as step 3.
+5. Merge PR #17, `redesign/integrated` into `main`. Expect a publish.
+   This merge lands `deploy.yml` and `update-data.yml` on `main`, so the
+   merge push itself triggers Deploy and the weekday Update data schedule
+   registers. Stop point: watch the Deploy run finish both jobs, then run
+   the doctor against the live URL before continuing.
+6. Retarget PR #18 (`redesign/sprint-16`) from `redesign/integrated` to
+   `main`, then merge it. Expect a publish per merge. Each later sprint
+   merge pushes `main`, so Deploy runs and check-data gates it.
+7. Retarget PR #19 (`redesign/sprint-17`) from `redesign/sprint-16` to
+   `main`, then merge it. Expect a publish.
+8. Retarget PR #20 (`redesign/sprint-18`) from `redesign/sprint-17` to
+   `main`, then merge it. Expect a publish.
+9. Retarget PR #21 (`redesign/sprint-19`) from `redesign/sprint-18` to
+   `main`, then merge it. Expect a publish.
+10. Retarget PR #22 (`redesign/sprint-20`) from `redesign/sprint-19` to
+    `main`, then merge it. Expect a publish.
+11. Retarget PR #23 (`redesign/sprint-21`) from `redesign/sprint-20` to
+    `main`, then merge it. Expect a publish.
+12. Retarget PR #24 (`redesign/sprint-22`) from `redesign/sprint-21` to
+    `main`, then merge it. Expect a publish.
+13. Retarget the Sprint 23 pull request from `redesign/sprint-22` to
+    `main`, then merge it. Expect a publish.
+
+Stop point after step 13: run the workflow re-enable below and the
+production verification in Sprint 23 tasks 5 and 6. Open non-stack pull
+requests stay open and take no part in this sequence.
+
 ## Workflow re-enable at cutover
 
 This procedure belongs to Sprint 23. Do not run it before the redesign
