@@ -1,0 +1,17 @@
+S16-T3 publish the data branch
+created orphan data branch in /tmp/opencode/sg-data-publish from checked scratch /tmp/opencode/sg-dataset-refresh (canonical root layout)
+commit: 73223b9a67f3db7af21a556b55129bf1eac64e91 data: update through 2026-12-10
+files committed: 24522
+push: git push origin data -> new branch, exit 0
+
+verify (exact sprint command):
+73223b9a67f3db7af21a556b55129bf1eac64e91	refs/heads/data
+LS_REMOTE_EXIT:0
+
+remote vs checked scratch status.json (read from origin/data tree):
+remote last_price_date 2026-12-10 securities 1158 excluded 131
+scratch last_price_date 2026-12-10 securities 1158 excluded 131
+full status.json equality: True
+remote tree root entries: events fx prices status.json universe.json
+remote tracked files: 24522 ; scratch files: 24522
+verify: git ls-remote origin data -> one line with the new branch commit 73223b9a67f3db7af21a556b55129bf1eac64e91
