@@ -44,11 +44,11 @@ function tableRow({ symbol, result }, snap) {
     ['Per year', percent(result.annualReturn)],
     ['Worst fall', percent(result.maxDrawdown)],
     ['Dividends', sgd(result.dividends.netSgd)],
-    ['Dividend withholding', withholdingText(catalog.bySymbol.get(symbol))],
+    ['Dividend withholding', withholdingText(catalog.bySymbol.get(symbol)), 'wrap'],
   ];
   return h('tr', null,
     h('td', { class: 'name' }, h('span', { class: `swatch s${color}`, 'aria-hidden': 'true' }), shortNameOf(symbol)),
-    cells.map(([label, text]) => h('td', { 'data-label': label }, text)));
+    cells.map(([label, text, cls]) => h('td', { 'data-label': label, class: cls ?? null }, text)));
 }
 
 function table(good, snap) {

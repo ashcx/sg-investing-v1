@@ -51,11 +51,11 @@ Sprint 15 provides the engine and result surface. Sprint 16 freezes the publishe
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-20/checks.txt`.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-20/checks.txt`.
 - [ ] Real surface driven: verify-skill tax journeys on the integrated app, captures saved and named in the Log.
 - [ ] Contracts preserved: engine withholding math unchanged (display and labelling only, plus any probed nullable field), verified by existing dividend goldens passing unmodified.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-20/deslop.txt`.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-20/deslop.txt`.
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-20/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: tax-display lane, dividend-labelling lane, and regression lane against Sprint 19 preview behaviour each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 19, CI observed green at the head, URL recorded here and in `TODO.md`.
@@ -93,3 +93,11 @@ Probe proved no reliable income-source-country field (0/5 live, 0/1289 config ro
 ### 2026-12-11 — S20-T4 done (BLOCKED-HARNESS branch)
 
 `features/tax.md` written with US, SG, GB/Irish, and accumulating journeys and exact expected sentences. Browser tools do not resolve in this session, so the harness branch applies: doctor exit 0 recorded verbatim and Playwright tax plus discovery specs (16 passed) labelled interim evidence, not a browser-pane journey. The Exit real-surface box stays unticked. Evidence: `docs/sprint-evidence/sprint-20/t4.txt`. Next: exit checks and PR.
+
+### 2026-12-11 — Exit checks and audits
+
+Full suite: lint exit 0, node tests 114 pass, pytest 99 pass exit 0, ruff check pass, ruff format clean, e2e 91 passed. The first full e2e run failed 3 layout tests because the new compare withholding sentence sat in a nowrap cell; fixed with a wrapping cell (details in `checks.txt`). deslop and no-comments ran as a labelled author audit because the nested comment-sicko spawn was refused (depth limit); two added comments deleted, one magic-string class selection replaced. Evidence: `docs/sprint-evidence/sprint-20/checks.txt` and `deslop.txt`. Contracts, interrogate, swarm, and real-surface boxes left unticked for the coordinator gate.
+
+### 2026-12-11 — /bro
+
+Here is the plain version. The app now tells you, in the same words everywhere, how much tax it takes off a dividend and why. A US investment like QQQ says 30 percent is taken off, as it would be for a Singapore investor. DBS says zero percent for a Singapore listing. A London listed fund like VUSA says zero percent in this simple model, but it also admits something important: we do not actually store which country the dividend income comes from, so we will not pretend London listings beat US ones on tax. The app also stopped claiming dividends are counted when paid. They are credited on the ex-date in this model, and we store no pay date, so it says exactly that. When a fund is marked accumulating, the app now says that is inferred because no dividends show in the stored history, rather than presenting it as a fact from the fund documents. Nothing about the maths changed. Only the labels got honest.

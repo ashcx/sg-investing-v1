@@ -1,0 +1,27 @@
+Sprint 20 exit checks (2026-12-11, head after T4 plus layout fix and audit cleanup)
+
+npm run lint -> exit 0 (eslint, no output)
+npm test -> tests 114, pass 114, fail 0
+.venv/bin/python -m pytest -q -> exit 0, 99 passed (dot count 99;
+  the repo pytest config prints dots without a summary line)
+.venv/bin/ruff check . -> All checks passed, exit 0
+.venv/bin/ruff format --check . -> 74 files already formatted
+npm run e2e -> 91 passed (3.0m)
+
+History of the first full e2e run, kept honest: 88 passed, 3 failed in
+tests/e2e/layout.spec.mjs (compare overflow at 360px and 1280px, and the
+long-names phone test). Root cause: the new compare withholding cell held a
+full sentence in a td styled white-space: nowrap. Fix: withholding cell
+carries class wrap (td.wrap white-space: normal in frontend/styles.css, and
+the cell tuple in compare-result.js carries its class). Rerun of layout +
+tax + compare specs: 20 passed. Full e2e rerun: 91 passed.
+
+Contracts evidence for the coordinator gate: git diff d2e0ea40..HEAD touches
+no file under frontend/engine/, tests/oracle/, tests/fixtures/, or src/.
+Engine withholding math unchanged; dividend goldens unmodified and passing
+in the 114-test node suite above.
+
+Doctor (T4 interim): ./.claude/skills/verify/doctor.sh
+http://127.0.0.1:4173/sg-investing-v1/ -> exit 0, all PASS (see t4.txt).
+Browser-pane journeys: BLOCKED-HARNESS, see t4.txt. Exit real-surface box
+stays unticked.

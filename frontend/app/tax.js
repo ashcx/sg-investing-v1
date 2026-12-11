@@ -2,7 +2,6 @@ import { percent } from './format.js';
 
 const LISTING = { US: 'US', SG: 'Singapore', GB: 'London' };
 
-/** One withholding sentence, identical on every surface that shows it. */
 export function withholdingText(security) {
   const rate = Number(security?.withholding ?? 0);
   if (rate > 0) {
@@ -25,7 +24,6 @@ export function withholdingText(security) {
 export const DIVIDEND_TIMING_TEXT = 'Dividends are credited on the ex-date in this model. '
   + 'No pay date is stored, so we do not claim pay-date timing.';
 
-/** Payout type from stored history only. Accumulating is inferred, never documented fact. */
 export function payoutText(security) {
   return security?.distribution === 'accumulating'
     ? 'Payout type: accumulating (inferred, because no dividends were paid in the stored dividend history).'

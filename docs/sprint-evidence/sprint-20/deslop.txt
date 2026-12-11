@@ -1,0 +1,35 @@
+deslop + no-comments audit, Sprint 20 diff vs base d2e0ea40 (2026-12-11)
+Label: author audit. The comment-sicko subagent spawn was refused by the
+runtime ("Subagent depth limit reached (1)"), so the sprint owner ran both
+audits directly on the diff. This is not an independent review.
+
+No-comments findings (comments added by this diff, found by grepping the diff
+for added // and /* lines):
+1. frontend/app/tax.js withholdingText doc comment ("One withholding sentence,
+   identical on every surface...") -> DELETED. The invariant is now carried by
+   tests/e2e/tax.spec.mjs behaviour assertions and docs/architecture.md 1.4.
+2. frontend/app/tax.js payoutText doc comment ("Payout type from stored
+   history only...") -> DELETED. The returned strings state the inferred basis
+   themselves and architecture.md records the rule.
+No other code comments were added by the diff. No suppressions added.
+Restored comments: none. HOLD comments: none. Deletion count: 2.
+
+Deslop findings:
+1. compare-result.js used a magic label string comparison to add the wrap
+   class -> replaced with a class field on the cell tuple. Behaviour unchanged.
+2. Checked and kept: optional chaining in tax.js (security?.withholding)
+   matches the pre-existing result-card pattern for catalog lookups; no any
+   casts, no try/catch additions, no new nesting, no dead code. New tax.js
+   consolidates withholding/payout/timing wording in one module instead of
+   four paraphrases (the subtraction).
+3. Layout fix from the first full e2e run (failure recorded in checks.txt):
+   td.wrap CSS plus the compare cell class. No symptom guard added; the
+   nowrap rule stays for numeric cells.
+
+Reruns after cleanup:
+  npm run lint -> exit 0
+  npx playwright test tests/e2e/tax.spec.mjs tests/e2e/compare.spec.mjs
+    tests/e2e/layout.spec.mjs -> 20 passed (2.4m)
+  Full suite recorded in checks.txt (lint, 114 node tests, 99 pytest,
+  ruff check, ruff format, 91 e2e, all green at the pre-cleanup head; the
+  cleanup touches only comments and the compare cell class construction).
