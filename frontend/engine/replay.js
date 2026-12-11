@@ -231,7 +231,6 @@ export function replay(market, trades, options) {
   const opts = parsedOptions.value;
   const symbols = [...new Set(ledger.entries.filter((e) => e.symbol !== null).map((e) => e.symbol))].sort();
   const views = symbols.map((symbol) => securityView(market.securities.get(symbol)));
-  const cashFunded = ledger.entries.some((e) => e.type === 'cash_deposit' || e.type === 'cash_withdrawal');
   let days;
   if (views.length) {
     days = tradingCalendar(views, opts.end);
@@ -241,8 +240,9 @@ export function replay(market, trades, options) {
     days = [...cashDays].sort();
   }
   const end = days.at(-1) ?? '';
-  const book = newBook(market, views, opts, cashFunded);
+  const book = newBook(market, views, opts);
   const { executed, notes } = schedule(book, ledger.entries, days, end);
+  book.cashFunded = executed.some((e) => e.type === 'cash_deposit' || e.type === 'cash_withdrawal');
   if (executed.length === 0) return failure('no_price_data', `No trade executes on or before ${opts.end}.`);
   if (views.length && opts.end > end) notes.push(note('end_adjusted', `Valued on ${end}, the last trading day on or before ${opts.end}.`, { date: end }));
   const walked = walk(book, days, executed);

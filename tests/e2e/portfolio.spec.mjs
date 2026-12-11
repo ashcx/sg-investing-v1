@@ -358,6 +358,20 @@ test('buying beyond the recorded cash warns that the return misses that money in
   await expect(warnings).toContainText('reworks earlier buys the same way');
 });
 
+test('a cash entry dated after our latest prices does not switch the funding mode', async ({ page, app }) => {
+  await app.open('portfolio');
+  await seedEntries(page, [
+    { id: 'seed-buy', type: 'buy', date: '2023-03-15', symbol: 'AAPL', shares: '10', price: '150', fees: '' },
+    { id: 'seed-future', type: 'cash_deposit', date: '2027-01-01', currency: 'SGD', cashAmount: '500' },
+  ]);
+  const expected = engineLedger([
+    { type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', shares: '10', price: '150' },
+  ]);
+  await expect(headline(page)).toContainText(worth(expected));
+  await expect(page.locator('[data-view="portfolio"]')).toContainText('left out of these totals');
+  await expect(page.locator('[data-view="portfolio"] .result-warnings')).toHaveCount(0);
+});
+
 test('foreign-currency cash on its own loads its exchange rates and totals', async ({ page, app }) => {
   await app.open('portfolio');
   await seedEntries(page, [

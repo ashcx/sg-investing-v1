@@ -104,6 +104,14 @@ async function importLegacyLedger(host, { refresh, say }) {
   say(`Imported ${report.added.length} entries from your old ledger.`);
 }
 
+function executedCashFunded(entries, result) {
+  const excluded = new Set((result.notes ?? [])
+    .filter((n) => n.code === 'trade_after_end' && !n.symbol)
+    .map((n) => n.date));
+  return entries.some((entry) => (entry.type === 'cash_deposit' || entry.type === 'cash_withdrawal')
+    && !excluded.has(entry.date));
+}
+
 export function mount(container) {
   let entries = loadEntries();
   const status = h('div', { class: 'status-line', role: 'status', hidden: true });
@@ -118,9 +126,7 @@ export function mount(container) {
     idle: () => (entries.length ? null : emptyState()),
     compute: () => evaluatePortfolio(entries),
     render: (result) => (result.ok
-      ? renderPortfolio(result, {
-        cashFunded: entries.some((entry) => entry.type === 'cash_deposit' || entry.type === 'cash_withdrawal'),
-      })
+      ? renderPortfolio(result, { cashFunded: executedCashFunded(entries, result) })
       : h('div', { class: 'result' }, noteList([describeFailure(result)], () => {}))),
   });
 

@@ -114,6 +114,25 @@ def test_oracle_gross_cash_amount_buy_sell_exact() -> None:
     assert result["holdings"][0]["costSgd"] == "90.23"
 
 
+def test_oracle_ignores_after_end_cash_for_funding_mode() -> None:
+    buy = {
+        "type": "buy",
+        "side": "buy",
+        "date": "2024-01-15",
+        "symbol": "USAETF",
+        "shares": "10",
+        "price": "100",
+    }
+    future = {"type": "cash_deposit", "date": "2024-06-29", "currency": "USD", "cashAmount": "1"}
+    base = replay(_market(), [buy], OPTIONS)
+    with_future = replay(_market(), [buy, future], OPTIONS)
+    assert base["ok"] is True, base
+    assert with_future["ok"] is True, with_future
+    for key in ("investedSgd", "valueSgd", "cashByCurrency"):
+        assert with_future[key] == base[key], key
+    assert any(n["code"] == "trade_after_end" for n in with_future["notes"])
+
+
 def test_js_engine_matches_oracle_exactly() -> None:
     market = _market()
     oracle_mixed = replay(market, FIXTURE["expected_trades"], OPTIONS)

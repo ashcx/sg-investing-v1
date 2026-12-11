@@ -71,6 +71,27 @@ describe('sprint 17 legacy-style sequence', () => {
     assert.equal(result.holdings[0].costSgd, '87.53');
   });
 
+  it('ignores cash rows dated after the end when choosing the funding mode', () => {
+    const market = buildMarket({
+      securities: [{ symbol: 'AAA', currency: 'USD', withholding: '0', prices: [['2024-01-02', '10'], ['2025-01-02', '15']] }],
+      fx: { USD: [['2024-01-01', '1.30'], ['2025-01-01', '1.35']] },
+    });
+    const buyOnly = { type: 'buy', side: 'buy', date: '2024-01-02', symbol: 'AAA', shares: '100' };
+    const opts = { end: '2025-01-02', reinvestDividends: false, applyWithholding: false };
+    const base = assertOk(replay(market, [buyOnly], opts));
+
+    for (const cash of [
+      { type: 'cash_deposit', date: '2025-01-03', currency: 'USD', cashAmount: '1' },
+      { type: 'cash_withdrawal', date: '2025-06-03', currency: 'USD', cashAmount: '1' },
+    ]) {
+      const withFuture = assertOk(replay(market, [buyOnly, cash], opts));
+      assert.equal(withFuture.investedSgd, base.investedSgd);
+      assert.equal(withFuture.valueSgd, base.valueSgd);
+      assert.deepEqual(withFuture.cashByCurrency, base.cashByCurrency);
+      assert.ok(withFuture.notes.some((n) => n.code === 'trade_after_end'));
+    }
+  });
+
   it('rejects cross-type field mixes and currency mismatches', () => {
     const market = fixtureMarket();
     const bad = [

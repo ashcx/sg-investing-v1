@@ -340,7 +340,6 @@ def _replay(market: Market, trades: object, options: object) -> dict[str, object
     positions = {
         o.symbol: Position(market.securities[o.symbol]) for o in parsed if o.symbol is not None
     }
-    cash_funded = any(o.type in ("cash_deposit", "cash_withdrawal") for o in parsed)
     calendar = _calendar(positions, parsed, end_opt)
     valuation = calendar[-1] if calendar else ""
     runnable, notes = _schedule(positions, parsed, calendar, valuation)
@@ -349,6 +348,7 @@ def _replay(market: Market, trades: object, options: object) -> dict[str, object
     if positions and end_opt > valuation:
         notes.append(make_note("end_adjusted", "adjusted", date=valuation))
     runnable.sort(key=lambda o: (o.day, o.date, o.seq))
+    cash_funded = any(o.type in ("cash_deposit", "cash_withdrawal") for o in runnable)
     start = runnable[0].day
     ledger = Ledger(
         market, bool(settings["reinvest"]), bool(settings["withholding"]), positions, cash_funded
