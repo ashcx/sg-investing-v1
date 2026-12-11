@@ -1,118 +1,68 @@
-# Coordination plan — sequential execution in the main instance
+# SG / Invest completion orchestration plan
 
-User decision, 15 October 2026: all implementation, verification, review, and
-documentation runs sequentially in the main instance. Do not spawn child agents
-or delegate work. This replaces all prior dispatch, staffing, and concurrent
-execution instructions. Sprint files remain authoritative for entry/exit gates.
+SG / Invest answers one question for Singapore investors. What would the money be worth today in SGD after prices, dividends, US withholding tax, and currency moves. The completion program finishes the December redesign as the successor product. Deployed `main` stays as fallback until Sprint 23 cutover gates pass. User goal: a solid, verified roadmap that builds the program to completion.
 
-## Sprint order
+## Done condition
 
-```text
-0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 7.5 → 8 → 9 → 10 → 11 → 12 → 13 → 14
-```
+All sprints 15–24 verified, the full check set green on the stack head (`npm run lint`, `npm test`, `.venv/bin/python -m pytest`, `ruff check .`, `ruff format --check .`, `npm run e2e`, `npm run check-data` on the real built site), scheduled weekday data publishing proven on the `data` branch with data no older than five weekdays, and the core journeys (What-if once and monthly, Compare, Portfolio including legacy migration) passing through the project `verify` skill against the production URL after cutover. Human product acceptance and usability sessions are recorded separately and are never relabelled as agent verification.
 
-Select the lowest-numbered incomplete sprint. Verify its depended-on exits,
-then tick its entry checklist before starting tasks. Finish and record one task
-before starting the next. Completed historical evidence remains intact.
+## Permissions
 
-## Task sequence through Sprint 7
+The agent may do only what is marked yes. Everything else waits for the user.
 
-The task IDs below retain the earlier coordination references; the sprint
-files hold the actual checkboxes. Follow this row order within each sprint.
-S2.3/S2.4 are verification checkpoints within S2.1, not later implementation.
-
-| Task | Prerequisite or checkpoint |
+| Action | Allowed |
 | --- | --- |
-| S0.1 confirm static/no-API target | — |
-| S0.2 record calculation architecture | — |
-| S0.3 update spec + README | S0.1 + S0.2 |
-| S1.1 pack schemas | Sprint 0 exit |
-| S1.2 generate all-security packs | S1.1 |
-| S1.3 security/year partitions | S1.1 |
-| S1.4 manifest metadata/provenance | S1.1 |
-| S1.5 support-status manifest | S1.1 |
-| S1.6 refresh-workflow publishing | S1.2 works locally |
-| S1.7 budgets + caching | S1.2 output to measure (budgets draftable earlier) |
-| S1.8 self-host fonts decision | Owning sprint entry gate |
-| S2.2 decimal-safe arithmetic layer | S0.2 decision |
-| S2.1 port domain calculations | S2.2 primitives |
-| S2.3 methodology rules preserved | inside S2.1 |
-| S2.4 Python-shaped envelopes | inside S2.1, verified vs `src/sg_investing/models.py` |
-| S3.1 golden parity tests | Sprint 2 exit |
-| S3.2 property tests | Sprint 2 exit |
-| S3.3 Web Worker execution | Sprint 2 exit (module exists) |
-| S4.1 wire local engine + packs (replace `/api/dca`) | Sprint 1–3 exits |
-| S4.2 monthly/quarterly/yearly schedules | S4.1 |
-| S4.3 dividends/tax/reinvestment outputs | S4.1 |
-| S4.4 warnings preserved | S4.1 |
-| S4.6 loading states + request isolation | S4.1 skeleton; uses S1.5 manifest + S3.3 workers |
-| S4.5 DCA parity fixtures | S4.1–S4.4 |
-| S5.1 move ledger reconstruction into local engine | Sprint 1–3 exits |
-| S5.2 transaction types + validation | S5.1 |
-| S5.3 selective pack loading | S5.1 (+ S1.5) |
-| S5.4 output parity (WAC, P/L, cash) | S5.1, S5.2 |
-| S5.5 as-of/missing-price rules + warnings | S5.1 |
-| S5.6 IndexedDB persistence + clear/export/import | ledger schema only — independent of engine port |
-| S5.7 portfolio parity fixtures | S5.2–S5.5 |
-| S5.8 exclude unsupported claims | — |
-| S6.1 explicit local-compute mode in UI | Sprint 4 + 5 exits |
-| S6.2 replace runtime `/api` calls | S6.1 |
-| S6.3 comparison fallback fix | S6.1 |
-| S6.4 missing/stale pack unavailable states | S6.1 (uses S1.5) |
-| S6.5 currency-switching contract in both modes | S6.1 |
-| S7.1 verify workflow/default branch | Sprint 6 exit |
-| S7.5 pin action/library versions | Owning sprint entry gate |
-| S7.8 repo/Pages docs | Finalize before S7.3 |
-| S7.2 CI static-path/pack/JSON checks | S1.6 packs published; Sprint 6 done |
-| S7.4 build identifier + snapshot date | S1.6 artifacts |
-| S7.6 CSP + request/storage review | S6.2 (final external-request inventory) |
-| S7.3 full suites before publish | S7.2, S7.4 in place |
-| S7.7 Chrome QA desktop + mobile | everything above |
+| Create branches and commits | yes |
+| Push sprint branches | yes |
+| Open and update PRs | yes |
+| Merge PRs | no (stop at verified, the user lands bottom-up) |
+| Install dependencies | yes: Node from package-lock.json; Python via `.venv` and `pip install -e ".[dev,market-data]"` from pyproject (no Python lockfile exists), versions recorded in the sprint Log |
+| Network calls in tests | no (recorded or fake provider responses only) |
+| Spend money or call paid APIs | no |
+| Deploy or touch production | workflow-only carve-out below |
+| Delete data, force-push shared branches, message customers | never |
 
-S1.8 is performed after S1.7. S5.8 follows S5.7. Sprint 7 completes S7.1,
-S7.5, S7.8, S7.2, S7.4, S7.6, S7.3, then S7.7; finalize release documentation
-before the final suite and browser checks.
+Deploy carve-out, per user decision 2026-12-11: GitHub Actions may publish from the `main` plus `data` branches after checks pass (weekday update and Pages deploy). Branch protection settings, if any, are a separate user setting recorded at Sprint 23. No manual production changes, no credential handling beyond existing repository secrets, and cutover itself (Sprint 23) still lands through user-merged PRs. Base branch: `main`. PR strategy: stacked on the predecessor when a sprint builds on it, off the redesign stack otherwise. Lane landing order: `03-data` PRs against `redesign/02-scaffold`, `04-engine` against `03-data`, then the integrated branch (05-ui plus engine merge plus ops cherry-pick; lane 06 has no separate PR) against `main`, then completion sprints. Forge: `gh`.
 
-## Contract gates
+## Contracts
 
-- Record pack schema and support-manifest contracts before downstream consumers
-  use them; agree the schema before generating packs.
-- Freeze Python-shaped result envelopes before Sprint 3 fixtures.
-- Freeze worker request/response protocol and deterministic request keys before
-  dependent UI wiring. Keep IndexedDB naming/versioning consistent between
-  caching and portfolio persistence.
-- Freeze the mode/API-base contract at S6.1 before S6.2–S6.5.
-- Sprint 7.5 follows its task list A → B → C, preserving the recorded A0 FX
-  decision and evidence. Sprint 8 follows after Sprint 7.5 is complete.
-- **Sprint 9 hard gate:** complete and evidence the S9-US01 request-identity
-  contract freeze and per-view state isolation before any other S9 story or
-  dependent fixture/test work. Then finish S9-US01 regressions, S9-US02, and
-  S9-US03 in order. A failed gate blocks downstream work.
+Interfaces and data shapes that later sprints rely on. A frozen contract changes only through a recorded decision and a re-check of its consumers.
 
-## Redesign sequence, Sprints 9–14
+| Contract | Frozen by | Consumers |
+| --- | --- | --- |
+| Engine API and result shapes: `simulate`, `replay`, `parseMarket`, typed `{ok:false, code}` failures | Sprint 15 | Sprints 17, 18, 20 |
+| Provider-convention check: `adjustedCloseReturn`, 0.5% tolerance (architecture §2.6) | Sprint 15 | Sprint 16 |
+| Serving layout: `data/universe.json`, `data/status.json`, `data/fx/<CCY>.csv`, `data/prices/<SYMBOL>.csv`, `data/events/<SYMBOL>.csv` | Sprint 15 | Sprints 16, 19, 20, 23 |
+| Hash routes and view names on the redesign frontend | Sprint 15 | Sprints 18, 19, 21, verify skill |
+| Verify-skill surface: launch and doctor helpers plus journey evidence format | Sprint 15 | Every sprint exit gate |
+| Ledger storage `sg-invest.portfolio.v1` and trade schema including explicit fees | Sprint 17 | Sprints 21, 23 |
+| Canonical dataset root layout on the `data` branch (per-year CSV) | Sprint 16 | Sprint 23 deploy |
 
-The [Scrum plan](redesign-scrum-plan.md) defines events, capacity, and acceptance.
-Within each sprint, finish US01 → US02 → US03 in order, including verification
-and self-review. US01 + US02 are the 6-SP timebox commitment; US03 is 3-SP
-stretch. Reserve 20–30% for review/rework. All stories remain required for exit;
-uncompleted stretch requires a recovery timebox, never a waived exit gate.
-Do not start a later sprint while an earlier exit remains open.
+## Sprint graph
 
-Preserve financial engines, result envelopes, worker protocol, warnings,
-provenance, and existing ledgers. Sprint 11's user-authorized optional initial
-lump sum plus recurring DCA is the narrow compatible engine extension; re-estimate
-its story before starting and adjust the commitment to remain at or below 7 SP.
-Product Owner decision, 15 October 2026: S9-US02 adopts explicit Calculate/Update
-and labels edited outputs previous until recalculated, superseding Sprint 7.5's
-automatic financial recalculation. Series/data loading may remain automatic.
+Order and dependencies. Sprints run one at a time unless marked parallel here with disjoint file sets.
 
-## Recording and review
+| Sprint | Outcome | Tier | Depends on | Parallel with |
+| --- | --- | --- | --- | --- |
+| 15 | Integrated redesign candidate boots and passes fixture gates | L | none | none |
+| 16 | Real dataset refreshed, checked, published to data branch | L | 15 | 17 |
+| 17 | Portfolio core-plus-safety | L | 15 | 16 |
+| 18 | Hybrid interaction contract | L | 15, 17 | none |
+| 19 | Discovery and coverage preview | L | 15, 16 | none |
+| 20 | Tax and dividend clarity | M | 15, 16 | none |
+| 21 | Accessibility and mobile evidence | M | 17, 18, 19, 20 | none |
+| 22 | Documentation and runbooks | S | 16, 17, 20, 21 | none |
+| 23 | Cutover to production | L | 15, 16, 17, 18, 19, 20, 21, 22 | none |
+| 24 | Release hardening and usability evidence | M | 23 | none |
 
-After each task, update its checkbox only when supported by evidence. Record in
-the owning sprint file: task ID, status, changed files, checks and exact results,
-evidence paths, self-review findings, blockers, and next action. Supporting
-redesign artifacts belong under `docs/ux-redesign-evidence/sprint-N/`.
-The main instance reviews its own work in a separate step and identifies it as
-self-review. Human product/release acceptance and actual participant evidence
-remain required where specified. Update `TODO.md` only when sprint status changes.
-Planning amendments do not mark implementation tasks complete or start S9.
+## Verification surface
+
+Integrated app, fixture dataset: `node tools/serve.mjs --root frontend --data tests/fixtures/dataset --port 4173 --base /sg-investing-v1/`. Built real site: `.venv/bin/python -m sg_investing build-site --data <data-branch-worktree> --out site`, then serve its own data with `node tools/serve.mjs --root site --data site/data --base /sg-investing-v1/ --port 4173`. Checks: `npm run lint`, `npm test`, `.venv/bin/python -m pytest`, `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .`, `npm run e2e`, `npm run check-data -- <serving-data-dir>`. Driver: the project `verify` skill ported in Sprint 15 (source skill on branch `skill/verify`, PR #13, is written for the legacy frontend and must be adapted, not assumed). Legacy `main` baseline gate, kept only until cutover: `python3 scripts/check_static_site.py` plus `node frontend/engine/selftest.mjs`, `node frontend/engine/parity/parity.mjs`, `node frontend/engine/property/property.mjs`, `node frontend/engine/worker-selftest.mjs`.
+
+## Stop conditions
+
+The run stops and writes to `Todo/attention.md` when: the done condition holds; every remaining sprint is blocked; a hard stop fires (an irreversible action is needed, secrets or credentials are missing and no sprint is independent, the repo state contradicts the plan in a way a replan cannot fix). A verified defect gets at most two fix rounds at its gate, then the sprint parks or blocks with the repro preserved.
+
+## Global rules
+
+Project-specific rules only. One production engine in `frontend/engine/`; the Python oracle in `tests/oracle/` is test-only and changes with the engine and `docs/architecture.md` together. Canonical data stays unadjusted and append-only. No live network in the normal test suite. Every sprint exit requires a `verify`-skill journey on the real surface with evidence saved, plus a plain-language `/bro` paragraph in the sprint Log naming what changed for the user. Contested technical forks (integration shape, ledger schema, date-entry contract) run through `arena` before implementation, with candidates in separate worktrees. Existing user ledgers must survive cutover through the Sprint 17 migration. The legacy tracker under `Todo/archive/legacy-2026/` is read-only history.
