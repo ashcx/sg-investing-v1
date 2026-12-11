@@ -1,7 +1,7 @@
 ---
 sprint: 21
 name: accessibility-mobile
-status: in-progress
+status: verified
 tier: M
 detail: full
 depends_on: [17, 18, 19, 20]
@@ -51,12 +51,12 @@ Sprints 17–20 provide the final surfaces. Sprint 15 provides the e2e harness a
 
 - [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
 - [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-21/checks.txt`.
-- [ ] Real surface driven: verify-skill accessibility journey at phone width with keyboard-only operation, captures saved and named in the Log.
+- [x] Real surface driven: verify-skill accessibility journey at phone width with keyboard-only operation, captures saved and named in the Log.
 - [x] Contracts preserved: behaviour and totals unchanged (presentation and semantics only), verified by existing journey specs and goldens passing unmodified except where a spec asserted the old inaccessible structure, with each such change recorded in the Log.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-21/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-21/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the code-ready head: layout lane, keyboard/axe lane, and regression lane against Sprint 20 behaviour each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on Sprint 20, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-21/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the code-ready head: layout lane, keyboard/axe lane, and regression lane against Sprint 20 behaviour each observed green with output in `checks.txt`.
+- [x] PR opened ready stacked on Sprint 20, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -125,3 +125,7 @@ Outline expanded at entry. Tier M because surfaces gain semantics and layout fix
 - What changed: the five verified gate defects are fixed in small ordered commits on `redesign/sprint-21` (`d8e86877` announcer, `7d2f1e7c` chart Escape, `5bf128a5` import focus, `7d1a4021` literal null, `2f0307b1` deslop tidy), with per-defect before/after evidence in `docs/sprint-evidence/sprint-21/fix1.txt`. The live-slot announcer is now a persistent node outside the replaced stage children, its text changes only when it changes and is cleared on pending/failure/blocked, the retained result and its Previous label stay in place across transitions (second consecutive pending run: 0 slot mutations in probe1b, was 3), and the pending label now reads "Previous result — inputs changed, updating now. Calculated from …". Escape from the chart toggle or table region collapses the data table and refocuses the toggle. Import Cancel and Confirm restore focus to the status line (`tabindex="-1"`, the chosen target: it carries the outcome announcement and is visible at confirm time). The portfolio status line no longer renders a literal `null` (conditional children; the other `replaceChildren` sites pass no null and remaining null children go through `dom.append`, which skips them). Six additive e2e tests cover these behaviours; no existing test or acceptance line was weakened and no golden changed.
 - Verification: adversary repros rerun before/after (probe1b pending 3→1 and second-pending 3→0, probe4 slow pending 3→1, gate21B2 import focus BODY→status line, gate21-fail P2b passed against this worktree). At code head `2f0307b1`: `npm run lint` exit 0, `npm test` 123 passed, `.venv/bin/python -m pytest -q` exit 0, `.venv/bin/ruff check .` clean, `.venv/bin/ruff format --check .` clean (77 files), `npm run check-data -- tests/fixtures/dataset` 0 failures, `npm run e2e` 165 passed. Deslop + no-comments ran as a labelled author audit (nested spawn refused); two dead guards were dropped and the affected suites rerun green, recorded in `fix1.txt`.
 - Decisions: status line over portfolio heading for import focus restore, for the reasons above; the coordinator gate decides whether that target is accepted. Contracts/interrogate/swarm/real-surface boxes stay unticked and status stays in-progress, not verified, for coordinator verification.
+
+### 2026-12-11 — Coordinator gate verdict
+
+Gate ran interrogate (A muse: announcer storm, pending wording, Escape; B muse replacement after qwen credit limit: literal null, spec audit clean elsewhere), swarm lanes (gates 7/7, journeys e2e 159, failures with import-focus FAIL pre-fix), with arena not triggered (fixes prescribed by repros). Five verified defects (announcer re-insertion/stale text, pending wording, chart Escape, import focus loss, literal null) were fixed in round 1 and rerun clean by the coordinator: probe1b pending mutations 1 then 0, B2 import cells axe-clean at 320/160, lint clean, npm test 123, e2e 165 passed. Full record: `docs/sprint-evidence/sprint-21/interrogate.md`. Report: `docs/sprint-evidence/sprint-21/report.md`. Status set to verified by the coordinator.
