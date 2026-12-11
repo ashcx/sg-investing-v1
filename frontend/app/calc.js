@@ -70,7 +70,8 @@ const TRADE_ORDER = { cash_deposit: 0, buy: 1, dividend: 2, sell: 3, cash_withdr
 
 /** Value the user's own purchases and sales up to the latest prices. */
 export async function evaluatePortfolio(entries) {
-  const market = await ensureMarket([...new Set(entries.map((e) => e.symbol).filter(Boolean))]);
+  const currencies = entries.map((e) => e.currency).filter(Boolean);
+  const market = await ensureMarket([...new Set(entries.map((e) => e.symbol).filter(Boolean))], currencies);
   const trades = entries.map((e) => {
     const type = e.type ?? e.side;
     return {

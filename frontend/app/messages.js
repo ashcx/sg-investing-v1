@@ -32,12 +32,13 @@ const FAILURES = {
     };
   },
   no_fx_data: (f) => {
-    const currency = catalog.bySymbol.get(f.symbol)?.currency;
-    const first = catalog.status?.currencies?.[currency]?.first_date;
+    const currency = f.currency ?? catalog.bySymbol.get(f.symbol)?.currency;
+    const first = currency ? catalog.status?.currencies?.[currency]?.first_date : undefined;
+    const what = currency ?? (f.symbol ? shortNameOf(f.symbol) : 'that');
     return {
-      text: `We can't turn ${shortNameOf(f.symbol)} into Singapore dollars that far back, `
+      text: `We can't turn ${what} into Singapore dollars that far back, `
         + 'because our exchange rates start later.',
-      action: first ? startFrom(f.symbol, first) : null,
+      action: f.symbol && first ? startFrom(f.symbol, first) : null,
     };
   },
   insufficient_shares: (f) => ({

@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { catalog } from '../../frontend/app/data.js';
 import { entriesFromCsv, entriesToCsv } from '../../frontend/app/csv-io.js';
 import { checkEntry } from '../../frontend/app/entry.js';
+import { describeFailure } from '../../frontend/app/messages.js';
 import { replay } from '../../frontend/engine/index.js';
 import { assertFailure, assertOk, buildMarket, usdMarket } from './support.mjs';
 
@@ -145,6 +146,14 @@ describe('sprint 17 entry and csv', () => {
     assert.equal(entries.length, 2);
     assert.deepEqual(errors.map((e) => e.split(':')[0]), ['Line 3', 'Line 4', 'Line 5', 'Line 6', 'Line 7', 'Line 8']);
     assert.match(entriesToCsv(entries), /^date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd\n/);
+  });
+
+  it('names the failing currency in a missing-rate failure, never undefined', () => {
+    const cash = describeFailure({ ok: false, code: 'no_fx_data', currency: 'GBP', date: '2023-03-01' });
+    assert.match(cash.text, /GBP/);
+    assert.doesNotMatch(cash.text, /undefined/);
+    const trade = describeFailure({ ok: false, code: 'no_fx_data', symbol: 'AAA', date: '2023-03-01' });
+    assert.doesNotMatch(trade.text, /undefined/);
   });
 
   it('still reads the old six-column csv header', () => {

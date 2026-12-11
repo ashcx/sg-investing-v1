@@ -358,6 +358,20 @@ test('buying beyond the recorded cash warns that the return misses that money in
   await expect(warnings).toContainText('reworks earlier buys the same way');
 });
 
+test('foreign-currency cash on its own loads its exchange rates and totals', async ({ page, app }) => {
+  await app.open('portfolio');
+  await seedEntries(page, [
+    { id: 'fx-usd', type: 'cash_deposit', date: '2023-03-01', currency: 'USD', cashAmount: '10000' },
+    { id: 'fx-gbp', type: 'cash_deposit', date: '2023-03-01', currency: 'GBP', cashAmount: '10000' },
+  ]);
+  const expected = engineLedger([
+    { type: 'cash_deposit', date: '2023-03-01', currency: 'USD', cashAmount: '10000' },
+    { type: 'cash_deposit', date: '2023-03-01', currency: 'GBP', cashAmount: '10000' },
+  ]);
+  await expect(headline(page)).toContainText(worth(expected));
+  await expect(page.locator('[data-view="portfolio"]')).not.toContainText('undefined');
+});
+
 test('editing a gross cash-amount purchase keeps its total and updates its fees', async ({ page, app }) => {
   await app.open('portfolio');
   await seedEntries(page, [
