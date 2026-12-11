@@ -3,7 +3,7 @@ S23-T4 rollback drill 2026-12-11T18:04:55Z
 Scratch only: /tmp/opencode/sg-s23-rollback + /tmp/opencode/sg-s23-rollback-data. No real branches touched, no push, no force-push.
 
 Commands (per docs/deployment.md Rollback):
-  git switch -c main origin/main
+  git switch main
   git merge --no-ff origin/redesign/sprint-22  (M1, integrated stack landing simulation)
   git merge --no-ff origin/redesign/sprint-23  (M2)
   <python> -m sg_investing build-site --data <scratch-data> --out site
@@ -51,3 +51,5 @@ reverted-data-on-M2-tree seconds: 29
 scratch only under /tmp/opencode/sg-s23-rollback and /tmp/opencode/sg-s23-rollback-data; no push performed: ## main...origin/main [ahead 162]
 
 First-attempt note: an initial drill reverted the whole sprint-22+23 landing back to integrated-only code, which fails check-data against the current data branch (O08.SI window). Deployment rollback reverts the one bad merge, so the drill was corrected to M1=sprint-22 tip, M2=sprint-23 tip, revert M2 only. That run is above, all green.
+
+Correction (appended 2026-12-12, gate fix round 1): the command list above originally read `git switch -c main origin/main`. That form fails verbatim on a fresh default clone, where the main branch already exists (`fatal: a branch named 'main' already exists`, exit 128; reproduced in gate23-fix1 before/after runs). The list now shows the deployment.md form, `git switch main`, which exits 0 on a fresh clone. The original wording is recorded here rather than silently rewritten away.
