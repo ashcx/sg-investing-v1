@@ -35,7 +35,7 @@ Sprint 16 provides proven update and deploy-build commands. Sprints 17, 20, and 
   - Accept: **Given** the ops workflows on the integrated stack, **when** an operator follows the runbooks, **then** weekday update, `data` branch publishing, exclusion-cap operating procedure, manual dispatch, workflow re-enable at cutover, and rollback pointer are each documented with the exact commands proven in Sprint 16 evidence.
   - Verify: `grep -c "check-data" docs/deployment.md docs/data-updates.md` → at least 1 match per file
   - Evidence: `docs/sprint-evidence/sprint-22/t2.txt`
-- [ ] **S22-T3 — Methodology and limitations note** (route: feature)
+- [x] **S22-T3 — Methodology and limitations note** (route: feature)
   - Files: `docs/architecture.md`, `README.md`
   - Accept: **Given** a reader checking assumptions, **when** they open the methodology and limitations sections, **then** explicit-fees-only costs, the simple tax model (30% US withholding, ex-date crediting, inferred accumulating, unknown income source), the curated universe rationale, dual funding mode semantics, and the warm-cache offline limitation are each stated plainly with pointers to the governing architecture sections.
   - Verify: `grep -n "ex-date" docs/architecture.md README.md` → at least 1 match per file
@@ -81,3 +81,7 @@ Status: done. Replaced the 11-line stub with install, fixture serve, verify-skil
 ### 2026-12-11 — S22-T2 runbooks (done)
 
 Status: done. Wrote `docs/deployment.md` (single Pages path from `main` plus `data`, CI gates, manual dispatch and workflow re-enable as Sprint 23 cutover procedure, rollback split by code and data) and `docs/data-updates.md` (canonical vs serving layouts, weekday update steps, local manual update, data-branch publish, exclusion-cap procedure with the Sprint 16 basis of 62, manual dispatch after cutover). Both state plainly that the redesign workflows are not registered before cutover. Verify: `grep -c "check-data"` gives 7 in deployment.md and 6 in data-updates.md. CLI help for `bootstrap`, `exclude`, `gh workflow run`, and `gh workflow enable` matches every documented form. Evidence: `docs/sprint-evidence/sprint-22/t2.txt`. Decisions: `gh` commands use workflow display names; rollback text warns that a re-run does not pin a commit because deploy checks out the `main` tip. Next: T3.
+
+### 2026-12-11 — S22-T3 methodology and limitations (done)
+
+Status: done. Added architecture section 6, a plain-language summary of explicit-fees-only costs, the simple tax model (0.30 US withholding, ex-date crediting, inferred accumulating, unknown income source), the curated 1,289-symbol universe with by-design exclusions, dual funding-mode semantics with the reclassification warning, warm-cache offline, and the provider bound on checks. Each item points at its governing section and states that the governing section wins. No README change was needed. The T1 README summary already carried all five items in short form. Verify: `grep -n "ex-date"` matches 4 times in `docs/architecture.md` and 1 time in `README.md`. Evidence: `docs/sprint-evidence/sprint-22/t3.txt`. Next: T4.

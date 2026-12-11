@@ -1,0 +1,35 @@
+S22-T3 methodology and limitations note
+run date (UTC): 2026-12-11T16:57:05Z
+$ grep -n "ex-date" docs/architecture.md README.md
+docs/architecture.md:33:- **Dividends are cash per share actually held on the ex-date**, in native
+docs/architecture.md:136:  policy. Dividends are credited on the ex-date in this model and no
+docs/architecture.md:446:Replay buys shares at the ex-date close (rule 4). The provider's adjusted close
+docs/architecture.md:580:  Singapore individual (section 1.4). Dividends credit on the ex-date,
+README.md:151:  ex-date. A security with no dividend in its stored history shows as
+EXIT:0
+$ grep -c "ex-date" docs/architecture.md README.md
+docs/architecture.md:4
+README.md:1
+$ grep -n "explicit fees\|Explicit\|30%\|0.30\|accumulating\|income source\|1,289\|funding\|service worker\|warm" docs/architecture.md README.md | head -50
+docs/architecture.md:97:  "distribution": "accumulating",
+docs/architecture.md:125:  `0.30` for US listings and `0` for SGX and LSE listings in the simple model.
+docs/architecture.md:128:  Singapore investor in a US listing"). Listing country is not income source
+docs/architecture.md:132:- `distribution` is `accumulating` if the security never paid a dividend in
+docs/architecture.md:134:  accumulating value as inferred (no dividends were paid in the stored
+docs/architecture.md:379:flow. Two funding modes, decided by executed ledger content (the storage array has
+docs/architecture.md:561:  four investments, and results are shown only in SGD. Costs are explicit fees
+docs/architecture.md:572:- **Costs are explicit fees only.** A portfolio trade subtracts the fee
+docs/architecture.md:579:  rate is 0.30 for US listings and 0 for SGX and LSE listings, for a
+docs/architecture.md:583:  stored history shows as `accumulating`. That label is inferred from
+docs/architecture.md:585:  (section 1.4). Listing country is not income source country. No
+docs/architecture.md:590:  1,289 symbols. Listing countries are US, SG, and GB only (section 1.4).
+docs/architecture.md:596:- **Two funding modes decide what invested means.** A ledger with no
+docs/architecture.md:605:- **Offline use relies on a warm browser cache.** The site has no
+docs/architecture.md:606:  service worker and no offline storage contract. A cold visit needs
+README.md:146:- Costs are explicit fees only. Portfolio trades subtract the fee you
+README.md:152:  accumulating, and that label is inferred from the stored history. No
+README.md:155:- The universe is curated. It covers roughly 1,289 listed symbols from
+README.md:159:- Offline use depends on a warm browser cache. There is no service
+README.md:163:- Portfolio results depend on the funding mode. Adding the first cash
+README.md:149:- Tax uses a simple model. US listings carry 30% dividend withholding.
+docs/architecture.md:127:  (for example "30% dividend withholding in this simple model, as for a

@@ -562,3 +562,55 @@ engine results.
   only: portfolio trades carry the fee the user enters, and the simulator and
   compare pages add none. Tax is the simple model in section 2 (US withholding
   by listing, a reinvestment toggle, no other taxes).
+
+## 6. Methodology and limitations
+
+This section states the assumptions a reader checks first. Each item
+summarises a governing rule elsewhere in this document. The governing
+section wins on any conflict. This section adds no new rule.
+
+- **Costs are explicit fees only.** A portfolio trade subtracts the fee
+  the user enters for that trade (section 2.2). The simulator and
+  Compare add no fee at all (section 5). No broker commission, bid-ask
+  spread, or FX conversion spread is estimated anywhere. A result with
+  zero fees is therefore a frictionless result, not a claim about what a
+  broker would charge.
+- **Tax uses a simple withholding model.** The stored `withholding`
+  rate is 0.30 for US listings and 0 for SGX and LSE listings, for a
+  Singapore individual (section 1.4). Dividends credit on the ex-date,
+  with no pay-date field stored and no pay-date timing claim (sections
+  1.4 and 2.3 rule 4). A security that never paid a dividend in its
+  stored history shows as `accumulating`. That label is inferred from
+  absence in stored history. It is not a documented payout policy
+  (section 1.4). Listing country is not income source country. No
+  source-country field is stored, so LSE surfaces state that the income
+  source is unknown and make no US-versus-Ireland withholding advantage
+  claim (section 1.4). No other tax enters any result.
+- **The universe is curated, on purpose.** `config/universe.csv` lists
+  1,289 symbols. Listing countries are US, SG, and GB only (section 1.4).
+  Russell 2000 membership, EUR currency, and `.SW` listings are excluded
+  by design, not by omission. A security that fails a data check in
+  section 4 leaves the published set and appears in `status.excluded`
+  with a recorded reason. The published count is therefore smaller than
+  the universe count, and the difference is auditable in `status.json`.
+- **Two funding modes decide what invested means.** A ledger with no
+  cash row is trade-funded. Each buy cost is an external flow, and
+  `investedSgd` is the sum of buy costs. A ledger with any executed cash
+  deposit or withdrawal is cash-funded. Deposits and withdrawals are the
+  external flows, buys are internal transfers, and `investedSgd` is net
+  deposits (section 2.4). Adding the first cash row therefore
+  reclassifies earlier buys and changes invested, gain, total return,
+  and annual return. That switch is a change of basis, not a correction
+  to the earlier figures.
+- **Offline use relies on a warm browser cache.** The site has no
+  service worker and no offline storage contract. A cold visit needs
+  the network to load the page and its data files. A repeat visit may
+  serve code and data from the browser HTTP cache. That behaviour is
+  the browser's, varies by browser, and is not an offline guarantee.
+  Treat offline support as a limitation, not a feature.
+- **Provider data bounds every check.** Prices and events come from one
+  provider. The total-return gate in section 4 proves each published
+  security against that provider at a 0.5% tolerance over the window
+  the provider covers (sections 1.4, 2.6, and 4). A security whose
+  provider numbers fail that gate is excluded with a reason, not
+  published on trust.
