@@ -32,7 +32,7 @@ Sprints 15–22 provide the integrated app, fresh data branch, portfolio migrati
   - Accept: **Given** every stack PR head, **when** the owner verifies CI, diff scope, and mergeability per PR, **then** a written landing sequence with expected interim publishes and stop points exists, and each PR is confirmed ready for the user to merge in order.
   - Verify: `gh pr list --state open --json number,headRefName,baseRefName` → stack PRs listed in landing order with expected bases
   - Evidence: `docs/sprint-evidence/sprint-23/t1.txt`
-- [ ] **S23-T2 — Legacy publishing retirement audit** (route: refactoring)
+- [x] **S23-T2 — Legacy publishing retirement audit** (route: refactoring)
   - Files: `.github/workflows/` (landing diff audit only), `docs/deployment.md`
   - Accept: **Given** the integrated diff against `main`, **when** legacy workflows, pack pipeline, adapter, and LFS/R2 publishing paths are inventoried, **then** the landing diff demonstrably deletes or disables each legacy publisher and the only scheduled publishers remaining are Update data and Deploy on the redesign paths.
   - Verify: `git diff --stat origin/main...HEAD -- .github/workflows scripts src frontend/data` → legacy publishers shown deleted or retired in evidence
@@ -91,3 +91,7 @@ Status in-progress. Bootstrap in worktree: `python3 -m venv .venv; .venv/bin/pip
 ### 2026-12-12 — S23-T1 landing sequence (done, landing itself BLOCKED-LANDING)
 
 Verified every stack PR head with `gh`: #25 01→main and #26 02→01 opened as landing prep (no lane PRs existed), #15 (03→02) and #16 (04→03) MERGEABLE with red standalone JavaScript checks on the incomplete lane heads, #17–#24 MERGEABLE/CLEAN with all checks green at their heads. Wrote the exact 13-step bottom-up sequence with per-merge publish expectations and stop points into `docs/deployment.md` (Landing sequence). Nothing merged. Evidence: `docs/sprint-evidence/sprint-23/t1.txt`.
+
+### 2026-12-12 — S23-T2 retirement audit (done)
+
+Diffed the integrated stack against `origin/main` (72 files in the audited paths). Every legacy workflow is deleted (`data-packs`, `deploy-tier1`, `frontend-engine`, `static-checks`, `sync-r2`, `test`, `update-incremental`), the legacy `update-data.yml` is replaced, the whole `scripts/` tree and `frontend/data/` packs are deleted, and the legacy Python pipeline under `src/` is gone. The only scheduled publisher at head is Update data (`cron 30 22 * * 1-5`) plus Deploy on push/dispatch/call. No stray legacy publisher file exists on this branch and no LFS/R2 reference remains in workflows, `src/`, or `tools/`. Added the retirement inventory to `docs/deployment.md`. Evidence: `docs/sprint-evidence/sprint-23/t2.txt`.

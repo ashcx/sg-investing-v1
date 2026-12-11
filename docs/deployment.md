@@ -173,6 +173,28 @@ Stop point after step 13: run the workflow re-enable below and the
 production verification in Sprint 23 tasks 5 and 6. Open non-stack pull
 requests stay open and take no part in this sequence.
 
+## Legacy publishing retirement inventory
+
+The landing diff against `main` deletes every legacy publisher. Nothing
+below survives on the integrated stack.
+
+- Workflows deleted: `data-packs.yml`, `deploy-tier1.yml`,
+  `frontend-engine.yml`, `static-checks.yml`, `sync-r2.yml`, `test.yml`,
+  and `update-incremental.yml`. The legacy `update-data.yml` is replaced
+  by the redesign weekday workflow of the same file name.
+- Scripts deleted: the whole `scripts/` tree, including
+  `build_data_packs.py`, `prune_packs_for_pages.py`, `update_data.py`,
+  and `update_incremental.py`.
+- Legacy pipeline deleted under `src/sg_investing/`: `data/packs.py` and
+  the legacy data, calculation, analysis, engine, and universe packages.
+- Data packs deleted: the whole `frontend/data/` tree, including the
+  legacy `catalog.json` packs.
+
+After landing, the only scheduled publisher is Update data on its
+weekday cron. Deploy publishes on a push to `main`, on manual dispatch,
+and on the call from Update data. No LFS or R2 publishing path remains in
+the workflows, `src/`, or `tools/`.
+
 ## Workflow re-enable at cutover
 
 This procedure belongs to Sprint 23. Do not run it before the redesign
