@@ -10,7 +10,8 @@ import { createEntryForm } from '../portfolio-form.js';
 import { renderPortfolio } from '../portfolio-results.js';
 import { sampleEntries } from '../sample.js';
 import {
-  legacyIndexedDbSource, loadEntries, localStorageTarget, migrateLegacyLedger, resolveLegacySymbol, saveEntries,
+  legacyIndexedDbSource, legacyPromptHandled, loadEntries, localStorageTarget, markLegacyPromptHandled,
+  migrateLegacyLedger, resolveLegacySymbol, saveEntries,
 } from '../storage.js';
 import { button, noteList, problem } from '../ui.js';
 import { securityView } from '../../engine/index.js';
@@ -128,6 +129,7 @@ async function importLegacyLedger(host, { refresh, say }) {
     say('No old ledger found in this browser.');
     return;
   }
+  markLegacyPromptHandled();
   const dividendSymbols = dividendSymbolsOf(report.added);
   if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
   host.replaceChildren(migrationReport(report));
@@ -137,6 +139,29 @@ async function importLegacyLedger(host, { refresh, say }) {
   }
   refresh();
   say(`Imported ${report.added.length} entries from your old ledger.`);
+}
+
+async function offerLegacyMigration(host, { refresh, say }) {
+  if (legacyPromptHandled()) return;
+  let rows;
+  try {
+    rows = await legacyIndexedDbSource().readRows();
+  } catch {
+    return;
+  }
+  if (!rows.length) return;
+  host.replaceChildren(h('section', { class: 'import-preview panel', 'aria-label': 'Old ledger import offer' },
+    h('h3', null, 'Import your old ledger?'),
+    h('p', null, `We found ${rows.length} ${rows.length === 1 ? 'entry' : 'entries'} in this browser `
+      + 'from the old site. Importing copies them into your list here. '
+      + 'Your old ledger stays unchanged either way.'),
+    h('div', { class: 'form-actions' },
+      button('Import my old ledger', () => importLegacyLedger(host, { refresh, say }), 'primary'),
+      button('Not now', () => {
+        markLegacyPromptHandled();
+        host.replaceChildren();
+        say('You can import your old ledger any time with the Import old ledger button.');
+      }, 'quiet'))));
 }
 
 function entriesLabel(list) {
@@ -278,5 +303,6 @@ export function mount(container) {
           button('Clear all', () => commit([], 'Cleared your list.'), 'quiet')), importInput),
       status, previewHost, migrationHost, listHost));
   redraw();
+  void offerLegacyMigration(migrationHost, { refresh: () => { entries = loadEntries(); redraw(); }, say });
   return slot.stop;
 }

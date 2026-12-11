@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { engineLedger, expect, sgd, signedSgd, test } from './support.mjs';
+import {
+  engineLedger, expect, readLegacyLedger, seedLegacyLedger, sgd, signedSgd, test,
+} from './support.mjs';
 
 const STORAGE_KEY = 'sg-invest.portfolio.v1';
 
@@ -284,24 +286,7 @@ test('old ledger migration imports entries, reports skipped rows and leaves the 
       { transaction_type: 'CASH_DEPOSIT', security_id: 'AAPL', transaction_date: '2023-03-17', quantity: '0', cash_amount: '100', currency: 'SGD', fees: '0' },
     ],
   };
-  await page.evaluate(async (seeded) => {
-    const openDb = () => new Promise((resolve, reject) => {
-      const request = indexedDB.open('sg-invest-cache', 1);
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains('ledger')) request.result.createObjectStore('ledger');
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    const db = await openDb();
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction('ledger', 'readwrite');
-      transaction.objectStore('ledger').put(seeded, 'current');
-      transaction.oncomplete = resolve;
-      transaction.onerror = () => reject(transaction.error);
-    });
-    db.close();
-  }, record);
+  await seedLegacyLedger(page, record);
 
   await page.getByRole('button', { name: 'Import old ledger' }).click();
   await expect(rows(page)).toHaveCount(2);
@@ -314,17 +299,7 @@ test('old ledger migration imports entries, reports skipped rows and leaves the 
   ]);
   await expect(headline(page)).toContainText(worth(expected));
 
-  const stored = await page.evaluate(async () => new Promise((resolve, reject) => {
-    const request = indexedDB.open('sg-invest-cache');
-    request.onsuccess = () => {
-      const db = request.result;
-      const get = db.transaction('ledger', 'readonly').objectStore('ledger').get('current');
-      get.onsuccess = () => { db.close(); resolve(get.result); };
-      get.onerror = () => reject(get.error);
-    };
-    request.onerror = () => reject(request.error);
-  }));
-  expect(stored).toEqual(record);
+  expect(await readLegacyLedger(page)).toEqual(record);
 });
 
 test('complete result labelling shows realised and unrealised gains, cash by currency and dividends, on mobile too', async ({ page, app }) => {
