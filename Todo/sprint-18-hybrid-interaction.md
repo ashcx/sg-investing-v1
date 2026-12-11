@@ -1,7 +1,7 @@
 ---
 sprint: 18
 name: hybrid-interaction
-status: not-started
+status: in-progress
 tier: L
 detail: full
 depends_on: [15, 17]
@@ -16,8 +16,8 @@ Auto-recalculation stays, but a pending or failed edit never masquerades as a cu
 
 ## Entry criteria
 
-- [ ] Sprint 15 and Sprint 17 verified on the integrated stack, including live-slot scheduling and portfolio entry states.
-- [ ] Baseline recorded: current auto-recalc behaviour evidenced for pending, error, and exact-date cases on the integrated head (what the live slot shows today when a recalculation is in flight or fails).
+- [x] Sprint 15 and Sprint 17 verified on the integrated stack, including live-slot scheduling and portfolio entry states.
+- [x] Baseline recorded: current auto-recalc behaviour evidenced for pending, error, and exact-date cases on the integrated head (what the live slot shows today when a recalculation is in flight or fails).
 
 ## Depends on
 
@@ -77,3 +77,7 @@ User decision record: `Todo/attention.md` (hybrid contract). Live-slot schedulin
 ### 2026-12-11 — Planning
 
 Outline expanded at entry. Tier L because the sprint changes the user-facing interaction contract across all views.
+
+### 2026-12-11 — Entry: bootstrap and baseline
+
+Status set to in-progress; TODO row 18 set to in-progress. Bootstrap: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev,market-data]"` (Python 3.12.3, pip 24.0, pytest 9.2.0, ruff 0.17.7, pandas 3.1.2, yfinance 1.8.0, sg-investing 2.0.0 editable) and `npm ci` (85 packages, Node v22.23.2, npm 10.9.8, Playwright 1.65.2), recorded in `docs/sprint-evidence/sprint-18/baseline.txt`. Baseline probe (Playwright, exit 0) before any code change: pending keeps the previous headline visible dimmed via `is-loading` with `aria-busy=true` but no Previous label and no inputs named; a failed load replaces the whole slot with the problem alert and discards the previous result; no `input[type=date]` exists and engine dates are always formed as `from-01` / last-day-or-latest. Portfolio compute does not mutate entries, but a failed recompute replaces the previous result the same way. Evidence: `docs/sprint-evidence/sprint-18/baseline.txt`. Next: T1.

@@ -11,7 +11,7 @@ Every sprint is verified through the project `verify` skill on the real surface.
 | 15 | Integrated redesign candidate boots and passes fixture gates | verified | https://github.com/ashcx/sg-investing-v1/pull/17 |
 | 16 | Real dataset refreshed, checked, and published to the data branch | verified | https://github.com/ashcx/sg-investing-v1/pull/18 |
 | 17 | Portfolio core-plus-safety: cash-flow types, import preview, migration | verified | https://github.com/ashcx/sg-investing-v1/pull/19 |
-| 18 | Hybrid interaction: previous-state protection and exact dates | not-started | |
+| 18 | Hybrid interaction: previous-state protection and exact dates | in-progress | |
 | 19 | Discovery: ISIN search and per-security coverage preview | not-started | |
 | 20 | Tax and dividend clarity within the simple model | not-started | |
 | 21 | Accessibility and mobile evidence at all widths | not-started | |

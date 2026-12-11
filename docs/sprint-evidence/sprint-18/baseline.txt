@@ -1,0 +1,27 @@
+Sprint 18 entry baseline — recorded BEFORE any code change (base 5124df85)
+Date: 2026-12-11
+
+Bootstrap (this worktree /tmp/opencode/sg-redesign-s18, branch redesign/sprint-18):
+- python3 -m venv .venv; .venv/bin/pip install -e ".[dev,market-data]"
+  Python 3.12.3, pip 24.0, pytest 9.2.0, ruff 0.17.7, pandas 3.1.2, yfinance 1.8.0, sg-investing 2.0.0 (editable)
+- npm ci: added 85 packages, 0 vulnerabilities. Node v22.23.2, npm 10.9.8, Playwright 1.65.2, eslint present in node_modules/.bin
+- node_modules installed from lockfile in this worktree (not symlinked). .venv and node_modules are gitignored.
+
+Live-slot baseline (code: frontend/app/live-slot.js at base; probe: Playwright chromium against
+`node tools/serve.mjs --root frontend --data tests/fixtures/dataset --port 4173 --base /sg-investing-v1/`, .audit/baseline-probe.mjs, exit 0):
+- RESULT_SHOWN: a What-if result headline is shown (QQQ S$41,556 in pending capture below).
+- PENDING (AAPL price fetch delayed 3s after picking Apple): aria-busy=true, slot class gains `is-loading` (opacity 0.55 in styles.css), previous headline/body still in DOM and visible, but NO "Previous result" label and no inputs snapshot named (previousLabel=false). User cannot tell the figures are stale or which inputs they belong to.
+- ERROR (D05.SI price fetch aborted after a shown QQQ/Apple result): headlineStillThere=false, slot replaced entirely by problem alert "We couldn't load data for D05.SI / Please check your connection, then try again. / Retry". Previous result is discarded on failure.
+- Idle/invalid: live-slot show(blocked) also replaces children with the idle message (e.g. amount 0 hides headline, existing what-if spec asserts headline count 0).
+- Auto-recalc: plan-form onChange -> slot.schedule (300ms debounce); picker onPick -> slot.run(). No explicit Calculate button. Retaining auto-recalc is the contract; T1 adds retention labelling, not removal.
+
+Exact-date baseline:
+- dateInputs=[] (no input[type=date] in What-if). Only month/year selects (#what-if From/To).
+- state.js inputs.from/to are YYYY-MM strings; calc.js startDate() = `${inputs.from}-01`, endDate() = fixture last price date when `to` is latest month else lastDayOfMonth(to). Engine plan start/end already accept any ISO YYYY-MM-DD; the UI never sends a mid-month day.
+- Headlines use monthLabel(result.start); requested-vs-resolved disclosure is via existing start_adjusted/end_adjusted notes in messages.js.
+
+Portfolio baseline (code evidence, frontend/app/views/portfolio.js + live-slot.js):
+- commit() sets entries and saveEntries(entries) BEFORE slot.run()/evaluatePortfolio, so an edit is persisted even when recomputation fails. evaluatePortfolio maps entries to a new trades array (sorts the copy), so compute itself does not mutate the stored list objects.
+- On replay failure the slot render shows a failure card (describeFailure via noteList) INSTEAD of the previous portfolio result (same live-slot replace-on-error behaviour). Entries list below the slot still shows current entries.
+
+Entry criteria state: Sprint 15 verified (TODO.md, PR #17), Sprint 17 verified (TODO.md, PR #19) on the integrated stack at base 5124df85.
