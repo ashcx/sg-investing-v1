@@ -1,0 +1,79 @@
+---
+sprint: 16
+name: real-dataset-and-freshness
+status: not-started
+tier: L
+detail: full
+depends_on: [15]
+pr: ""
+---
+
+# Sprint 16 — Real dataset refreshed, checked, and published to the data branch
+
+## Goal
+
+A fresh real dataset for the curated universe exists on a remote `data` branch in canonical root layout, passes `check-data` with every exclusion explained and bounded, and the publish pipeline commands are proven locally in scratch clones. GitHub workflow registration and dispatch proof happen after cutover (Sprint 23), because workflows register only on the default branch.
+
+## Entry criteria
+
+- [ ] Sprint 15 verified on the integrated branch, including the frozen provider-convention tolerance, serving layout, `.venv` bootstrap, and ported verify skill.
+- [ ] The December dataset snapshot (1,217 published, 72 excluded, `last_price_date` 2026-12-04) is available read-only at `/home/user/sgi-wt/dataset` as the refresh base.
+- [ ] Baseline recorded: pre-refresh `status.json` values and the pre-fix check-data failure counts saved as evidence.
+
+## Depends on
+
+Sprint 15 provides the integrated code, `check-data` gate, ops workflow files, `.venv`, and verify skill. This sprint provides the `data` branch contract that Sprint 23 deploy consumes.
+
+## Tasks
+
+- [ ] **S16-T1 — Refresh the real dataset into scratch** (route: feature)
+  - Files: `src/sg_investing/pipeline.py` (read only), `src/sg_investing/canonical.py` (read only), `/tmp/opencode/sg-dataset-refresh/status.json` (write)
+  - Accept: **Given** a scratch copy created with `cp -a /home/user/sgi-wt/dataset /tmp/opencode/sg-dataset-refresh`, **when** the pipeline update runs over the recorded window under `.venv/bin/python`, **then** it exits 0 and `last_price_date` is within five weekdays of the run date.
+  - Verify: `.venv/bin/python -m sg_investing update --data /tmp/opencode/sg-dataset-refresh` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-16/t1.txt`
+- [ ] **S16-T2 — Build the site and pass the real-data gate within an exclusion cap** (route: feature)
+  - Files: `src/sg_investing/site.py`, `src/sg_investing/canonical.py`, `src/sg_investing/pipeline.py`, `src/sg_investing/cli.py` (`exclude` command), `tools/check-data.mjs`
+  - Shape: Every `status.excluded` entry is `{symbol, reason}` with a recorded reason. The exclusion file passed to `exclude --file` is named in evidence. New exclusions from this gate are capped at 62 (the measured December residual), recomputed on the refreshed count and recorded; exceeding the cap blocks the sprint instead of excluding wholesale.
+  - Accept: **Given** the refreshed scratch dataset, **when** `build-site` and `check-data` run, **then** check-data exits 0, each residual contradiction is reconciled in the pipeline or excluded with a reason within the cap, and the published count is recorded.
+  - Verify: `npm run check-data -- /tmp/opencode/sg-site-check/data` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-16/t2.txt`
+- [ ] **S16-T3 — Publish the data branch** (route: feature)
+  - Files: `data` branch root layout (`universe.json`, `status.json`, `fx/`, `prices/`, `events/`)
+  - Accept: **Given** the checked scratch dataset, **when** the `data` branch is created and pushed, **then** the remote branch exists and its `status.json` matches the checked scratch summary (date and security count).
+  - Verify: `git ls-remote origin data` → one line with the new branch commit
+  - Evidence: `docs/sprint-evidence/sprint-16/t3.txt`
+- [ ] **S16-T4 — Prove the publish pipeline locally in scratch clones** (route: feature)
+  - Files: `.github/workflows/update-data.yml` (read only), `.github/workflows/deploy.yml` (read only), `/tmp/opencode/sg-data-scratch/` (scratch clone, write), `/tmp/opencode/sg-site-check/` (built site, write)
+  - Accept: **Given** the refreshed dataset and integrated code, **when** the workflow step commands are replayed locally in scratch clones (commit the dataset delta to a local `data` tracking branch, build the site from candidate plus data, run check-data), **then** the local data commit exists and the built site passes the gate. GitHub dispatch proof is deferred to Sprint 23 because workflow files register only on the default branch and both ops workflows pin `ref: main`. All legacy workflows are currently `disabled_manually`; re-enabling is tasked in Sprint 23.
+  - Verify: `git -C /tmp/opencode/sg-data-scratch log --oneline -1 && npm run check-data -- /tmp/opencode/sg-site-check/data` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-16/t4.txt`
+- [ ] **S16-T5 — Prove freshness through the verify skill against the built site** (route: feature)
+  - Files: `.claude/skills/verify/features/freshness.md` (new or extended), built site under `/tmp/opencode/sg-site-check`
+  - Accept: **Given** the built real site served with `node tools/serve.mjs --root /tmp/opencode/sg-site-check --data /tmp/opencode/sg-site-check/data --base /sg-investing-v1/ --port 4173`, **when** the doctor and About freshness journey run, **then** doctor exits 0, the published security count matches the refreshed `status.json` (a value the 10-security fixture cannot produce), freshness is within five weekdays, and About counts match `status.json`.
+  - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/ && .venv/bin/python -c "import json; print(json.load(open('/tmp/opencode/sg-dataset-refresh/status.json'))['securities'])"` → exit 0 and a four-digit count consistent with the recorded About count in evidence
+  - Evidence: `docs/sprint-evidence/sprint-16/t5.txt`
+
+## Exit criteria
+
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run check-data -- /tmp/opencode/sg-site-check/data` → pass, exact result recorded in `docs/sprint-evidence/sprint-16/checks.txt`, with the exclusion list, reasons, cap accounting, and published count attached.
+- [ ] Real surface driven: verify-skill freshness journey against the built real site served from its own data directory, captures saved and named in the Log.
+- [ ] Contracts preserved: canonical dataset stays unadjusted and append-only (diff shows appended rows and new `status.json` only, no rewritten history), verified by the dataset diff summary in evidence.
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-16/deslop.txt`.
+- [ ] Interrogate completed, `docs/sprint-evidence/sprint-16/interrogate.md` saved with a verdict.
+- [ ] Swarm live lanes passed at the code-ready head: update lane, check-data lane, and local publish-replay lane each observed green with output in `checks.txt`.
+- [ ] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
+
+## Out of scope
+
+GitHub workflow registration, dispatch, and re-enabling (Sprint 23, after landing on `main`). Serving production traffic (Sprint 23). Legacy pack/R2 retirement (Sprint 23). Universe breadth changes (user decision: curated universe is final for completion).
+
+## References
+
+Dataset snapshot: `/home/user/sgi-wt/dataset/status.json` (2026-12-04, stale). Provider-convention residuals: `/home/user/sgi-wt/.audit/redesign.tsv` (62 failures measured on the December snapshot at the 0.5% tolerance). Ops workflows cherry-picked in Sprint 15 Task 4; both pin `ref: main`, which is why dispatch proof waits for cutover.
+
+## Log
+
+### 2026-12-11 — Planning
+
+Tier L because the sprint publishes the canonical dataset contract and touches scheduled automation. User decision applied: automatic weekday publishing after checks, warm-cache-only offline documented. Interrogation fixes applied: venv bootstrap via Sprint 15, scratch-clone pipeline proof instead of impossible pre-cutover dispatch, exclusion cap, built-site serve command with a fixture-proof count assertion.

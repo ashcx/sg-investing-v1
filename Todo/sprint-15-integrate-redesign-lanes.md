@@ -1,0 +1,101 @@
+---
+sprint: 15
+name: integrate-redesign-lanes
+status: in-progress
+tier: L
+detail: full
+depends_on: []
+pr: ""
+---
+
+# Sprint 15 — Integrated redesign candidate boots and passes fixture gates
+
+## Goal
+
+One integrated redesign branch exists that boots on the fixture dataset, with lane work committed, the engine tip absorbed, ops workflows cherry-picked, the e2e suite green, lane and integration PRs opened, and the engine, serving-layout, route, and verify contracts frozen for every later sprint. Deployed `main` is untouched and remains the fallback.
+
+## Entry criteria
+
+- [x] Lane heads are preserved as inventoried: base `4623fd4`, data `1fa0522`, engine `52ab67c`, ui `6d3f001` plus dirty working tree, ops `219c8a0`. No history rewritten during recovery.
+- [x] This plan is committed and pushed on branch `plan/completion-roadmap` so the integration owner can copy it onto the integrated branch.
+- [x] The verify-skill source on branch `skill/verify` (PR #13 against legacy `main`) is available to port.
+- [ ] Baseline recorded: fixture app failure reproduced (console SyntaxError for `runLedger`, empty freshness), and the legacy zero-install checks pass at `70fee98`.
+
+## Depends on
+
+Nothing. Provides the integrated branch, frozen engine API and provider-check tolerance, frozen serving layout, ported `verify` skill, and opened lane PRs that every later sprint gates on.
+
+## Tasks
+
+- [x] **S15-T0 — Create the integration worktree, install plan files, bootstrap Python** (route: feature)
+  - Files: `TODO.md`, `Todo/orchestration-plan.md`, `Todo/attention.md`, `Todo/sprint-15-integrate-redesign-lanes.md` (copied), `pyproject.toml`
+  - Shape: Integration worktree `/tmp/opencode/sg-redesign-integrated` on branch `redesign/integrated` from `redesign/05-ui`. Plan files copied to the integrated tree root (the redesign subtract commit deleted the legacy tracker). Python env is `.venv` created with `python3 -m venv .venv` plus `.venv/bin/pip install -e ".[dev,market-data]"`; no Python lockfile exists, so installed versions are recorded in the Log.
+  - Accept: **Given** the preserved lane branches, **when** the execution owner creates the worktree and branch, copies the plan files, and bootstraps `.venv`, **then** the integrated tree holds `TODO.md` and `Todo/`, lane worktrees are untouched, and `sg_investing` imports under `.venv/bin/python`.
+  - Verify: `test -f TODO.md && test -x .venv/bin/python && .venv/bin/python -c "import sg_investing"` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-15/t0.txt`
+- [ ] **S15-T1 — Recover and commit the ui lane working tree** (route: refactoring)
+  - Files: `frontend/app/calc.js`, `frontend/app/compare-result.js`, `frontend/app/data.js`, `frontend/app/messages.js`, `frontend/app/plan-form.js`, `frontend/app/result-card.js`, `frontend/app/sample.js`, `frontend/app/state.js`, `frontend/app/parse.js` (delete), `tests/e2e/accessibility.spec.mjs`, `tests/e2e/compare.spec.mjs`, `tests/e2e/keyboard.spec.mjs`, `tests/e2e/layout.spec.mjs`, `tests/e2e/portfolio.spec.mjs`, `tests/e2e/what-if.spec.mjs`, `tests/e2e/support.mjs`
+  - Accept: **Given** the dirty ui tree (staged deletion, 8 modified app files, untracked e2e suite), **when** the execution owner commits the recovery on the integrated branch and wraps the over-length line in `tests/e2e/support.mjs`, **then** the tree is clean, all seven e2e files are tracked, and lint passes on the committed tree.
+  - Verify: `test -z "$(git status --porcelain)" && test "$(git ls-files tests/e2e | wc -l)" = 7 && npm run lint` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-15/t1.txt`
+- [ ] **S15-T2 — Merge the engine tip and freeze the engine contract** (route: refactoring)
+  - Files: `frontend/engine/adjusted.js`, `frontend/engine/index.js`, `tools/check-data.mjs`, `docs/architecture.md`
+  - Shape: Engine API `{simulate, replay, parseMarket, adjustedCloseReturn}` with typed `{ok:false, code}` failures. Provider-convention tolerance is 0.5% (architecture §2.6), superseding the ui lane 2% text. A local alias such as `simulate as runPlan` is fine; missing exports are not.
+  - Accept: **Given** the recovered integrated branch, **when** engine tip `52ab67c` is merged (arena first if the merge shape is contested), **then** the fixture-served app boots with zero console errors and every import resolves to a real export.
+  - Verify: `npm run lint && npm test` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-15/t2.txt`
+- [ ] **S15-T3 — Fix the e2e suite and remaining app defects** (route: bug-fix)
+  - Files: `tests/e2e/support.mjs`, `tests/e2e/accessibility.spec.mjs`, `tests/e2e/keyboard.spec.mjs`, `tests/e2e/layout.spec.mjs`, `tests/e2e/compare.spec.mjs`, `tests/e2e/portfolio.spec.mjs`, `tests/e2e/what-if.spec.mjs`, `frontend/app/`
+  - Accept: **Given** the merged integration tree, **when** `npm run e2e` runs against the fixture dataset, **then** every spec passes, including the recorded failures in selectors, heading counts, keyboard order, and result visibility.
+  - Verify: `npm run e2e` → exit 0, all specs passed
+  - Evidence: `docs/sprint-evidence/sprint-15/t3.txt`
+- [ ] **S15-T4 — Cherry-pick ops workflows onto the integrated tip** (route: feature)
+  - Files: `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `.github/workflows/update-data.yml`
+  - Accept: **Given** the green integrated tip, **when** ops commit `219c8a0` is cherry-picked, **then** all three workflows are present, branch filters target `main` and `data` only, the fixture data check still passes, and lane 06 is recorded as folded into the integrated branch with no separate landing PR.
+  - Verify: `npm run check-data -- tests/fixtures/dataset` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-15/t4.txt`
+- [ ] **S15-T5 — Record baseline gates and confirm serving and storage contracts** (route: investigation)
+  - Files: `docs/architecture.md`
+  - Shape: Serving layout `data/universe.json`, `data/status.json`, `data/fx/<CCY>.csv`, `data/prices/<SYMBOL>.csv`, `data/events/<SYMBOL>.csv`. Storage key `sg-invest.portfolio.v1` (schema expansion frozen again in Sprint 17).
+  - Accept: **Given** the integrated tip, **when** the full check set runs, **then** exact results are recorded and `docs/architecture.md` holds one normative contract version (engine §2.6 included). Any contract change is recorded as a decision in the integrated `Todo/attention.md`.
+  - Verify: `npm run lint && npm test && .venv/bin/python -m pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check . && npm run e2e && npm run check-data -- tests/fixtures/dataset` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-15/checks.txt`
+- [ ] **S15-T6 — Port the verify skill to the integrated app and prove What-if** (route: feature)
+  - Files: `.claude/skills/verify/SKILL.md`, `.claude/skills/verify/doctor.sh`, `.claude/skills/verify/launch.sh`, `.claude/skills/verify/features/what-if.md`
+  - Shape: Doctor asserts `status.json` `last_price_date` and published security count (so fixture versus real data is decidable) instead of legacy pack manifest fields. Launch serves the fixture dataset on port 4173 under base `/sg-investing-v1/`.
+  - Accept: **Given** the fixture-served integrated app, **when** the ported doctor and the What-if once journey run through the browser, **then** doctor exits 0 and the rendered headline matches the engine golden for the same plan, with the result text saved in evidence.
+  - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/ && grep -F "would be worth" docs/sprint-evidence/sprint-15/t6.txt` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-15/t6.txt`
+- [ ] **S15-T7 — Push lane branches and open the stack PRs** (route: feature)
+  - Files: remote branches `redesign/03-data`, `redesign/04-engine`, `redesign/05-ui`, `redesign/06-ops`, `redesign/integrated`
+  - Accept: **Given** the green integrated tip, **when** lanes are pushed and PRs opened, **then** `03-data` PRs against `redesign/02-scaffold`, `04-engine` PRs against `redesign/03-data`, and `redesign/integrated` PRs against `main`, each with CI observed. Lane 06 is pushed for provenance with no PR (cherry-picked in T4, stated in the integrated PR body).
+  - Verify: `gh pr list --state open --json headRefName,baseRefName` → contains the three pairs above
+  - Evidence: `docs/sprint-evidence/sprint-15/t7.txt`
+
+## Exit criteria
+
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check . && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass, exact result recorded in `docs/sprint-evidence/sprint-15/checks.txt`.
+- [ ] Real surface driven: verify-skill What-if journey on the fixture-served integrated app, captures saved under the evidence directory named in the Log.
+- [ ] Contracts preserved: serving layout, engine shapes, hash routes, and storage key match the frozen table in `Todo/orchestration-plan.md`, verified by the fixture dataset remaining unmodified (`git status` clean for `tests/fixtures/dataset`).
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-15/deslop.txt`.
+- [ ] Interrogate completed, `docs/sprint-evidence/sprint-15/interrogate.md` saved with a verdict.
+- [ ] Swarm live lanes passed at the code-ready head: lint, unit, differential, e2e, check-data, and pytest lanes each observed green with output in `checks.txt`.
+- [ ] PRs opened ready (03→02, 04→03, integrated→main), CI observed green at each head, URLs recorded here and in `TODO.md`.
+
+## Out of scope
+
+Real dataset publishing (Sprint 16), portfolio completion (Sprint 17), landing anything on `main` (user lands PRs; Sprint 23 completes cutover).
+
+## References
+
+Lane heads: base `4623fd4`, data `1fa0522`, engine `52ab67c`, ui `6d3f001` plus dirty tree, ops `219c8a0`. Recovery trail: `/home/user/sgi-wt/.audit/redesign.tsv`. Normative architecture: `docs/architecture.md` on the ui lane plus engine §2.6. Verify-skill source: branch `skill/verify`, PR #13. Plan source: branch `plan/completion-roadmap` (copied onto the integrated branch by T0).
+
+## Log
+
+### 2026-12-11 — Planning
+
+Plan-mode grounding recorded. Tier L because the sprint integrates shared engine, data, and workflow contracts across four lanes. User decisions applied: redesign successor, explicit fees only, simple tax model, curated universe, auto weekday publishing, PRs stop at verified. Interrogation fixes applied: execution location (T0), lint gate order (T1), push/PR topology (T7).
+
+### 2026-12-11 — S15-T0 integrated worktree, plan copy, Python bootstrap
+Status: done. Copied TODO.md and Todo/ (orchestration, attention, sprints 15-24) from plan/completion-roadmap 03f2326 into integrated tree (checker requires all TODO rows present); set sprint status in-progress in sprint file and TODO row together. Created .venv (python3 -m venv) and ran pip install -e ".[dev,market-data]"; pip warns sg-investing 2.0.0 does not provide extra market-data, dev extra plus main yfinance deps installed, freeze recorded. Lane worktrees untouched. Verify: `test -f TODO.md && test -x .venv/bin/python && .venv/bin/python -c "import sg_investing"` exit 0, checker ok 10 sprints. Evidence: docs/sprint-evidence/sprint-15/t0.txt, t0-pip-freeze.txt. Decisions: copy all sprint files so checker stays consistent; record missing market-data extra instead of editing pyproject in T0. Next: S15-T1 recover ui dirty tree.

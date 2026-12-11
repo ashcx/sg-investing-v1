@@ -1,0 +1,23 @@
+S15-T0 evidence 2026-12-11T13:12:11+08:00
+baseline: TODO.md missing, .venv missing, runLedger import in frontend/app/calc.js:1 with no runLedger export in frontend/engine/index.js (see t0-baseline notes)
+lane heads:
+redesign/02-scaffold 4623fd4
+redesign/03-data 1fa0522
+redesign/04-engine 52ab67c
+redesign/05-ui 6d3f001
+redesign/06-ops 219c8a0
+integrated HEAD before T0: 6d3f001 branch redesign/integrated
+python: Python 3.12.3 pip install -e '.[dev,market-data]' warning: sg-investing 2.0.0 does not provide extra market-data (dev extra installed, yfinance from main deps)
+pip freeze saved t0-pip-freeze.txt
+--- verify command ---
+import ok /tmp/opencode/sg-redesign-integrated/src/sg_investing/__init__.py
+verify exit:0
+--- checker ---
+ok: 10 sprint(s)
+checker exit:0
+--- skill/verify branch ---
+12192eb
+Add project verify skill for browser journey checks
+--- plan branch ---
+03f2326
+Add completion roadmap for finishing the redesign (Sprints 15-24)

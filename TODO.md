@@ -1,0 +1,20 @@
+# SG / Invest — completion roadmap
+
+Status mirrors each sprint file's frontmatter. The sprint file wins on conflict.
+
+This roadmap supersedes the legacy Sprint 0–14 tracker on 2026-12-11. The legacy files are preserved under `Todo/archive/legacy-2026/` and in git history. The completion target is the December redesign as successor product, with deployed `main` kept as fallback until the Sprint 23 cutover gates pass. Execution rules, contracts, and permissions live in `Todo/orchestration-plan.md`. Decisions, defaults, and blockers live in `Todo/attention.md`.
+
+Every sprint is verified through the project `verify` skill on the real surface. Contested design or implementation forks run through `arena` before code. Each completed sprint records a plain-language `/bro` explanation in its Log. Agent verification is never described as human acceptance.
+
+| Sprint | Outcome | Status | PR |
+| --- | --- | --- | --- |
+| 15 | Integrated redesign candidate boots and passes fixture gates | in-progress | |
+| 16 | Real dataset refreshed, checked, and published to the data branch | not-started | |
+| 17 | Portfolio core-plus-safety: cash-flow types, import preview, migration | not-started | |
+| 18 | Hybrid interaction: previous-state protection and exact dates | not-started | |
+| 19 | Discovery: ISIN search and per-security coverage preview | not-started | |
+| 20 | Tax and dividend clarity within the simple model | not-started | |
+| 21 | Accessibility and mobile evidence at all widths | not-started | |
+| 22 | README, deployment, and data-update runbooks | not-started | |
+| 23 | Cutover: redesign lands on main and serves production | not-started | |
+| 24 | Release hardening and recorded usability evidence | not-started | |
