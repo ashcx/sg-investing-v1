@@ -1,0 +1,176 @@
+Sprint 22 gate fix round 1
+Branch: redesign/sprint-22. Base head: e20666da. Scope: documentation and
+docs/sprint-evidence/sprint-22/check_docs.py only. No product code change.
+No checker assertion weakened. Every change below strengthens a check or
+corrects a documented procedure.
+
+== Defect 1: legacy scan ==
+Before: the checker scanned DOCS[:3] (architecture.md excluded), four exact
+patterns, case-sensitive, and exempted any line containing the word legacy.
+Evidence: the pre-fix checker from e20666da passed every mutation below
+(exit 0 on all).
+After: all four docs scanned, case-insensitive patterns for
+build-data-packs/build_data_packs variants, data packs paths
+(frontend/data/packs, data/packs, packs/), sg-invest-pack-base,
+check_static_site variants, prune packs, R2 instructions (R2 with
+upload/sync/bucket/wrangler/rclone/push/publish/mirror), and http.server
+serves (python -m http.server, or http.server with --directory frontend).
+A line is exempt only with a historical marker: "does not have",
+"no longer", "removed", "formerly", "historical". The bare words legacy
+and adapter no longer exempt a line.
+Mutations against the strengthened checker (pristine docs PASS, exit 0):
+  R2 sync line                FAIL R2 instruction (README)
+  http.server serve line      FAIL http.server serve (README)
+  hyphenated build-data-packs FAIL build-data-packs (README)
+  legacy-word instruction     FAIL build-data-packs + data packs path (README)
+  architecture.md legacy line FAIL check_static_site + prune packs (architecture.md)
+  historical exemption        PASS ("does not have ... removed",
+                              "formerly served with python -m http.server ...")
+
+== Defect 2: command and link validation ==
+Before: the checker confirmed five hardcoded subcommand strings exist in
+cli.py. It never read the documented commands, so a bogus subcommand or a
+wrong flag passed. It resolved inline links only.
+After: allowed flags derive from src/sg_investing/cli.py by AST inspection
+of the parser definitions (add_parser names, per-subcommand add_argument
+option strings, plus the shared add_run_options flags; -h/--help always).
+Derived subcommands: bootstrap, build-site, exclude, fixture, update.
+Every documented sg_investing invocation in all four docs is checked:
+unknown subcommand fails, unknown flag for that subcommand fails.
+Referenced npm scripts must exist in package.json. Reference-style
+definitions resolve like inline links, reference usages without a
+definition fail, and HTML href anchors resolve like inline links.
+Code spans and fenced blocks are stripped before the reference and HTML
+scans so the architecture regex example cannot false-positive.
+Mutations (old checker exit 0 on each, new checker exit 1 on each):
+  build-site --output         FAIL flag --output invalid for build-site
+  sg_investing frobnicate     FAIL unknown sg_investing subcommand
+  npm run frobnicate          FAIL npm run frobnicate referenced
+  reference broken anchor     FAIL missing anchor deployment.md#no-such-heading
+  reference without definition FAIL unresolved reference [missing thing][nope]
+  HTML broken anchor          FAIL missing anchor architecture.md#no-such-heading
+
+== Defect 3: stale-data build prerequisite ==
+Before: `git fetch origin data` + `git worktree add ../sg-invest-data data`
+builds from the local data branch, which a fetch does not move.
+Scratch proof in a clone at /tmp/opencode/s22-stale-clone with local data
+and origin/data both set to 73223b9a (the pre-exclusion tip):
+  git fetch origin data also advanced origin/data (73223b9a..9758f301).
+  The documented form uses the explicit refspec
+  `git fetch origin +refs/heads/data:refs/remotes/origin/data`, which sets
+  origin/data to 9758f301 while local data stays at 73223b9a.
+  Old form worktree (local data): HEAD 73223b9a, build-site then check-data
+    -> 1158 securities, 1153 total-return checks, 5 without a check, 0 failures
+  New form worktree (--detach origin/data): HEAD 9758f301, same build+check
+    -> 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+After: README and docs/data-updates.md document the fetch plus
+`git worktree add --detach ../sg-invest-data origin/data` form, with a
+warning that a fetch does not move a local data branch and that the stale
+branch built 1158 while the tip built 1156. Existing worktrees move with
+`git -C ../sg-invest-data checkout --detach origin/data` on a clean tree.
+
+== Defect 4: universe methodology truth ==
+Facts checked against /tmp/opencode/sg-site-fix1/data/universe.json and
+status.json at origin/data tip 9758f301:
+  IWM (iShares Russell 2000 ETF) is published, country US.
+  8U7U.SI is published, country SG, currency EUR.
+  VALL.SW sits in status.excluded: "listing country not supported (.SW)".
+  config/universe.csv holds exactly one .SW symbol (VALL.SW).
+After: README methodology bullet, architecture section 1.4 (country field),
+and section 6 all distinguish the three cases. Russell 2000 constituent
+stocks are not in the universe, but the IWM ETF is published. EUR is a
+currency, not a listing country, and the EUR-currency SG listing 8U7U.SI
+is published. The one .SW candidate is excluded at publish because its
+listing country is not supported. No sentence claims EUR, .SW, or
+Russell 2000 membership is simply excluded by design.
+
+== Defect 5: enable procedure ==
+Verified live: `gh workflow list --all --json name,path,state` returns
+name, path, and state per workflow. Before: `gh workflow enable Deploy`
+by display name. After: list first, read state, enable by file name
+(deploy.yml, update-data.yml), skip already-active. The section now warns
+that landing deploy.yml starts publishing on the landing merge itself,
+because Deploy triggers on every push to main and the bottom-up landing
+merges land before cutover is ready. Landing order is the control.
+`gh workflow disable deploy.yml` after an early landing stops later
+publishes but cannot unpublish the landing publish. Step 4 no longer
+presents enable as the publication gate.
+
+== Defect 6: rollback exact procedure ==
+Before: reset prose for code rollback, confirm-with-check-data for data.
+After: revert through a pull request. Merge commits revert with
+`git revert -m 1 <merge-commit>`, plain commits with `git revert <commit>`,
+normal merge push triggers Deploy. The text notes both main and data are
+unprotected today (verified: protection API 404 for both branches, empty
+ruleset list), so a direct revert push would work, and states force-push
+reset never. Data rollback confirms locally by running build-site before
+check-data, gate exit 0 required, before dispatching Deploy.
+
+== Defect 7: cap procedure ==
+Before: no baseline step, a rounds-to basis, and "Sprint 16 reconciled
+five such symbols".
+After: step 1 captures the baseline before any update in a separate
+detached worktree at the origin/data tip (build-site, check-data, record
+failures and securities). Step 4 gives the formula
+cap = floor(prior failures / prior securities x new universe securities)
+with each input defined, and the Sprint 16 arithmetic floor(62/1217 x
+1218) = 62. Step 6 stops the publish when exclusions plus bootstrap
+removals exceed the cap. The Sprint 16 precedent now reads correctly:
+the covered-window fix healed 3 of 5 (5QY.SI, BLS.SI, O08.SI matched),
+and DU4.SI and STG.SI were excluded with annotated reasons. A warning
+states that bootstrap fetch failure excludes and removes the symbol
+(fetch_full with keep_on_failure=False in src/sg_investing/pipeline.py)
+and that the removal enters cap accounting.
+
+== Defect 8: local publish block ==
+Before: status, add, commit, push with no freshness guard.
+After: fetch plus HEAD-versus-origin/data comparison before update and
+before publish. A moved origin/data means rerun in a fresh worktree, not
+push from a stale base. After staging, `git diff --cached --quiet`
+exit 0 means no change: commit nothing, push nothing, mirroring the
+workflow changed=false path.
+
+== Defect 9: prerequisites (both runbooks) ==
+Added a Prerequisites section to docs/deployment.md and
+docs/data-updates.md. Facts: update-data.yml pushes with the ephemeral
+GITHUB_TOKEN (contents: write, no PAT configured in either workflow);
+the data branch accepts direct bot pushes (unprotected, no ruleset,
+verified by API); Pages publishing needs pages: write plus id-token:
+write (granted in both workflow files); a local publish needs an
+authenticated origin remote with write access to data.
+
+== Defect 10: wording ==
+"weekly update workflow" replaced with weekday wording in
+docs/deployment.md. grep finds no "weekly" in README.md,
+docs/deployment.md, docs/data-updates.md, or docs/architecture.md.
+
+== Full gates (final tree, before evidence commit) ==
+pristine checker: PASS (exit 0, all four docs)
+npm run lint: exit 0
+npm test: 123 pass, 0 fail
+.venv/bin/python -m pytest -q: exit 0 (99 collected, 1 deselected)
+.venv/bin/ruff check .: All checks passed
+.venv/bin/ruff format --check .: 82 files already formatted
+npm run e2e: 165 passed
+fixture check-data: 10 securities, 0 failures, exit 0
+real check-data (/tmp/opencode/sg-site-fix1/data): 1156 securities,
+  1156 total-return checks, 0 without a check, 0 failures, exit 0
+
+== Audits ==
+deslop: author pass over the diff. No AI vocabulary or dash substitutions
+in additions, no dead code in the checker, one helper per check.
+no-comments: labelled author audit. The comment-sicko subagent spawn was
+refused at the depth limit (1), the same refusal recorded in Sprint 22 T4.
+Author pass found no code comments in the additions except the checker
+module docstring, which states the exemption markers and exit contract
+and is retained on that basis. Zero deletions. Zero comments restored.
+
+== Commits on redesign/sprint-22 ==
+ff6b75ce fix(sprint-22): strengthen docs checker legacy, command and link gates
+0394341d docs(sprint-22): fix stale data checkout and universe claims in README
+ac7223ba docs(sprint-22): correct universe methodology in architecture
+42cbb6d9 docs(sprint-22): fix enable, rollback and prerequisites in deployment runbook
+003b05e3 docs(sprint-22): add baseline cap, publish guards and prerequisites to data runbook
+This evidence file and the Todo Log entry land in the following commit.
+Push updates PR #24. Contracts, interrogate, swarm, real-surface, and PR
+exit boxes stay unticked. Sprint status stays in-progress, not verified.
