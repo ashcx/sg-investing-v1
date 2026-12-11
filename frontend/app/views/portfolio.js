@@ -82,7 +82,9 @@ function createImportPreview(host, countEntries, commitImport, say) {
   return {
     show(result) {
       pending = result.entries.length ? result : null;
-      say('');
+      say(result.entries.length
+        ? `Import preview: ${result.entries.length} ${result.entries.length === 1 ? 'entry' : 'entries'} ready. Nothing changes until you confirm.`
+        : 'Import preview: nothing in that file can be imported. Your current list is unchanged.');
       host.replaceChildren(importPreview(result, countEntries(), doubleCountLines(result.entries),
         { onConfirm: confirmPreview, onCancel: cancelPreview }));
     },

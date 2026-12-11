@@ -81,7 +81,6 @@ main { padding-block: 24px 48px; min-height: 60vh; }
 .form { display: grid; gap: 18px; }
 .step { font-size: 1.05rem; }
 .slot { min-height: 220px; transition: opacity 0.2s; }
-.slot.is-loading { opacity: 0.55; }
 .previous-result { display: grid; gap: 12px; }
 .previous-label { margin: 0; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--accent-soft); font-weight: 600; }
 
