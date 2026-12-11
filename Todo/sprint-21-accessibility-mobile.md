@@ -25,7 +25,7 @@ Sprints 17–20 provide the final surfaces. Sprint 15 provides the e2e harness a
 
 ## Tasks
 
-- [ ] **S21-T1 — Full-width layout pass including 200% zoom** (route: feature)
+- [x] **S21-T1 — Full-width layout pass including 200% zoom** (route: feature)
   - Files: `frontend/styles.css`, `frontend/app/views/`, `tests/e2e/layout.spec.mjs`
   - Accept: **Given** each view at 320, 390, 768, 1280, and 1440 widths and at 200% zoom, **when** the layout suite runs, **then** no horizontal page overflow occurs, tables stack or scroll inside their labelled containers with metric labels repeated, and the header, forms, and result cards remain legible and operable.
   - Verify: `npm run e2e` → exit 0, layout specs pass at all widths and zoom
@@ -78,3 +78,10 @@ Outline expanded at entry. Tier M because surfaces gain semantics and layout fix
 - Baseline at 320/390/768/1280/1440: no page overflow and no axe violations in 35 view/state cells; open-dropdown and no-match dense states clean at 390/1280. At 200% zoom (halved CSS width), 384/640/720 clean, but 160/195 overflow in all 14 cells (skip link, fixed-minmax grids, min-width:auto grid items named in evidence).
 - Dense violations named before fixes: serious `color-contrast` on the dimmed retained result in pending retention at 320/768 (`.slot.is-loading` opacity 0.55), `aria-busy="true"` on the polite live slot holding retained outcomes, import preview with no live announcement or focus change, unlabelled non-scrolling `.table-wrap` with `display:none` stacked headers, and a nested chart live readout. Evidence: `docs/sprint-evidence/sprint-21/baseline.txt`, `baseline-raw.txt`, `baseline-dense.txt`.
 - Next action: T1 layout pass at all widths including 200% zoom.
+
+### 2026-12-11 — S21-T1 done
+
+- What changed: `frontend/styles.css` (skip-link max-width, `minmax(min(190/200px,100%),1fr)` fact/about grids, `min-width:0` on grid/flex children and form controls, `overflow-wrap:anywhere` on headings, single-column month/segment/tab rows and tighter panel padding under 240px, `.table-wrap` scrolls horizontally, stacked `thead` visually hidden instead of `display:none` so column headers stay in the accessibility tree); table wrappers in `compare-result.js`, `portfolio-results.js`, `entries-list.js` are now labelled focusable regions (`role="region"`, `tabindex="0"`); `WIDTHS` in `tests/e2e/support.mjs` expanded to 320/390/768/1280/1440 and `layout.spec.mjs` gained a 200% zoom cell per width/view (halved CSS width) plus a labelled-table-region test. No behaviour or totals changed.
+- Verification: `npm run e2e -- tests/e2e/layout.spec.mjs` → 42 passed (exit 0), saved to `docs/sprint-evidence/sprint-21/t1.txt`. Accessibility, compare, and portfolio specs also pass at the new widths (63 passed in the combined run before the T1 evidence rerun).
+- Decisions: 200% zoom is simulated by halving the CSS viewport width, matching how browser zoom changes media queries; stacked tables keep headers for assistive tech via visually-hidden `thead` while sighted users still get repeated `data-label` labels.
+- Next action: T2 chart data-table alternative.

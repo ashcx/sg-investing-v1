@@ -19,7 +19,7 @@ function allocation(holdings) {
 
 function holdingsTable(holdings) {
   const heads = ['Investment', 'Shares', 'Latest price', 'Worth', 'Unrealised gain'];
-  return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
+  return h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'Your holdings table', tabindex: '0' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'What you hold today'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text)))),
     h('tbody', null, holdings.map((item) => h('tr', null,

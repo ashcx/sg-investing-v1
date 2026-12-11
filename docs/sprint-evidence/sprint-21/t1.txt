@@ -1,0 +1,52 @@
+
+> e2e
+> playwright test tests/e2e/layout.spec.mjs
+
+
+Running 42 tests using 2 workers
+
+  ✓   1 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 320px screen at 200% zoom with and without a result (1.0s)
+  ✓   2 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 320px screen with and without a result (1.1s)
+  ✓   4 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 320px screen at 200% zoom with and without a result (1.0s)
+  ✓   3 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 320px screen with and without a result (1.2s)
+  ✓   6 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 320px screen at 200% zoom with and without a result (555ms)
+  ✓   5 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 320px screen with and without a result (682ms)
+  ✓   8 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 320px screen at 200% zoom with and without a result (386ms)
+  ✓   7 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 320px screen with and without a result (517ms)
+  ✓  10 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 390px screen at 200% zoom with and without a result (1.1s)
+  ✓   9 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 390px screen with and without a result (1.2s)
+  ✓  12 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 390px screen at 200% zoom with and without a result (1.5s)
+  ✓  11 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 390px screen with and without a result (1.6s)
+  ✓  14 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 390px screen at 200% zoom with and without a result (1.1s)
+  ✓  13 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 390px screen with and without a result (1.2s)
+  ✓  16 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 390px screen at 200% zoom with and without a result (915ms)
+  ✓  15 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 390px screen with and without a result (1.1s)
+  ✓  17 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 768px screen with and without a result (1.5s)
+  ✓  18 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 768px screen at 200% zoom with and without a result (1.4s)
+  ✓  20 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 768px screen at 200% zoom with and without a result (1.6s)
+  ✓  19 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 768px screen with and without a result (1.7s)
+  ✓  22 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 768px screen at 200% zoom with and without a result (1.1s)
+  ✓  21 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 768px screen with and without a result (1.3s)
+  ✓  24 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 768px screen at 200% zoom with and without a result (734ms)
+  ✓  23 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 768px screen with and without a result (966ms)
+  ✓  26 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 1280px screen at 200% zoom with and without a result (1.4s)
+  ✓  25 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result (1.4s)
+  ✓  28 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 1280px screen at 200% zoom with and without a result (1.7s)
+  ✓  27 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result (1.9s)
+  ✓  30 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 1280px screen at 200% zoom with and without a result (1.1s)
+  ✓  29 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result (1.3s)
+  ✓  32 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 1280px screen at 200% zoom with and without a result (837ms)
+  ✓  31 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 1280px screen with and without a result (1.1s)
+  ✓  33 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1440px screen with and without a result (1.4s)
+  ✓  34 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 1440px screen at 200% zoom with and without a result (1.3s)
+  ✓  36 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 1440px screen at 200% zoom with and without a result (1.6s)
+  ✓  35 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1440px screen with and without a result (1.8s)
+  ✓  38 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 1440px screen at 200% zoom with and without a result (1.2s)
+  ✓  37 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1440px screen with and without a result (1.4s)
+  ✓  40 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 1440px screen at 200% zoom with and without a result (803ms)
+  ✓  39 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 1440px screen with and without a result (1.1s)
+  ✓  41 [chromium] › tests/e2e/layout.spec.mjs:35:1 › result tables scroll inside a labelled region instead of pushing the page sideways (905ms)
+  ✓  42 [chromium] › tests/e2e/layout.spec.mjs:50:1 › long investment names and the open help text still fit on a phone (829ms)
+
+  42 passed (25.9s)
+EXIT:0

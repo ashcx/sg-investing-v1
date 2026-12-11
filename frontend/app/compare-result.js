@@ -64,7 +64,7 @@ function tableRow({ symbol, result }, snap) {
 
 function table(good, snap) {
   const heads = ['Investment', 'Worth today', 'Gain', 'Per year', 'Worst fall', 'Dividends after tax', 'Dividend withholding'];
-  return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
+  return h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'Comparison results table', tabindex: '0' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'Comparison of the chosen investments'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text)))),
     h('tbody', null, good.map((row) => tableRow(row, snap)))));
