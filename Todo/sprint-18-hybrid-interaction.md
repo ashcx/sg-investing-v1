@@ -37,7 +37,7 @@ Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 
   - Accept: **Given** a mid-month exact start date such as 2019-03-15, **when** the user applies it in What-if and Compare, **then** the engine receives that exact date, the headline/resolved-period text shows it, and the month picker reflects the same month.
   - Verify: `npm run e2e` → exit 0, exact-date specs pass for both views
   - Evidence: `docs/sprint-evidence/sprint-18/t2.txt`
-- [ ] **S18-T3 — Previous-state protection for portfolio recomputation** (route: feature)
+- [x] **S18-T3 — Previous-state protection for portfolio recomputation** (route: feature)
   - Files: `frontend/app/views/portfolio.js`, `frontend/app/calc.js`, `frontend/app/live-slot.js`
   - Accept: **Given** reconstructed holdings, **when** an entry edit or import confirmation triggers a failing recomputation, **then** previous holdings stay visible labelled Previous with the error named, and the stored list is never mutated by a failed recompute.
   - Verify: `npm run e2e` → exit 0, portfolio retention specs pass
@@ -89,3 +89,7 @@ Live slot retains the last successful node under a Previous label naming its run
 ### 2026-12-11 — S18-T2 done
 
 Exact-day input synced with month pickers over one ISO state per bound in What-if and Compare; month picks keep their previous effective dates (From day 01, To month-end) and headlines show the exact resolved day when a mid-month day was requested. Evidence: `docs/sprint-evidence/sprint-18/t2.txt` (18 e2e passed across hybrid/what-if/compare). Next: T3.
+
+### 2026-12-11 — S18-T3 done
+
+Portfolio slot wired to the same retention (isGood ok, label naming its entries); failing recompute keeps previous holdings beside the plain error and does not mutate stored entries. Evidence: `docs/sprint-evidence/sprint-18/t3.txt` (new portfolio retention spec passed, portfolio suite 20 passed). Next: T4.

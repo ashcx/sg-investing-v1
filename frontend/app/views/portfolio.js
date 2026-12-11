@@ -135,6 +135,18 @@ async function importLegacyLedger(host, { refresh, say }) {
   say(`Imported ${report.added.length} entries from your old ledger.`);
 }
 
+function entriesLabel(list) {
+  return `${list.length} ${list.length === 1 ? 'entry' : 'entries'}: ${list.map((e) => describeEntry(e)).join('; ')}`;
+}
+
+function emptyState(form, commit) {
+  return h('div', { class: 'empty-state' }, h('h2', { class: 'headline' }, 'Nothing here yet'),
+    h('p', { class: 'idle' }, 'Add what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.'),
+    h('div', { class: 'form-actions' },
+      button('Add a purchase', () => form.focus(), 'primary'),
+      button('Try a sample portfolio', () => commit(sampleEntries(), 'Added an example portfolio. Clear it any time.'))));
+}
+
 function executedCashFunded(entries, result) {
   const excluded = new Set((result.notes ?? [])
     .filter((n) => n.code === 'trade_after_end' && !n.symbol)
@@ -159,7 +171,9 @@ export function mount(container) {
 
   const slot = createLiveSlot({
     wait: 0,
-    idle: () => (entries.length ? null : emptyState()),
+    idle: () => (entries.length ? null : emptyState(form, commit)),
+    isGood: (result) => result.ok,
+    inputsLabel: () => entriesLabel(entries),
     compute: () => evaluatePortfolio(entries),
     render: (result) => (result.ok
       ? renderPortfolio(result, { cashFunded: executedCashFunded(entries, result) })
@@ -183,14 +197,6 @@ export function mount(container) {
     const exists = entries.some((e) => e.id === entry.id);
     commit(exists ? entries.map((e) => (e.id === entry.id ? entry : e)) : [...entries, entry],
       `Saved the ${describeEntry(entry)}.`);
-  }
-
-  function emptyState() {
-    return h('div', { class: 'empty-state' }, h('h2', { class: 'headline' }, 'Nothing here yet'),
-      h('p', { class: 'idle' }, 'Add what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.'),
-      h('div', { class: 'form-actions' },
-        button('Add a purchase', () => form.focus(), 'primary'),
-        button('Try a sample portfolio', () => commit(sampleEntries(), 'Added an example portfolio. Clear it any time.'))));
   }
 
   function redraw() {

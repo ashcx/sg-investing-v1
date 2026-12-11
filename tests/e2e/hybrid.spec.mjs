@@ -104,3 +104,36 @@ test('changing the month after an exact day resets From to day 01 but keeps the 
   await expect(page.getByLabel('From exact date')).toHaveValue('2019-04-01');
   await expect(page.locator('[data-view="what-if"] .headline')).toContainText('in Apr 2019');
 });
+
+const STORAGE_KEY = 'sg-invest.portfolio.v1';
+
+async function addTrade(page, { sale = false, date, shares }) {
+  if (sale) await page.getByRole('radio', { name: 'Sold' }).check();
+  else await page.getByRole('radio', { name: 'Bought' }).check();
+  await page.getByLabel('Date', { exact: true }).fill(date);
+  await page.getByLabel('Number of shares').fill(shares);
+  await page.getByRole('button', { name: /^(Add purchase|Add sale)$/ }).click();
+}
+
+test('portfolio keeps previous holdings beside a failing recomputation and leaves the stored list untouched by it', async ({ page, app }) => {
+  await app.open('portfolio');
+  await page.getByRole('combobox', { name: 'Investment' }).fill('apple');
+  await page.getByRole('option', { name: /Apple/ }).click();
+  await addTrade(page, { date: '2023-03-15', shares: '10' });
+  const shown = page.locator('[data-view="portfolio"] .slot .headline');
+  await expect(shown).toContainText('Your portfolio is worth');
+  const previousHeadline = await shown.innerText();
+
+  await page.getByRole('combobox', { name: 'Investment' }).fill('apple');
+  await page.getByRole('option', { name: /Apple/ }).click();
+  await addTrade(page, { sale: true, date: '2023-04-03', shares: '999' });
+
+  await expect(slot(page, 'portfolio')).toContainText('Previous result — the update did not work');
+  await expect(slot(page, 'portfolio')).toContainText('purchase of 10 Apple Inc.');
+  await expect(shown).toHaveText(previousHeadline);
+  await expect(slot(page, 'portfolio')).toContainText('You sold more Apple than you owned on 3 Apr 2023');
+
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+  expect(saved).toHaveLength(2);
+  expect(saved[1]).toMatchObject({ shares: '999' });
+});

@@ -104,7 +104,7 @@ export function describeNotes(result, { requestedStart, requestedEnd } = {}) {
 /** The label shown above a retained result while its replacement is pending or has failed. */
 export function previousResultLabel(inputsLabel, failed = false) {
   const head = failed ? 'Previous result — the update did not work' : 'Previous result — inputs changed';
-  return inputsLabel ? `${head}. Calculated from ${inputsLabel}.` : `${head}.`;
+  return inputsLabel ? `${head}. Calculated from ${inputsLabel.replace(/\.$/, '')}.` : `${head}.`;
 }
 
 export function describeLoadError(error) {
