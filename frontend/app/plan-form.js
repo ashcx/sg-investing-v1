@@ -69,8 +69,8 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
   function refresh() {
     const monthly = inputs.mode === 'monthly';
     amount.el.querySelector('label').textContent = monthly ? 'Amount each month' : 'Amount';
-    amount.input.value = monthly ? inputs.monthlyAmount : inputs.onceAmount;
-    start.input.value = inputs.startAmount;
+    amount.input.value = prettyAmount(monthly ? inputs.monthlyAmount : inputs.onceAmount);
+    start.input.value = prettyAmount(inputs.startAmount);
     start.el.hidden = !monthly;
     from.sync();
     to.sync();

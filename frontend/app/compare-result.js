@@ -11,14 +11,14 @@ const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
 function commonStartNote(common) {
   const everyone = COUNT_WORDS[common.count] ?? `all ${common.count}`;
   return {
-    text: `${common.symbol} only has prices from ${monthLabel(common.start)}, so ${everyone} start then.`,
+    text: `${shortNameOf(common.symbol)} only has prices from ${monthLabel(common.start)}, so ${everyone} start then.`,
     action: null,
   };
 }
 
 function failureNotes(runs) {
   return runs.filter((r) => !r.result.ok).map((r) => ({
-    text: `${shortNameOf(r.symbol)}: ${describeFailure(r.result).text}`,
+    text: describeFailure(r.result).text,
     action: { label: `Remove ${shortNameOf(r.symbol)}`, type: 'remove', symbol: r.symbol },
   }));
 }

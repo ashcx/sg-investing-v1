@@ -3,7 +3,7 @@ import { shiftMonths } from './dates.js';
 import { POPULAR } from './popular.js';
 import { latestMonth } from './state.js';
 
-const HOLDINGS = [{ shares: '20', monthsAgo: 60 }, { shares: '400', monthsAgo: 48 }, { shares: '15', monthsAgo: 36 }];
+const HOLDINGS = [{ shares: '12', monthsAgo: 60 }, { shares: '60', monthsAgo: 48 }, { shares: '1500', monthsAgo: 36 }];
 
 /** A few example purchases in popular investments, so a first-time visitor sees a real result. */
 export function sampleEntries() {

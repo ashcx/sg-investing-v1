@@ -22,8 +22,10 @@ export function latestMonth(status) {
 export function initInputs(catalog) {
   if (inputs.from) return;
   const latest = latestMonth(catalog.status);
+  const earliest = monthOf(catalog.universe.map((s) => s.first_date).sort()[0]);
+  const tenYearsBack = shiftMonths(latest, -120);
   inputs.to = latest;
-  inputs.from = shiftMonths(latest, -120);
+  inputs.from = tenYearsBack > earliest ? tenYearsBack : earliest;
   const popular = POPULAR.find((p) => catalog.bySymbol.has(p.symbol));
   const first = popular?.symbol ?? catalog.universe[0]?.symbol;
   inputs.symbols = first ? [first] : [];
@@ -47,11 +49,6 @@ export function amountOf(text) {
   return value && value > 0n ? fromCents(value) : null;
 }
 
-/** Add the first monthly instalment to the optional starting amount (both are money the person typed). */
-export function addAmounts(a, b) {
-  return fromCents((cents(a) ?? 0n) + (cents(b) ?? 0n));
-}
-
 export function currentAmountText() {
   return inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount;
 }
@@ -62,8 +59,8 @@ export function validate(minSymbols = 1) {
   if (inputs.symbols.length < minSymbols) {
     errors.symbols = minSymbols > 1 ? 'Add at least two investments to compare.' : 'Choose an investment first.';
   }
-  const label = inputs.mode === 'monthly' ? 'monthly amount' : 'amount';
-  if (!amountOf(currentAmountText())) errors.amount = `Enter a ${label} above zero, for example 500.`;
+  const label = inputs.mode === 'monthly' ? 'a monthly amount' : 'an amount';
+  if (!amountOf(currentAmountText())) errors.amount = `Enter ${label} above zero, for example 500.`;
   if (inputs.mode === 'monthly' && inputs.startAmount.trim() !== '' && cents(inputs.startAmount) === null) {
     errors.startAmount = 'Enter a number such as 5000, or leave this empty.';
   }

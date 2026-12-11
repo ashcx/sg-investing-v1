@@ -41,7 +41,7 @@ const FAILURES = {
     };
   },
   insufficient_shares: (f) => ({
-    text: `You sold more ${f.symbol ?? 'shares'} than you owned${f.date ? ` on ${longDate(f.date)}` : ''}. `
+    text: `You sold more ${f.symbol ? shortNameOf(f.symbol) : 'shares'} than you owned${f.date ? ` on ${longDate(f.date)}` : ''}. `
       + 'Check the number of shares, or add the purchase that comes first.',
     action: null,
   }),
@@ -61,20 +61,16 @@ export function describeFailure(failure) {
 }
 
 const NOTES = {
-  start_adjusted: (n, result) => {
-    const date = n.date ?? result.start;
-    return {
-      text: `We only have ${shortNameOf(n.symbol)} prices from ${monthLabel(date)}, so your result starts then.`,
-      action: startFrom(n.symbol, date, `Use ${monthLabel(date)} as the start`),
-    };
-  },
-  end_adjusted: (n, result) => {
-    const date = n.date ?? result.end;
-    if (n.requestedEnd && daysBetween(date, n.requestedEnd) <= STALE_GAP_DAYS) return null;
-    return { text: `Our latest price is from ${longDate(date)}, so the result ends on that day.`, action: null };
+  start_adjusted: (n) => (n.requestedStart && monthOf(n.date) === monthOf(n.requestedStart) ? null : {
+    text: `We only have ${shortNameOf(n.symbol)} prices from ${monthLabel(n.date)}, so your result starts then.`,
+    action: startFrom(n.symbol, n.date, `Use ${monthLabel(n.date)} as the start`),
+  }),
+  end_adjusted: (n) => {
+    if (n.requestedEnd && daysBetween(n.date, n.requestedEnd) <= STALE_GAP_DAYS) return null;
+    return { text: `Our latest price is from ${longDate(n.date)}, so the result ends on that day.`, action: null };
   },
   fx_stale: (n) => ({
-    text: `Our exchange rate was a little out of date around ${n.date ? longDate(n.date) : 'then'}, `
+    text: `Our ${n.currency} exchange rate was a little out of date around ${longDate(n.date)}, `
       + 'so the numbers may be slightly off.',
     action: null,
   }),
@@ -85,12 +81,12 @@ const NOTES = {
 };
 
 /** Notes become a short list of { text, action }. Repeats and unimportant notes are dropped. */
-export function describeNotes(result, { requestedEnd } = {}) {
+export function describeNotes(result, { requestedStart, requestedEnd } = {}) {
   const seen = new Set();
   const out = [];
   for (const note of result.notes ?? []) {
     const make = NOTES[note.code];
-    const described = make?.({ ...note, requestedEnd }, result);
+    const described = make?.({ ...note, requestedStart, requestedEnd });
     if (described && !seen.has(described.text)) {
       seen.add(described.text);
       out.push(described);

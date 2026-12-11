@@ -1,4 +1,4 @@
-import { parseEvents, parseFx, parsePrices } from './parse.js';
+import { parseEvents, parseFx, parsePrices } from '../engine/index.js';
 
 const DATA_URL = new URL('../data/', import.meta.url);
 
@@ -37,9 +37,15 @@ function fetchText(path, subject) {
   return files.get(path);
 }
 
-function parseOrFail(parse, text, subject) {
+/** Run an engine parser (which returns { ok, value } or a Failure) and unwrap it, or fail with a DataLoadError. */
+function parsed(result, subject) {
+  if (!result.ok) throw new DataLoadError(subject, new Error(result.message));
+  return result.value;
+}
+
+function parseJson(text, subject) {
   try {
-    return parse(text);
+    return JSON.parse(text);
   } catch (error) {
     throw new DataLoadError(subject, error);
   }
@@ -57,7 +63,14 @@ function retryable(cache, key, load) {
 
 async function readJson(path, subject) {
   const text = await fetchText(path, subject);
-  return parseOrFail(JSON.parse, text, subject);
+  return parseJson(text, subject);
+}
+
+function usable(universe, status) {
+  const text = (value) => typeof value === 'string' && value !== '';
+  return Array.isArray(universe) && universe.length > 0
+    && universe.every((s) => s && text(s.symbol) && text(s.name) && text(s.currency) && text(s.first_date))
+    && status && text(status.last_price_date) && text(status.generated_at);
 }
 
 /** Load the list of investments and the status. Call again after a failure to retry. */
@@ -66,6 +79,7 @@ export function loadCatalog() {
     readJson('universe.json', 'the list of investments'),
     readJson('status.json', 'the latest prices'),
   ]).then(([universe, status]) => {
+    if (!usable(universe, status)) throw new DataLoadError('the list of investments', new Error('unexpected shape'));
     catalog.universe = universe;
     catalog.status = status;
     catalog.bySymbol = new Map(universe.map((s) => [s.symbol, s]));
@@ -81,7 +95,7 @@ function loadFx(currency) {
   if (currency === 'SGD') return Promise.resolve();
   return retryable(fxLoads, currency, async () => {
     const subject = `${currency} exchange rates`;
-    market.fx.set(currency, parseOrFail(parseFx, await fetchText(`fx/${currency}.csv`, subject), subject));
+    market.fx.set(currency, parsed(parseFx(await fetchText(`fx/${currency}.csv`, subject), currency), subject));
   });
 }
 
@@ -94,8 +108,8 @@ function loadSecurity(security) {
     ]);
     market.securities.set(symbol, {
       security,
-      prices: parseOrFail(parsePrices, prices, symbol),
-      events: parseOrFail(parseEvents, events, symbol),
+      prices: parsed(parsePrices(prices, symbol), symbol),
+      events: parsed(parseEvents(events, symbol), symbol),
     });
   });
 }

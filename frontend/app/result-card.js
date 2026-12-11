@@ -1,24 +1,12 @@
 import { lineChart } from './chart.js';
 import { catalog } from './data.js';
-import { endDate } from './calc.js';
+import { endDate, startDate } from './calc.js';
 import { h } from './dom.js';
 import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeNotes } from './messages.js';
 import { nameOf } from './names.js';
 import { amountOf, inputs } from './state.js';
 import { hint, noteList } from './ui.js';
-
-/** How many separate times money went in: the number of upward steps in "money put in". */
-function countInvestments(series) {
-  let count = 0;
-  let before = 0;
-  for (const point of series) {
-    const now = Number(point.investedSgd);
-    if (now > before) count += 1;
-    before = now;
-  }
-  return count;
-}
 
 function headline(symbol, result) {
   const name = nameOf(symbol);
@@ -63,7 +51,7 @@ function facts(symbol, result) {
       'The biggest drop from a high point. Dips like this are normal.'),
   ];
   if (inputs.mode === 'monthly') {
-    items.push(fact('Times you invested', String(countInvestments(result.series)), 'one purchase each month'));
+    items.push(fact('Times you invested', String(result.buys), 'one purchase each month'));
   }
   return h('dl', { class: 'facts' }, items);
 }
@@ -96,6 +84,6 @@ export function renderResult({ symbol, result, onAction }) {
     summary: `Chart of what ${nameOf(symbol)} would be worth, from ${sgd(result.investedSgd)} put in to ${sgd(result.valueSgd)} on ${longDate(result.end)}.`,
   });
   return h('div', { class: 'result' },
-    noteList(describeNotes(result, { requestedEnd: endDate() }), onAction),
+    noteList(describeNotes(result, { requestedStart: startDate(), requestedEnd: endDate() }), onAction),
     headline(symbol, result), gainLine(result), chart, facts(symbol, result), assumptions(symbol));
 }

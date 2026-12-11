@@ -1,0 +1,22 @@
+import { VIEWS, WIDTHS, expect, expectNoSeriousViolations, showState, test } from './support.mjs';
+
+for (const [device, width] of Object.entries(WIDTHS)) {
+  for (const view of VIEWS) {
+    for (const state of view === 'about' ? ['result'] : ['empty', 'result']) {
+      test(`${view} (${state}, ${device}) has no serious accessibility problems`, async ({ page, app }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await showState(page, app, view, state);
+        await expectNoSeriousViolations(page);
+      });
+    }
+  }
+}
+
+test('the page has one main heading per view and a labelled main landmark', async ({ page, app }) => {
+  for (const view of VIEWS) {
+    await app.open(view);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('main')).toBeVisible();
+    await expect(page.getByRole('link', { current: 'page' })).toHaveCount(1);
+  }
+});

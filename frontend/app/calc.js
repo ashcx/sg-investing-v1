@@ -1,7 +1,7 @@
-import { runLedger, runPlan } from '../engine/index.js';
+import { replay, simulate as runPlan } from '../engine/index.js';
 import { catalog, ensureMarket } from './data.js';
 import { lastDayOfMonth, monthOf } from './dates.js';
-import { addAmounts, amountOf, inputs } from './state.js';
+import { amountOf, inputs } from './state.js';
 
 const BROKEN = { ok: false, code: 'invalid_input', message: 'The calculation could not run.' };
 
@@ -20,14 +20,16 @@ export function endDate() {
   return inputs.to >= monthOf(latest) ? latest : lastDayOfMonth(inputs.to);
 }
 
-export function planFor(symbol, start = `${inputs.from}-01`) {
+export const startDate = () => `${inputs.from}-01`;
+
+export function planFor(symbol, start = startDate()) {
   const amount = amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount);
   if (inputs.mode === 'once') return { symbol, start, end: endDate(), initialSgd: amount };
   return {
     symbol,
     start,
     end: endDate(),
-    initialSgd: addAmounts(amount, inputs.startAmount),
+    initialSgd: amountOf(inputs.startAmount) ?? '0',
     recurring: { amountSgd: amount, every: 'month' },
   };
 }
@@ -76,7 +78,7 @@ export async function evaluatePortfolio(entries) {
     ...(e.fees ? { fees: e.fees } : {}),
   }));
   trades.sort((a, b) => a.date.localeCompare(b.date) || (a.side === b.side ? 0 : a.side === 'buy' ? -1 : 1));
-  return safely(() => runLedger(market, trades, {
+  return safely(() => replay(market, trades, {
     end: catalog.status.last_price_date,
     reinvestDividends: false,
     applyWithholding: true,
