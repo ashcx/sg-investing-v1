@@ -1,7 +1,7 @@
 ---
 sprint: 16
 name: real-dataset-and-freshness
-status: not-started
+status: in-progress
 tier: L
 detail: full
 depends_on: [15]
@@ -16,9 +16,9 @@ A fresh real dataset for the curated universe exists on a remote `data` branch i
 
 ## Entry criteria
 
-- [ ] Sprint 15 verified on the integrated branch, including the frozen provider-convention tolerance, serving layout, `.venv` bootstrap, and ported verify skill.
-- [ ] The December dataset snapshot (1,217 published, 72 excluded, `last_price_date` 2026-12-04) is available read-only at `/home/user/sgi-wt/dataset` as the refresh base.
-- [ ] Baseline recorded: pre-refresh `status.json` values and the pre-fix check-data failure counts saved as evidence.
+- [x] Sprint 15 verified on the integrated branch, including the frozen provider-convention tolerance, serving layout, `.venv` bootstrap, and ported verify skill.
+- [x] The December dataset snapshot (1,217 published, 72 excluded, `last_price_date` 2026-12-04) is available read-only at `/home/user/sgi-wt/dataset` as the refresh base.
+- [x] Baseline recorded: pre-refresh `status.json` values and the pre-fix check-data failure counts saved as evidence.
 
 ## Depends on
 
@@ -77,3 +77,6 @@ Dataset snapshot: `/home/user/sgi-wt/dataset/status.json` (2026-12-04, stale). P
 ### 2026-12-11 — Planning
 
 Tier L because the sprint publishes the canonical dataset contract and touches scheduled automation. User decision applied: automatic weekday publishing after checks, warm-cache-only offline documented. Interrogation fixes applied: venv bootstrap via Sprint 15, scratch-clone pipeline proof instead of impossible pre-cutover dispatch, exclusion cap, built-site serve command with a fixture-proof count assertion.
+
+### 2026-12-11 — Start, bootstrap, and baseline (done)
+Status: in-progress set in sprint frontmatter and TODO.md row before any task. Bootstrap: `python3 -m venv .venv` then `.venv/bin/pip install -e ".[dev,market-data]"` exit 0 on Python 3.12.3; pip warns sg-investing 2.0.0 does not provide extra `market-data` (same recorded defect as Sprint 15 T0, no pyproject edit in this task), dev extra plus main yfinance dependencies installed. Key versions: yfinance 1.8.0, pytest 9.2.0, ruff 0.17.7, pandas 3.1.2, numpy 2.5.5; full freeze in `docs/sprint-evidence/sprint-16/pip-freeze.txt`, install log in `bootstrap-pip.txt`. Node: `npm ci` exit 0 (85 packages, node v22.23.2); `.venv/` and `node_modules` are gitignored. Baseline: December `status.json` is generated_at 2026-12-06T16:27:37Z, last_price_date 2026-12-04, 1217 securities, 72 excluded. Pre-refresh check-data on the built site from that snapshot reports 1217 securities, 1217 total-return checks, 62 failures, exit 1 (`docs/sprint-evidence/sprint-16/baseline.txt`); the direct canonical-layout run in the same file (1217 missing files) is the wrong surface, since canonical prices are per-year directories that `build-site` concatenates. Entry criteria ticked with that evidence. Next: S16-T1 live update into scratch.
