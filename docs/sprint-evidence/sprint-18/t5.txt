@@ -1,0 +1,30 @@
+S18-T5 Verify hybrid journeys — 2026-12-11
+
+BLOCKED-HARNESS (browser-pane): this session exposes no built-in-browser or
+Claude-in-Chrome tools (no mcp browser toolset in the tool list), so the
+project verify skill's browser journeys could not be driven through browser
+tools. Per the sprint brief this is recorded as BLOCKED-HARNESS, and the npm
+Playwright e2e specs (real Chromium against the fixture-served app) are used as
+INTERIM evidence, labelled as such. They prove the rendered behaviour; they are
+not relabelled as a browser-pane verify journey. The coordinator may accept
+them as interim or re-drive with browser tools.
+
+Doctor (Verify command): ./.claude/skills/verify/launch.sh 4173 -> ready,
+pid recorded in .audit/verify/server.pid, killed after the run.
+./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/ -> exit 0
+PASS page / PASS status last_price_date 2026-12-04, 10 securities / PASS universe 10 / PASS freshness.
+
+Interim e2e proof (exact commands):
+- npx playwright test tests/e2e/hybrid.spec.mjs -> 8 passed:
+  what-if pending retention (Previous label + inputs, clears on success),
+  what-if failed-load retention beside plain error + Retry replaces,
+  compare pending retention, what-if exact 2019-03-15 = engine golden +
+  month/year/exact synced, compare exact 2020-03-16 headline + row golden,
+  month-after-exact resets From to day 01, portfolio failed recompute keeps
+  previous holdings beside "You sold more Apple than you owned" with stored
+  list unmutated, About kept-simple copy assertions.
+- Earlier in-sprint runs: hybrid+what-if+compare 18 passed (T2), portfolio 20 passed (T3).
+
+Journey files extended: .claude/skills/verify/features/what-if.md (hybrid
+section), compare.md (new), portfolio.md (hybrid retention section), each
+labelling the e2e evidence interim.
