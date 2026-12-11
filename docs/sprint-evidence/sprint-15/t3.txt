@@ -59,7 +59,7 @@ Running 49 tests using 2 workers
   ✓  49 [chromium] › tests/e2e/what-if.spec.mjs:112:1 › the whole site explains itself when the investment list cannot be loaded (321ms)
 
 
-  1) [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, phone) has no serious accessibility problems 
+  1) [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, phone) has no serious accessibility problems
 
     Error: expect(locator).toBeVisible() failed
 
@@ -95,7 +95,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  2) [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, desktop) has no serious accessibility problems 
+  2) [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, desktop) has no serious accessibility problems
 
     Error: expect(locator).toBeVisible() failed
 
@@ -131,7 +131,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  3) [chromium] › tests/e2e/accessibility.spec.mjs:15:1 › the page has one main heading per view and a labelled main landmark 
+  3) [chromium] › tests/e2e/accessibility.spec.mjs:15:1 › the page has one main heading per view and a labelled main landmark
 
     Error: expect(locator).toHaveCount(expected) failed
 
@@ -166,7 +166,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  4) [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing 
+  4) [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing
 
     Error: expect(locator).toHaveAttribute(expected) failed
 
@@ -201,7 +201,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  5) [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 360px screen with and without a result 
+  5) [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 360px screen with and without a result
 
     Error: expect(locator).toBeVisible() failed
 
@@ -237,7 +237,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  6) [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 360px screen with and without a result 
+  6) [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 360px screen with and without a result
 
     Error: expect(locator).toBeVisible() failed
 
@@ -273,7 +273,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  7) [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 360px screen with and without a result 
+  7) [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 360px screen with and without a result
 
     Error: expect(locator).toBeVisible() failed
 
@@ -309,7 +309,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  8) [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result 
+  8) [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result
 
     Error: expect(locator).toBeVisible() failed
 
@@ -345,7 +345,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  9) [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result 
+  9) [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result
 
     Error: expect(locator).toBeVisible() failed
 
@@ -381,7 +381,7 @@ Running 49 tests using 2 workers
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  10) [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result 
+  10) [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result
 
     Error: expect(locator).toBeVisible() failed
 
@@ -418,16 +418,16 @@ Running 49 tests using 2 workers
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   10 failed
-    [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, phone) has no serious accessibility problems 
-    [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, desktop) has no serious accessibility problems 
-    [chromium] › tests/e2e/accessibility.spec.mjs:15:1 › the page has one main heading per view and a labelled main landmark 
-    [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing 
-    [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 360px screen with and without a result 
-    [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 360px screen with and without a result 
-    [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 360px screen with and without a result 
-    [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result 
-    [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result 
-    [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result 
+    [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, phone) has no serious accessibility problems
+    [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, desktop) has no serious accessibility problems
+    [chromium] › tests/e2e/accessibility.spec.mjs:15:1 › the page has one main heading per view and a labelled main landmark
+    [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing
+    [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 360px screen with and without a result
+    [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 360px screen with and without a result
+    [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 360px screen with and without a result
+    [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result
+    [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result
+    [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result
   39 passed (2.9m)
 exit:1
 

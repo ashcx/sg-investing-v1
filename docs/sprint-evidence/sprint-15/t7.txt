@@ -1,0 +1,17 @@
+S15-T7 push lanes and open stack PRs 2026-12-11T13:41:10+08:00
+baseline: remote had only 01-subtract, 02-scaffold, integrated; no open PRs for 03/04/05/06/integrated. Lane heads container: 03-data 1fa0522, 04-engine 52ab67c, 05-ui 6d3f001, 06-ops 219c8a0 (pushed unchanged, no history rewritten).
+pushed: redesign/03-data, redesign/04-engine, redesign/05-ui, redesign/06-ops (06 provenance only, no PR per T4 fold).
+PRs:
+#17 redesign/integrated -> main https://github.com/ashcx/sg-investing-v1/pull/17
+#16 redesign/04-engine -> redesign/03-data https://github.com/ashcx/sg-investing-v1/pull/16
+#15 redesign/03-data -> redesign/02-scaffold https://github.com/ashcx/sg-investing-v1/pull/15
+CI at dc1e733 (observed):
+PR 15:
+[{"conclusion":"SUCCESS","name":"python","status":"COMPLETED"},{"conclusion":"FAILURE","name":"javascript","status":"COMPLETED"}]
+PR 16:
+[{"conclusion":"SUCCESS","name":"python","status":"COMPLETED"},{"conclusion":"FAILURE","name":"javascript","status":"COMPLETED"}]
+PR 17:
+[{"conclusion":"SUCCESS","name":"python","status":"COMPLETED"},{"conclusion":"SUCCESS","name":"javascript","status":"COMPLETED"},{"conclusion":"SUCCESS","name":"workflows","status":"COMPLETED"}]
+Lane failures root cause (exact): PR15 javascript npm test: Could not find 'tests/engine/' (scaffold script, engine tests arrive with 04 lane); PR16 javascript e2e: Error: No tests found (Playwright, tests/e2e arrives with ui lane), npm test passed in that job. Python SUCCESS on both. PR17 all SUCCESS (python, javascript incl e2e, workflows actionlint). Comments recording this posted on PR15/PR16. Lane branches were not modified (owner writes integrated only; no history rewritten).
+Verify command output:
+[{"baseRefName":"main","headRefName":"redesign/integrated"},{"baseRefName":"redesign/03-data","headRefName":"redesign/04-engine"},{"baseRefName":"redesign/02-scaffold","headRefName":"redesign/03-data"}]

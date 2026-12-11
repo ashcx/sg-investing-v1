@@ -8,7 +8,7 @@ Every sprint is verified through the project `verify` skill on the real surface.
 
 | Sprint | Outcome | Status | PR |
 | --- | --- | --- | --- |
-| 15 | Integrated redesign candidate boots and passes fixture gates | in-progress | |
+| 15 | Integrated redesign candidate boots and passes fixture gates | in-progress | https://github.com/ashcx/sg-investing-v1/pull/17 |
 | 16 | Real dataset refreshed, checked, and published to the data branch | not-started | |
 | 17 | Portfolio core-plus-safety: cash-flow types, import preview, migration | not-started | |
 | 18 | Hybrid interaction: previous-state protection and exact dates | not-started | |

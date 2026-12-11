@@ -1,0 +1,65 @@
+deslop/no-comments pass 2026-12-11T13:34:23+08:00
+Scope: owner-authored integrated commits after 6d3f001, excluding merge commits and verbatim lane recoveries (ui dirty tree T1, engine tip T2 merge, ops cherry-pick T4 are lane-authored and reviewed as-is).
+Owner code files: frontend/app/combobox.js (nextIndex helper, T3), eslint.config.js (.venv ignore, T1), tests/e2e/support.mjs, tests/e2e/accessibility.spec.mjs, tests/e2e/keyboard.spec.mjs (T3 harness fixes), .claude/skills/verify/doctor.sh + launch.sh (T6 port).
+--- git diff --check 6d3f001..HEAD (whitespace/conflict markers) ---
+docs/sprint-evidence/sprint-15/t3.txt:62: trailing whitespace.
++  1) [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, phone) has no serious accessibility problems
+docs/sprint-evidence/sprint-15/t3.txt:98: trailing whitespace.
++  2) [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, desktop) has no serious accessibility problems
+docs/sprint-evidence/sprint-15/t3.txt:134: trailing whitespace.
++  3) [chromium] › tests/e2e/accessibility.spec.mjs:15:1 › the page has one main heading per view and a labelled main landmark
+docs/sprint-evidence/sprint-15/t3.txt:169: trailing whitespace.
++  4) [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing
+docs/sprint-evidence/sprint-15/t3.txt:204: trailing whitespace.
++  5) [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 360px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:240: trailing whitespace.
++  6) [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 360px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:276: trailing whitespace.
++  7) [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 360px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:312: trailing whitespace.
++  8) [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:348: trailing whitespace.
++  9) [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:384: trailing whitespace.
++  10) [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:421: trailing whitespace.
++    [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, phone) has no serious accessibility problems
+docs/sprint-evidence/sprint-15/t3.txt:422: trailing whitespace.
++    [chromium] › tests/e2e/accessibility.spec.mjs:6:7 › portfolio (empty, desktop) has no serious accessibility problems
+docs/sprint-evidence/sprint-15/t3.txt:423: trailing whitespace.
++    [chromium] › tests/e2e/accessibility.spec.mjs:15:1 › the page has one main heading per view and a labelled main landmark
+docs/sprint-evidence/sprint-15/t3.txt:424: trailing whitespace.
++    [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing
+docs/sprint-evidence/sprint-15/t3.txt:425: trailing whitespace.
++    [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 360px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:426: trailing whitespace.
++    [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 360px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:427: trailing whitespace.
++    [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 360px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:428: trailing whitespace.
++    [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:429: trailing whitespace.
++    [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result
+docs/sprint-evidence/sprint-15/t3.txt:430: trailing whitespace.
++    [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result
+diff-check exit:2
+--- added // or /* comment lines in owner JS edits ---
+(empty above = none in owner JS edits)
+--- shell helpers ---
+doctor.sh/launch.sh carry 4-line usage headers (exit contract, freshness-is-warning) ported from legacy skill; inline get/py comments ported verbatim from legacy doctor. No other added code comments.
+--- slop markers TODO/FIXME/console.log/debugger in 6d3f001..HEAD ---
+(empty above = none)
+--- lint + node test at HEAD ---
+
+> lint
+> eslint .
+
+ℹ tests 68
+ℹ suites 16
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1264.688771
+verdict: deslop pass (no slop markers; only diff-check hits were trailing spaces in verbatim evidence logs, stripped in T7; lint+tests green); no-comments pass for owner edits (no added explanatory comments in JS; shell usage headers retained as script contract and disclosed here).
