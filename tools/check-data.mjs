@@ -3,12 +3,12 @@
 // Prints one summary line, then one line per failure; exits 1 when any check fails.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseEvents, parseFx, parsePrices, replay } from '../frontend/engine/index.js';
+import { adjustedCloseReturn, parseEvents, parseFx, parsePrices } from '../frontend/engine/index.js';
 
 const MAX_GAP_DAYS = 30;
-const MAX_MOVE = 0.4;
+const SPLIT_DAY_BAND = 1.7;
 const MAX_STALE_TRADING_DAYS = 5;
-const RETURN_TOLERANCE = 0.02;
+const RETURN_TOLERANCE = 0.005;
 
 const dayNumber = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
 
@@ -25,16 +25,21 @@ function readText(dir, ...parts) {
   return existsSync(path) ? readFileSync(path, 'utf8') : undefined;
 }
 
+function splitFactorBetween(splits, before, after) {
+  return splits.filter((s) => s.date > before && s.date <= after).reduce((factor, s) => factor * Number(s.value), 1);
+}
+
 function seriesProblems(security, prices, events) {
   const problems = [];
-  const splitDays = new Set(events.filter((e) => e.type === 'split').map((e) => e.date));
+  const splits = events.filter((e) => e.type === 'split');
   const { dates, closes } = prices;
   for (let i = 1; i < dates.length; i++) {
     const gap = dayNumber(dates[i]) - dayNumber(dates[i - 1]);
     if (gap > MAX_GAP_DAYS) problems.push(`${gap}-day gap in prices before ${dates[i]}`);
-    const move = Number(closes[i]) / Number(closes[i - 1]) - 1;
-    if (Math.abs(move) > MAX_MOVE && !splitDays.has(dates[i])) {
-      problems.push(`unexplained ${(move * 100).toFixed(1)}% move on ${dates[i]}`);
+    const factor = splitFactorBetween(splits, dates[i - 1], dates[i]);
+    const moved = (Number(closes[i]) / Number(closes[i - 1])) * factor;
+    if (factor !== 1 && (moved > SPLIT_DAY_BAND || moved < 1 / SPLIT_DAY_BAND)) {
+      problems.push(`split of ${factor} on ${dates[i]} is not reflected in the prices`);
     }
   }
   if (dates[0] !== security.first_date || dates.at(-1) !== security.last_date) {
@@ -44,20 +49,20 @@ function seriesProblems(security, prices, events) {
   return problems;
 }
 
-/** One buy on check.from, dividends reinvested, no withholding, valued on check.to, in native currency. */
-function totalReturnProblem(security, prices, events) {
+/** The provider's adjusted-close return over the published window against the engine's (section 2.6). */
+function totalReturnProblems(security, prices, events) {
   const { check } = security;
-  const market = {
-    securities: new Map([[security.symbol, { security: { ...security, currency: 'SGD' }, prices, events }]]),
-    fx: new Map(),
-  };
-  const trade = { date: check.from, symbol: security.symbol, side: 'buy', amountSgd: '10000' };
-  const result = replay(market, [trade], { end: check.to, reinvestDividends: true, applyWithholding: false });
-  if (!result.ok) return `total-return replay failed: ${result.code}`;
+  if (check.from !== security.first_date || check.to !== security.last_date) {
+    return [`check window ${check.from} to ${check.to} is not the published window ` +
+      `${security.first_date} to ${security.last_date}`];
+  }
+  const market = { securities: new Map([[security.symbol, { security, prices, events }]]), fx: new Map() };
+  const result = adjustedCloseReturn(market, security.symbol, check.from, check.to);
+  if (!result.ok) return [`total-return check failed: ${result.code}: ${result.message}`];
   const engine = 1 + Number(result.totalReturn);
   const provider = 1 + Number(check.provider_total_return);
-  if (Math.abs(engine - provider) <= RETURN_TOLERANCE * provider) return null;
-  return `total return ${result.totalReturn} differs from provider ${check.provider_total_return} by more than 2%`;
+  if (Math.abs(engine - provider) <= RETURN_TOLERANCE * provider) return [];
+  return [`total return ${result.totalReturn} differs from provider ${check.provider_total_return} by more than 0.5%`];
 }
 
 function checkSecurity(dir, security, status, fxProblems) {
@@ -74,8 +79,7 @@ function checkSecurity(dir, security, status, fxProblems) {
   }
   if (security.currency !== 'SGD' && fxProblems.has(security.currency)) problems.push(fxProblems.get(security.currency));
   if (security.check === null || security.check === undefined) return { problems, skipped: true };
-  const returnProblem = totalReturnProblem(security, prices.value, events.value);
-  if (returnProblem) problems.push(returnProblem);
+  problems.push(...totalReturnProblems(security, prices.value, events.value));
   return { problems, checked: true };
 }
 

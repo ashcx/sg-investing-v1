@@ -1,7 +1,8 @@
 """Seeded scenario generator for the engine-versus-oracle differential test.
 
 `generate(dataset_dir, seed, count)` returns `count` scenarios, each
-{"family", "kind": "replay"|"simulate", "trades"|"plan", "options"?}, drawn against the
+{"family", "kind": "replay"|"simulate"|"adjusted", "trades"|"plan"|"symbol"+"from"+"to",
+"options"?}, drawn against the
 securities and date ranges of a serving-layout dataset.
 """
 
@@ -148,6 +149,28 @@ def mixed_ledger(draw: Draw) -> Scenario:
     return ledger(draw, 0.5)
 
 
+ADJUSTED_BREAKS: list[tuple[str, object]] = [
+    ("symbol", "ZZZ.UNKNOWN"),
+    ("symbol", 7),
+    ("from", "2021-02-29"),
+    ("to", "20210301"),
+    ("from", "2099-01-01"),
+    ("to", "1990-01-01"),
+    ("from", None),
+]
+
+
+def adjusted(draw: Draw) -> Scenario:
+    listing = draw.listing()
+    start = draw.day(listing, before=60)
+    end = draw.later(start, draw.rng.choice([5, 40, 400, 1500]))
+    scenario: Scenario = {"kind": "adjusted", "symbol": listing.symbol, "from": start, "to": end}
+    if draw.rng.random() < 0.15:
+        key, value = draw.rng.choice(ADJUSTED_BREAKS)
+        scenario[key] = value
+    return scenario
+
+
 def _break_plan(draw: Draw) -> Scenario:
     scenario = draw.rng.choice([one_time, recurring])(draw)
     plan = dict(scenario["plan"])
@@ -223,6 +246,7 @@ FAMILIES: list[tuple[str, int, Callable[[Draw], Scenario]]] = [
     ("explicit_ledger", 3, explicit_ledger),
     ("mixed_ledger", 2, mixed_ledger),
     ("adversarial", 3, adversarial),
+    ("adjusted_return", 3, adjusted),
 ]
 
 
