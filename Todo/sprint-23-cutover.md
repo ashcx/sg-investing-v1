@@ -5,7 +5,7 @@ status: in-progress
 tier: L
 detail: full
 depends_on: [15, 16, 17, 18, 19, 20, 21, 22]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/27"
 ---
 
 # Sprint 23 — Cutover: redesign lands on main and serves production
@@ -115,3 +115,7 @@ T5 and T6 stay unticked. Both start only after the user lands the stack, and no 
 ### /bro
 
 Your old portfolio list is not lost when the new site takes over. The first time you open My portfolio, the site notices the old list in this browser and offers to copy it over once. Entries the site can name arrive with the same totals as typing them in yourself. Anything it cannot name is listed as skipped with the reason, never silently dropped. Saying not now is remembered, the old list itself is never changed, and the manual import button stays if you change your mind. Everything else in this sprint is the landing paperwork: the exact merge order for you to land the stack yourself, proof that the old publishing machinery is deleted, and a rehearsed rollback in a scratch copy. Merging and publishing stay your action. The new site goes live only when you land it.
+
+### 2026-12-12 — Sprint 23 PR opened
+
+PR #27 stacked on `redesign/sprint-22`: https://github.com/ashcx/sg-investing-v1/pull/27. Landing step 13 retargets it to `main` after PR #24 lands. Status stays in-progress. Not verified, not merged.
