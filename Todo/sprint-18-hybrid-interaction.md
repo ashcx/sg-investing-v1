@@ -5,7 +5,7 @@ status: in-progress
 tier: L
 detail: full
 depends_on: [15, 17]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/20"
 ---
 
 # Sprint 18 — Hybrid interaction: previous-state protection and exact dates
@@ -62,7 +62,7 @@ Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-18/deslop.txt`. (Author audit, labelled: nested reviewer spawn refused.)
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-18/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: interaction lane, exact-date lane, and regression lane against Sprint 17 behaviour each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on Sprint 17, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] PR opened ready stacked on Sprint 17, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -107,3 +107,5 @@ Doctor exits 0 on the fixture-served app. No browser-pane tools are exposed in t
 Checks: lint pass, npm test 113 pass, pytest 92 pass, e2e 68 pass (`docs/sprint-evidence/sprint-18/checks.txt`). Engine and src diff is zero lines, so plan shapes, hash routes and frozen totals are unchanged. Deslop/no-comments ran as a labelled author audit after the nested reviewer spawn was refused (depth limit); it removed dead legacy-date tolerance and restating comments, then everything was re-run green (`docs/sprint-evidence/sprint-18/deslop.txt`). Interrogate and swarm boxes are deliberately not ticked; the coordinator gates.
 
 /bro: Imagine you change your mind halfway through typing. Before, the screen would quietly swap your old answer for a loading spinner, or wipe it away entirely if something went wrong, so you could lose the numbers you were just reading with no sign they were out of date. Now the app keeps your last good answer on screen while it works out the new one, clearly marked "Previous result" with the choices behind it, and if the update fails the old answer stays put next to a plain explanation of what went wrong. You can also type an exact start day like 15 March 2019 instead of only picking a month, and the month picker updates to match. Nothing about the maths changed, and the same simple assumptions (monthly investing only, up to four comparisons, Singapore dollars only, fees only as entered) are now spelled out on the About page.
+
+PR: https://github.com/ashcx/sg-investing-v1/pull/20 (ready, base `redesign/sprint-17`). CI observed green at head 44570f2b: javascript pass, python pass, workflows pass (run 48770380634). Status remains in-progress pending the coordinator interrogate/swarm gate; not set verified.
