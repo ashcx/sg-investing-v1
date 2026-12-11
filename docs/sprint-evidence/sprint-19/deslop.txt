@@ -1,0 +1,20 @@
+Sprint 19 deslop + no-comments audit (labelled author audit)
+Nested reviewer spawn refused at dispatch: "Subagent depth limit reached (1). Increase experimental.subagent_depth to allow nested subagents." The comment-sicko pass therefore ran as an author audit by the sprint owner, not an independent review. Independent review stays with the coordinator interrogate/swarm gate.
+
+Scope: git diff 55cb03a5..HEAD over src/, frontend/, tests/ (evidence and sprint prose excluded).
+
+Comment inventory (added by this diff):
+- frontend/app/search.js coverageLines docstring: KEEP. States the no-new-network data-source constraint from the sprint shape, matching the existing docstring style on searchSecurities in the same file.
+- src/sg_investing/models.py Meta docstring extension: KEEP. Records the boundary invariant that isin is cleaned at the provider boundary, which the type alone does not show. Same style as the existing currency note in that docstring.
+- docs/sprint-evidence/sprint-19/probe_isin.py module docstring: KEEP. Evidence script method record (sample, sources, reliability rule, reverse-probe sources) so the probe reruns identically.
+- probe_isin.py "# ruff: noqa: T201" (file level): KEEP. The script output is its purpose; scoped to the evidence script only.
+- probe_isin.py "# noqa: BLE001" on the per-symbol probe catch: KEEP, scoped. A probe must record a provider failure per symbol instead of dying; shipped pipeline code keeps its existing narrow handling.
+
+Deslop findings:
+- No new any casts, try/catch blocks, or lint suppressions in shipped code.
+- Defensive checks added only at boundaries (provider metadata cleaning, dataset file reading, engine universe parsing), consistent with the surrounding parsers. No belt-and-suspenders added inside trusted paths.
+- comboInput, emptyNode and previewChildren were extracted to top-level builders in combobox.js to satisfy the max-lines lint while adding the preview; they match the pre-existing optionNode builder style in the same file.
+- The JS isIsin check duplicates the Python Luhn rule deliberately: the architecture requires the engine and the Python oracle to implement the contract independently.
+- One misleading e2e test title found and fixed during T3 (withholding wording).
+
+Result: pass with 0 deletions and 0 code edits. No behaviour changed by this audit, so checks.txt at the same head stands (lint, 114 engine tests, pytest, ruff, 82 e2e, check-data all exit 0).

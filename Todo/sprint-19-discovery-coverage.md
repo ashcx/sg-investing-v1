@@ -50,8 +50,8 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass, exact result recorded in `docs/sprint-evidence/sprint-19/checks.txt`.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass, exact result recorded in `docs/sprint-evidence/sprint-19/checks.txt`.
 - [ ] Real surface driven: verify-skill explore journey on the integrated app, captures saved and named in the Log.
 - [ ] Contracts preserved: serving-layout change is additive (`isin` nullable), verified by fixture totals unchanged, old serving files without `isin` still parsing, and differential suites green.
 - [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-19/deslop.txt`.
@@ -114,3 +114,9 @@ What changed: `.claude/skills/verify/features/explore.md` records the discovery 
 Harness verdict: BLOCKED-HARNESS. No browser tools resolve in this driver session (catalog searches for browser and navigation tools returned no items), so the browser-pane journey was not driven and is not claimed. Interim evidence, labelled as such in `docs/sprint-evidence/sprint-19/t4.txt`: the verify-skill launcher started the fixture-served app and `doctor.sh` exited 0 (page, status and universe PASS for 10 fixture securities), and the Playwright discovery spec passed all 9 tests driving the same steps in Chromium. The coordinator gate can rerun the browser journey where browser tools resolve.
 
 Next: exit checks, deslop and no-comments audits, PR.
+
+### 2026-12-11 — Exit checks and audits (owner, pre-gate)
+
+Full check set at the code-ready head recorded in `docs/sprint-evidence/sprint-19/checks.txt`: lint, 114 engine tests, pytest, ruff check, ruff format check, 82 e2e tests, and check-data on the fixture dataset (10 securities, 0 failures) all exit 0. Deslop and no-comments ran as a labelled author audit because the nested reviewer spawn was refused (depth limit); record in `deslop.txt`, 0 deletions, 0 code edits. The contracts, interrogate and swarm exit boxes stay unticked for the coordinator gate, as does the verified status. The real-surface box stays unticked at owner level: the explore journey is proved by doctor exit 0 plus Chromium e2e as labelled interim evidence under BLOCKED-HARNESS (T4), pending a browser-pane run where browser tools resolve.
+
+/bro: You can now find an investment by typing its ISIN, not just its ticker or name, on the investments our data actually carries an ISIN for. I checked our data provider carefully first and it does not hand us ISINs at all today, so I only recorded the three ISINs I could verify against the provider itself (QQQ, Apple and the S&P 500 ETF in the test data) and left everything else blank rather than guessing codes. When you search, results now show the ISIN when we have one, and if nothing matches the page tells you plainly that some investments have no ISIN on file and offers a one-click reset back to the popular picks. While you browse results, before you commit to a choice, a small preview shows how far back the price history goes, whether our total-return check is on file for it, how much dividend tax is taken, and whether it pays dividends out or rolls them up. Older data files without ISINs still work exactly as before.
