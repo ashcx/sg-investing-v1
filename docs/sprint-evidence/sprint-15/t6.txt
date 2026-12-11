@@ -1,0 +1,18 @@
+S15-T6 port verify skill + What-if journey (real browser, tools.browser.*)
+Baseline: .claude/skills/verify/doctor.sh missing on integrated branch (legacy skill on skill/verify @12192eb written for main packs/worker/#simulator).
+Ported: .claude/skills/verify/SKILL.md, doctor.sh (status.json last_price_date + published count vs universe.json count), launch.sh (fixture dataset, port 4173, base /sg-investing-v1/), features/what-if.md (QQQ once golden below).
+Doctor:
+PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-04, published securities 10
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+doctor exit:0
+Journey (fresh tab, tools.browser.tabs.open http://127.0.0.1:4173/sg-investing-v1/#what-if):
+- Click Nasdaq 100 popular button, set From year 2019, From month 03.
+- Amount clearing trap (recorded failure path): browser fill appended to prefilled 10,000 -> headline "S$10,005,000 put into Invesco QQQ Trust in Jan 2019 would be worth S$41,501,596" (wrong amount, also stale Jan before recompute); Control+A + fill appended again -> 10,005,005,000. Proven recipe: End + Backspace x20, fill 5000, read back exactly "5000". Feature file updated with this recipe.
+- Invalid amount: Amount 0 -> "Enter an amount above zero, for example 500." visible, headline gone. Restored 5000, read back "5000".
+- Final headline (innerText): S$5,000 put into Invesco QQQ Trust in Mar 2019 would be worth S$18,571 on 4 Dec 2026. | That is a gain of S$13,571, about 18.4% per year.
+- Engine golden (node simulate on fixture files, same plan): valueSgd 18571.39, investedSgd 5000.00, gainSgd 13571.39, annualReturn 0.18405 -> rendered S$18,571 / S$13,571 / 18.4% matches.
+- Console errors: [] (none).
+- Screenshot: docs/sprint-evidence/sprint-15/what-if-journey.jpg (browser capture, server-local copy; tool returned JPEG).
+- Harness: tools.browser.* worked in this session; BLOCKED-HARNESS not needed, no substitute driver used for the journey proof.
