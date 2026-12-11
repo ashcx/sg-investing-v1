@@ -18,31 +18,51 @@ function nodeText(node) {
   return node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 }
 
+function setAnnouncer(announcer, text) {
+  const message = text?.replace(/\s+/g, ' ').trim() ?? '';
+  if (announcer.textContent !== message) announcer.textContent = message;
+}
+
+function syncExtra(stage, currentExtra, previousNode, extra) {
+  if (extra === currentExtra) return currentExtra;
+  const reuseGuidance = extra && currentExtra && extra.classList?.contains('idle')
+    && nodeText(extra) === nodeText(currentExtra);
+  if (reuseGuidance) return currentExtra;
+  if (currentExtra) currentExtra.remove();
+  if (extra) stage.insertBefore(extra, previousNode);
+  return extra;
+}
+
+function syncPrevious({ stage, retention, previous, extra, failed }) {
+  const labelText = previousResultLabel(previous.label, failed);
+  if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status' });
+  if (retention.label.textContent !== labelText) retention.label.textContent = labelText;
+  if (stage.className !== 'previous-result') stage.className = 'previous-result';
+  if (previous.node.parentNode !== stage) stage.append(previous.node);
+  if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
+  retention.extra = syncExtra(stage, retention.extra, previous.node, extra);
+}
+
 export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, inputsLabel = () => '', isGood = (value) => value?.ok !== false }) {
   const announcer = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
-  const el = h('section', { class: 'panel slot' }, announcer);
+  const stage = h('div');
+  const el = h('section', { class: 'panel slot' }, announcer, stage);
   let ticket = 0;
   let shown = false;
   let previous = null;
-  let announceFrame = 0;
-
-  function announce(text) {
-    const message = text?.replace(/\s+/g, ' ').trim();
-    if (!message) return;
-    cancelAnimationFrame(announceFrame);
-    announcer.textContent = '';
-    announceFrame = requestAnimationFrame(() => { announcer.textContent = message; });
-  }
+  const retention = { label: null, extra: null };
 
   function show(node, announcement = null) {
-    el.replaceChildren(announcer, node);
+    retention.extra = null;
+    if (stage.className !== '') stage.className = '';
+    if (!(stage.childNodes.length === 1 && stage.firstChild === node)) stage.replaceChildren(node);
     shown = true;
-    if (announcement) announce(announcement);
+    setAnnouncer(announcer, announcement);
   }
 
   function showPrevious(extra = null, failed = false, announcement = null) {
-    const label = h('p', { class: 'previous-label', role: 'status' }, previousResultLabel(previous.label, failed));
-    show(h('div', { class: 'previous-result' }, label, extra, previous.node), announcement);
+    syncPrevious({ stage, retention, previous, extra, failed });
+    setAnnouncer(announcer, announcement);
   }
 
   async function run() {
@@ -103,6 +123,6 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
   }, wait);
   return {
     el, run, schedule, fail,
-    stop: () => { cancelAnimationFrame(announceFrame); schedule.cancel(); ticket += 1; },
+    stop: () => { schedule.cancel(); ticket += 1; },
   };
 }

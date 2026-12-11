@@ -83,6 +83,95 @@ test('a failed recompute beside the retained result is axe-clean and announced a
   await page.unroute('**/data/prices/D05.SI.csv');
 });
 
+test('consecutive pending runs do not re-announce the retained result or leave a stale headline', async ({ page, app }) => {
+  for (const file of ['D05.SI.csv', 'AAPL.csv']) {
+    await page.route(`**/data/prices/${file}`, async (route) => {
+      try {
+        await new Promise((resolve) => { setTimeout(resolve, 3000); });
+        await route.fulfill({ status: 200, body: priceBody(file), contentType: 'text/csv' });
+      } catch { /* already handled */ }
+    });
+  }
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  await expect(slotOf(page, 'what-if').locator('.headline')).toContainText('Invesco QQQ Trust');
+  await page.evaluate(() => {
+    window.__slotMut = [];
+    const slot = document.querySelector('[data-view="what-if"] .slot');
+    const liveSel = '.previous-label, .chart-readout, .sr-only[role="status"]';
+    const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    const liveOf = (node) => {
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      return el?.closest?.(liveSel) ?? null;
+    };
+    const recordNode = (node) => {
+      const found = new Set();
+      if (node.nodeType === 1) {
+        if (node.matches?.(liveSel)) found.add(node);
+        node.querySelectorAll?.(liveSel).forEach((el) => found.add(el));
+      }
+      const anc = liveOf(node);
+      if (anc) found.add(anc);
+      found.forEach((live) => window.__slotMut.push({ cls: String(live.className || ''), text: norm(live.textContent) }));
+    };
+    const recordMut = (m) => {
+      if (m.type === 'characterData') {
+        const live = liveOf(m.target);
+        if (live) window.__slotMut.push({ cls: String(live.className || ''), text: norm(live.textContent) });
+        return;
+      }
+      m.addedNodes.forEach((node) => recordNode(node));
+    };
+    new MutationObserver((muts) => muts.forEach((m) => recordMut(m)))
+      .observe(slot, { subtree: true, childList: true, characterData: true });
+  });
+  const drain = () => page.evaluate(() => window.__slotMut.splice(0));
+  await drain();
+
+  await page.getByRole('button', { name: 'DBS', exact: true }).click();
+  const label = slotOf(page, 'what-if').locator('.previous-label');
+  await expect(label).toContainText('Previous result — inputs changed, updating');
+  expect(await slotOf(page, 'what-if').locator('.sr-only[role="status"]').evaluate((el) => el.textContent)).toBe('');
+  const first = await drain();
+  expect(first.some((m) => m.cls.includes('previous-label'))).toBe(true);
+
+  await page.getByRole('button', { name: 'Apple' }).click();
+  await page.waitForTimeout(700);
+  expect(await drain()).toEqual([]);
+  await expect(label).toContainText('Previous result — inputs changed, updating');
+
+  await expect(slotOf(page, 'what-if').locator('.headline')).toContainText('Apple');
+  await expect(slotOf(page, 'what-if').locator('.sr-only[role="status"]')).toContainText('Apple');
+  await page.unroute('**/data/prices/D05.SI.csv');
+  await page.unroute('**/data/prices/AAPL.csv');
+});
+
+test('a failed recompute clears the stale success headline from the announcer', async ({ page, app, issues }) => {
+  issues.allow(/Failed to load resource/);
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  await expect(slotOf(page, 'what-if').locator('.headline')).toContainText('Invesco QQQ Trust');
+  await expect(slotOf(page, 'what-if').locator('.sr-only[role="status"]')).toContainText('Invesco QQQ Trust');
+
+  await page.route('**/data/prices/D05.SI.csv', (route) => route.abort());
+  await page.getByRole('button', { name: 'DBS', exact: true }).click();
+  await expect(slotOf(page, 'what-if').getByRole('alert')).toBeVisible();
+  await expect(slotOf(page, 'what-if').locator('.previous-label')).toContainText('Previous result — the update did not work');
+  expect(await slotOf(page, 'what-if').locator('.sr-only[role="status"]').evaluate((el) => el.textContent)).toBe('');
+  await page.unroute('**/data/prices/D05.SI.csv');
+});
+
+test('blocked guidance clears the stale success headline from the announcer', async ({ page, app }) => {
+  await app.open('what-if');
+  await expect(slotOf(page, 'what-if').locator('.headline')).toBeVisible();
+  await expect(slotOf(page, 'what-if').locator('.sr-only[role="status"]')).not.toHaveText('');
+
+  await page.getByLabel('Amount', { exact: true }).fill('0');
+  await expect(slotOf(page, 'what-if').locator('.previous-label')).toContainText('Previous result — the update did not work');
+  await expect(slotOf(page, 'what-if').locator('.idle')).toContainText('Enter an amount above zero');
+  expect(await slotOf(page, 'what-if').locator('.sr-only[role="status"]').evaluate((el) => el.textContent)).toBe('');
+});
+
 test('the import preview is axe-clean and announced through the status line', async ({ page, app }) => {
   await app.open('portfolio');
   const csv = [
