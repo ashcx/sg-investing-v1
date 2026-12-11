@@ -5,7 +5,7 @@ status: in-progress
 tier: M
 detail: full
 depends_on: [17, 18, 19, 20]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/23"
 ---
 
 # Sprint 21 — Accessibility and mobile evidence at all widths
@@ -64,7 +64,7 @@ Physical-device testing by agents. WCAG certification claims. Sprint 24 human us
 
 ## References
 
-Legacy bar: archived `Todo/sprint-14-release-and-usability.md` US02 and `docs/ux-audit-2026-10-13/README.md` findings F05, F06, F10, F11 (on legacy `main` until cutover; see Sprint 22 runbooks). Sprint 19 axe regression pattern in `tests/e2e/accessibility.spec.mjs`.
+Legacy bar: archived `Todo/sprint-14-release-and-usability.md` US02 and `docs/ux-audit-2026-10-13/README.md` findings F05, F06, F10, F11 (on legacy `main` until cutover; see Sprint 22 runbooks). Sprint 19 axe regression pattern in `tests/e2e/accessibility.spec.mjs`. PR: https://github.com/ashcx/sg-investing-v1/pull/23 (stacked on `redesign/sprint-20`).
 
 ## Log
 
@@ -118,3 +118,4 @@ Outline expanded at entry. Tier M because surfaces gain semantics and layout fix
 ### 2026-12-11 — Retrospective
 
 - One mistake repeated once inside T3 (duplicating visible text into an announcer broke existing assertions), fixed by marking the visible guidance as the live region instead. Encoded by the existing unmodified compare specs plus the new no-duplication shape.
+- PR opened ready, stacked on `redesign/sprint-20`: https://github.com/ashcx/sg-investing-v1/pull/23. CI state at each head is reported to the coordinator, not claimed here ahead of observation.
