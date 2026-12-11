@@ -49,7 +49,12 @@ relabels itself as the browser journey.
 
 2026-12-11: served `/tmp/opencode/sg-site-check` (built from the
 refreshed, check-data-clean dataset). Doctor exit 0 with 1158
-published securities and `last_price_date` 2026-12-10. Browser tools
-absent from the session catalog, so the About journey is
-BLOCKED-HARNESS with doctor plus HTTP/status assertions as interim
-evidence in `docs/sprint-evidence/sprint-16/t5.txt`.
+published securities and `last_price_date` 2026-12-10. An interim
+doctor plus HTTP/status pass was recorded first when no browser
+harness resolved; the harness then became available in the same
+session and the About journey was driven in a real browser:
+Prices up to 10 Dec 2026, Last refreshed 11 Dec 2026, Investments
+covered 1,158, Left out for quality 131, no console errors.
+Evidence in `docs/sprint-evidence/sprint-16/t5.txt` (interim section
+retained as history, browser addendum as the journey record) and
+`freshness-about.jpg`.
