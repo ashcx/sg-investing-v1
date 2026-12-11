@@ -101,6 +101,14 @@ function tradeErrors(values, fail) {
   if (values.currency && !CURRENCY.test(values.currency)) fail('currency', 'Enter a three-letter currency code.');
 }
 
+function currencyMismatch(values) {
+  if (!values.currency) return null;
+  const expected = catalog.bySymbol.get(values.symbol)?.currency;
+  return expected && values.currency !== expected
+    ? `${values.symbol} trades in ${expected}, so enter this amount in ${expected}.`
+    : null;
+}
+
 function entryErrors(values) {
   const errors = {};
   const fail = (field, message) => { errors[field] = message; };
@@ -110,6 +118,10 @@ function entryErrors(values) {
   if (SYMBOL_TYPES.has(values.type)) {
     if (!SYMBOL.test(values.symbol)) fail('symbol', 'Choose an investment.');
     else if (!catalog.bySymbol.has(values.symbol)) fail('symbol', `We do not have prices for ${values.symbol}.`);
+    else {
+      const mismatch = currencyMismatch(values);
+      if (mismatch) fail('currency', mismatch);
+    }
   } else if (cash && values.symbol) fail('symbol', 'A cash entry has no investment.');
   if (cash) cashErrors(values, fail);
   else if (values.type === 'dividend') dividendErrors(values, fail);

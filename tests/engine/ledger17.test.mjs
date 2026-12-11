@@ -113,6 +113,32 @@ describe('sprint 17 entry and csv', () => {
     assert.equal('symbol' in entry, false);
   });
 
+  it('rejects a stated currency that is not the investment currency, in form and csv alike', () => {
+    for (const raw of [
+      { type: 'buy', date: '2024-01-02', symbol: 'AAA', currency: 'SGD', shares: '10', price: '10' },
+      { type: 'sell', date: '2024-01-02', symbol: 'AAA', currency: 'SGD', shares: '10', price: '10' },
+      { type: 'buy', date: '2024-01-02', symbol: 'AAA', currency: 'SGD', shares: '3', cashAmount: '100' },
+      { type: 'dividend', date: '2024-01-02', symbol: 'AAA', currency: 'JPY', cashAmount: '50' },
+    ]) {
+      const { entry, errors } = checkEntry(raw);
+      assert.equal(entry, undefined);
+      assert.match(errors.currency, /USD/);
+    }
+    const matching = checkEntry({ type: 'buy', date: '2024-01-02', symbol: 'AAA', currency: 'USD', shares: '10', price: '10' });
+    assert.equal(matching.errors, undefined);
+    const unstated = checkEntry({ type: 'buy', date: '2024-01-02', symbol: 'AAA', shares: '10', price: '10' });
+    assert.equal(unstated.errors, undefined);
+
+    const { entries, errors } = entriesFromCsv([
+      'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd',
+      '2024-01-02,buy,buy,AAA,SGD,10,10,1,,',
+      '2024-01-02,dividend,,AAA,JPY,,,2,50,',
+    ].join('\n'));
+    assert.deepEqual(entries, []);
+    assert.deepEqual(errors.map((e) => e.split(':')[0]), ['Line 2', 'Line 3']);
+    assert.match(errors[0], /USD/);
+  });
+
   it('reports every damaged import line and keeps the valid rows', () => {
     const text = readFileSync(new URL('../fixtures/damaged-import.csv', import.meta.url), 'utf8');
     const { entries, errors } = entriesFromCsv(text);
