@@ -66,11 +66,11 @@ Sprint 15 provides the integrated app, engine, oracle, and verify skill. This sp
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-17/checks.txt`.
-- [ ] Real surface driven: verify-skill portfolio journey on the integrated app, captures saved and named in the Log.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-17/checks.txt`.
+- [x] Real surface driven: verify-skill portfolio journey on the integrated app, captures saved and named in the Log.
 - [ ] Contracts preserved: existing `sg-invest.portfolio.v1` buy/sell ledgers still load and reconstruct identically, verified by the migration and backward-compat cases in evidence. Legacy store untouched by migration.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-17/deslop.txt`.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-17/deslop.txt`.
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-17/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: engine differential lane and e2e lane each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
@@ -124,3 +124,11 @@ Status: done. Explicit fees survive the CSV round trip on buys, sells, dividends
 ### 2026-12-11 — S17-T7 verify the portfolio journey end to end
 
 Status: done. Added `.claude/skills/verify/features/portfolio.md` and drove it in a real browser against the fixture-served app: all five entry types entered through the form, headline `Your portfolio is worth S$10,619 today.` matching the engine golden (valueSgd `10619.21`), reload kept five rows, the exported CSV re-imported through the preview after clearing restored the entered list exactly and the same headline, and the console held no errors. Exact verify `doctor.sh` plus `grep -F "Your portfolio is worth"` on the evidence exited 0. Evidence: `docs/sprint-evidence/sprint-17/t7.txt` and `portfolio-journey.jpg`. Harness notes are recorded in the feature file (price prefill appends on fill, some pointer clicks fail in this harness so keyboard paths were used, hidden file input needed unhiding for the upload tool); this is interim-labelled nowhere because the browser tools resolved. Next: exit checks, deslop and no-comments audit, then the stacked PR.
+
+### 2026-12-11 — Exit checks and audit (owner portion)
+
+Exact results in `docs/sprint-evidence/sprint-17/checks.txt`: `npm run lint` clean, `npm test` 101 pass, `.venv/bin/python -m pytest` 87 passed and 1 deselected, `ruff check .` clean, `ruff format --check .` clean (64 files), and `npm run e2e` 55 passed. One honest note: the first lint attempt in that file failed on an untracked scratch script under `.audit/` that was not committed code; the scratch was removed and the rerun recorded in checks.txt is the record. Deslop and no-comments were run as a labelled author audit because nested subagent spawn was refused at depth 1; output is in `docs/sprint-evidence/sprint-17/deslop.txt`, with one restating comment deleted and one test-helper hack cleaned, then lint and tests rerun green. Contracts-preserved, interrogate and swarm exit boxes are deliberately left unticked for the coordinator gate, and status stays `in-progress` (not verified) until that gate and the stacked PR exist.
+
+### 2026-12-11 — /bro
+
+Your portfolio page can now keep track of all the money that moves, not just buys and sales: dividends you received, cash you put in, and cash you took out each get their own form, their own row, and their own effect on the totals, with any fees you type in staying attached to the trade when the list is exported and brought back. Importing a file now shows you a preview of what is in it and lets you cancel before anything is replaced, and a damaged file tells you exactly which lines are wrong instead of failing silently. If you still have the old app's ledger on this device, there is an Import old ledger button that brings those old entries across and lists any rows it could not read, without touching the old data. The results now spell out in words what you made or lost on sales, what your current holdings are worth above or below their cost, what dividends landed, and how much cash sits in each currency, including a warning when you have bought more than the cash you recorded putting in. All of this was checked in a real browser against the same numbers the calculation engine produces on its own, and your existing buy and sell lists keep working exactly as before.

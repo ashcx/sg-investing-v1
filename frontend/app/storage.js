@@ -25,7 +25,6 @@ export function saveEntries(entries) {
   }
 }
 
-/** The current browser list as a migration target. */
 export function localStorageTarget() {
   return { read: () => loadEntries(), write: (entries) => saveEntries(entries) };
 }

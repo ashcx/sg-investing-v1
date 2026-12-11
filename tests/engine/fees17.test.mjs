@@ -36,8 +36,8 @@ const FEE_TRADES = [
 const OPTIONS = { end: fixture.end, reinvestDividends: false, applyWithholding: false };
 
 function withoutId(entry) {
-  const { id, ...rest } = entry;
-  void id;
+  const rest = { ...entry };
+  delete rest.id;
   return rest;
 }
 
