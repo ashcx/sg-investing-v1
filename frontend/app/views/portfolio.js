@@ -64,13 +64,14 @@ function importPreview(result, currentCount, warnings, { onConfirm, onCancel }) 
   return h('section', { class: 'import-preview panel', 'aria-label': 'Import preview' }, children);
 }
 
-function createImportPreview(host, countEntries, commitImport, say) {
+function createImportPreview({ host, countEntries, commitImport, say, restoreFocus }) {
   let pending = null;
   function confirmPreview() {
     if (!pending) return;
     const { entries: found, errors } = pending;
     pending = null;
     host.replaceChildren();
+    restoreFocus();
     const skipped = errors.length ? ` Skipped ${errors.length} ${errors.length === 1 ? 'row' : 'rows'} with problems.` : '';
     commitImport(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.${skipped}`);
   }
@@ -78,6 +79,7 @@ function createImportPreview(host, countEntries, commitImport, say) {
     pending = null;
     host.replaceChildren();
     say('Import cancelled. Your list is unchanged.');
+    restoreFocus();
   }
   return {
     show(result) {
@@ -186,7 +188,7 @@ function executedCashFunded(entries, result) {
 
 export function mount(container) {
   let entries = loadEntries();
-  const status = h('div', { class: 'status-line', role: 'status', hidden: true });
+  const status = h('div', { class: 'status-line', role: 'status', tabindex: '-1', hidden: true });
   const listHost = h('div');
   const previewHost = h('div');
   const migrationHost = h('div');
@@ -235,8 +237,13 @@ export function mount(container) {
     slot.run();
   }
 
-  const preview = createImportPreview(previewHost, () => entries.length,
-    (candidate, message) => tryImport(candidate, message, { slot, commit, say }), say);
+  const preview = createImportPreview({
+    host: previewHost,
+    countEntries: () => entries.length,
+    commitImport: (candidate, message) => tryImport(candidate, message, { slot, commit, say }),
+    say,
+    restoreFocus: () => status.focus(),
+  });
 
   async function importFile() {
     const [file] = importInput.files;

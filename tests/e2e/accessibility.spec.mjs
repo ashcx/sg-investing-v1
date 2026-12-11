@@ -186,6 +186,42 @@ test('the import preview is axe-clean and announced through the status line', as
   await expectNoSeriousViolations(page);
 });
 
+test('import preview Cancel and Confirm restore focus to the status line', async ({ page, app }) => {
+  await app.open('portfolio');
+  const csv = [
+    'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd',
+    '2023-03-15,buy,buy,AAPL,USD,10,150,,,',
+  ].join('\n');
+  const file = { name: 'preview.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) };
+  const statusLine = page.locator('[data-view="portfolio"] .status-line');
+  async function tabToButton(name) {
+    await page.locator('.skip-link').focus();
+    for (let presses = 0; presses < 160; presses += 1) {
+      await page.keyboard.press('Tab');
+      if (await page.getByRole('button', { name }).evaluate((el) => el === document.activeElement).catch(() => false)) return;
+    }
+    throw new Error(`tabbing never reached ${name}`);
+  }
+
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.locator('.import-preview')).toBeVisible();
+  await tabToButton('Cancel import');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.import-preview')).toHaveCount(0);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  await expect(statusLine).toBeFocused();
+  await expect(statusLine).toContainText('Import cancelled. Your list is unchanged.');
+
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.locator('.import-preview')).toBeVisible();
+  await tabToButton('Import these entries');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.import-preview')).toHaveCount(0);
+  await expect(page.locator('[data-view="portfolio"] tbody tr[data-id]')).toHaveCount(1);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  await expect(statusLine).toBeFocused();
+});
+
 test('blocked what-if guidance is itself the live status', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByLabel('Amount', { exact: true }).fill('0');
