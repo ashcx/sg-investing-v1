@@ -1,7 +1,7 @@
 ---
 sprint: 19
 name: discovery-coverage
-status: not-started
+status: in-progress
 tier: L
 detail: full
 depends_on: [15, 16]
@@ -16,8 +16,8 @@ Within the curated universe, a user can find a security by symbol, name, or ISIN
 
 ## Entry criteria
 
-- [ ] Sprint 15 and Sprint 16 verified on the integrated stack, including the frozen serving layout and published dataset schema.
-- [ ] Baseline recorded: provider ISIN availability probed across a recorded sample of the curated universe (field present, absent, and reliable counts saved as evidence before any schema change).
+- [x] Sprint 15 and Sprint 16 verified on the integrated stack, including the frozen serving layout and published dataset schema. (TODO.md rows 15-16 verified, PRs #17 and #18; base 55cb03a5 is Sprint 18 verified.)
+- [x] Baseline recorded: provider ISIN availability probed across a recorded sample of the curated universe (field present, absent, and reliable counts saved as evidence before any schema change). (`docs/sprint-evidence/sprint-19/probe.txt`, `baseline.txt`.)
 
 ## Depends on
 
@@ -72,3 +72,11 @@ Legacy discovery contract: archived `Todo/sprint-10-workspace-and-discovery.md`.
 ### 2026-12-11 — Planning
 
 Outline expanded at entry. Tier L because the sprint changes the pipeline-to-engine serving contract.
+
+### 2026-12-11 — Entry baseline (S19-T0, before schema work)
+
+Owner bootstrap: `.venv` from `python3 -m venv .venv` plus `pip install -e ".[dev,market-data]"` (Python 3.12.3, yfinance 1.8.0, pytest 9.2.0, ruff 0.17.7, sg-investing 2.0.0 editable) and `npm ci` (Node v22.23.2, npm 10.9.8, 85 packages, 0 vulnerabilities). `.venv/` and `node_modules/` are gitignored. Evidence `docs/sprint-evidence/sprint-19/baseline.txt` records the green base suites at 55cb03a5 (pytest exit 0, npm test fail 0, lint clean) and current search behaviour: name and symbol search work, a full ISIN query returns nothing, no fixture security carries `isin`, and every fixture `check` is null.
+
+Provider probe across 38 sampled securities (fixture 10 plus first 10 per listing class), evidence `probe.txt`, script `probe_isin.py`: history metadata ISIN present 0, absent 38, reliable 0. Ticker info ISIN present 0, absent 38, reliable 0. `get_isin()` present 0, absent 38, reliable 0 (it returns `-`; its Business Insider suggest endpoint answered 404 when checked directly). Reliable means ISIN shape plus a valid Luhn check digit. Reverse probe of three issuer-sourced candidates returned reliable matches for QQQ (US46090E1038, Yahoo search top symbol QQQ) and AAPL (US0378331005, top symbol AAPL), and CSPX.L (IE00B5BMR087, Yahoo top quote CSSPX.MI with the same fund name, another listing of the same share class).
+
+Decisions from the probe. The pipeline records an ISIN only when the provider metadata field is present and valid, so today's Yahoo responses yield null everywhere and no value is invented. The fixture dataset will carry only the three reverse-probed ISINs above, with totals unchanged. Search and preview state plainly where no ISIN is on file. Fixture `check` values stay null per architecture section 1.4, so a fixture preview shows without-a-check plainly and the checked-with-window case is proved with intercepted serving data in e2e.
