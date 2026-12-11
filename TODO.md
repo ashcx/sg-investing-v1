@@ -15,6 +15,6 @@ Every sprint is verified through the project `verify` skill on the real surface.
 | 19 | Discovery: ISIN search and per-security coverage preview | verified | https://github.com/ashcx/sg-investing-v1/pull/21 |
 | 20 | Tax and dividend clarity within the simple model | verified | https://github.com/ashcx/sg-investing-v1/pull/22 |
 | 21 | Accessibility and mobile evidence at all widths | verified | https://github.com/ashcx/sg-investing-v1/pull/23 |
-| 22 | README, deployment, and data-update runbooks | in-progress | |
+| 22 | README, deployment, and data-update runbooks | in-progress | https://github.com/ashcx/sg-investing-v1/pull/24 |
 | 23 | Cutover: redesign lands on main and serves production | not-started | |
 | 24 | Release hardening and recorded usability evidence | not-started | |

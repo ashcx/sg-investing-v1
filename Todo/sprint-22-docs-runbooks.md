@@ -5,7 +5,7 @@ status: in-progress
 tier: S
 detail: full
 depends_on: [16, 17, 20, 21]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/24"
 ---
 
 # Sprint 22 — README, deployment, and data-update runbooks
@@ -62,7 +62,7 @@ New architecture decisions (recorded in `docs/architecture.md` by the producing 
 
 ## References
 
-Proven commands: Sprint 15 checks, Sprint 16 pipeline evidence (`docs/sprint-evidence/sprint-16/`). Stale stub: redesign `README.md` ("mid-redesign"). Legacy successors on `main`: `docs/deployment.md`, `docs/data-updates.md` via `git show main:<path>` until cutover moves them.
+Proven commands: Sprint 15 checks, Sprint 16 pipeline evidence (`docs/sprint-evidence/sprint-16/`). Stale stub: redesign `README.md` ("mid-redesign"). Legacy successors on `main`: `docs/deployment.md`, `docs/data-updates.md` via `git show main:<path>` until cutover moves them. PR: https://github.com/ashcx/sg-investing-v1/pull/24 (stacked on `redesign/sprint-21`, CI green observed at `a41cb40c`, run 48832562027).
 
 ## Log
 
@@ -95,3 +95,5 @@ Status: done. The sprint grep for legacy strings returns no matches in README.md
 Status: checks done. Full set at `f1b22ebd`, then a fix round at `a0e3dc7e`: lint exit 0, npm test 123 pass, pytest exit 0, e2e 165 passed, fixture check-data 0 failures, real check-data 1,156 securities with 0 failures. Ruff failed on the evidence checker (print bans) and passed after the fix. Evidence: `docs/sprint-evidence/sprint-22/checks.txt`. Real surface: the README fixture and built-site commands were executed as written (launch and doctor PASS on the fixture site; doctor PASS with 1,156 securities on the built real site). Evidence: `t1.txt` and `t4.txt`. Contracts and real-surface exit boxes stay unticked for the coordinator gate, as briefed. Deslop and no-comments ran as a labelled author audit because the nested reviewer spawn was refused at the depth limit. Zero deletions. One module docstring retained and disclosed. Evidence: `deslop.txt`. PR follows separately.
 
 In plain words (the `/bro` paragraph): before this sprint, the front page of the project was an eleven-line stub that said the full instructions would arrive later, even though the app itself was finished. Two operator manuals that existed for the old site simply were not in the new one. Now a new person can clone the project, install it, run it with sample data, build it with the real data, and test everything by following one readme. The two manuals explain how the weekday data refresh works, how the site gets published, how to handle securities whose numbers fail checks without throwing away too many, and how to turn the automated publishing on at launch. Nothing about the app itself changed. Only the instructions caught up with it. One honest limit stays printed in several places. The publishing automation is written and tested piece by piece, but it only switches on when the new version replaces the old site, and that switch is the next sprint's job.
+
+PR opened ready, stacked on `redesign/sprint-21`: https://github.com/ashcx/sg-investing-v1/pull/24. CI observed green at `a41cb40c` (run 48832562027: python, javascript, and workflows jobs pass). Status stays `in-progress` in the frontmatter and `TODO.md`, not verified. The contracts, real-surface, interrogate, and PR exit boxes stay unticked for the coordinator gate.
