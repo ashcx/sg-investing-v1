@@ -138,7 +138,7 @@ export function lineChart({ series, baseline = null, summary }) {
   }
 
   function collapseTable(event) {
-    if (event?.key !== 'Escape' || tableHost.hidden) return;
+    if (event.key !== 'Escape' || tableHost.hidden) return;
     setTableOpen(false);
     toggle.focus();
   }

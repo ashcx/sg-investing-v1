@@ -38,7 +38,6 @@ function syncPrevious({ stage, retention, previous, extra, failed }) {
   if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status' });
   if (retention.label.textContent !== labelText) retention.label.textContent = labelText;
   if (stage.className !== 'previous-result') stage.className = 'previous-result';
-  if (previous.node.parentNode !== stage) stage.append(previous.node);
   if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
   retention.extra = syncExtra(stage, retention.extra, previous.node, extra);
 }
