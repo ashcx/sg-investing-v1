@@ -1,7 +1,7 @@
 ---
 sprint: 17
 name: portfolio-core-safety
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: [15]
@@ -16,9 +16,9 @@ The portfolio handles the full cash-flow reality of a Singapore investor within 
 
 ## Entry criteria
 
-- [ ] Sprint 15 verified, including the frozen engine API and the `sg-invest.portfolio.v1` storage key.
-- [ ] Fixture sources identified in the legacy tree (parity fixtures including `portfolio-cash-only.json` shapes). This sprint creates `tests/fixtures/legacy-ledger.json` and `tests/fixtures/damaged-import.csv` in Task 1; they do not pre-exist.
-- [ ] Baseline recorded: current portfolio behaviour evidenced for buy/sell-only entry, immediate-replace import, and missing realised/cash breakdowns.
+- [x] Sprint 15 verified, including the frozen engine API and the `sg-invest.portfolio.v1` storage key.
+- [x] Fixture sources identified in the legacy tree (parity fixtures including `portfolio-cash-only.json` shapes). This sprint creates `tests/fixtures/legacy-ledger.json` and `tests/fixtures/damaged-import.csv` in Task 1; they do not pre-exist.
+- [x] Baseline recorded: current portfolio behaviour evidenced for buy/sell-only entry, immediate-replace import, and missing realised/cash breakdowns.
 
 ## Depends on
 
@@ -69,10 +69,10 @@ Sprint 15 provides the integrated app, engine, oracle, and verify skill. This sp
 - [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
 - [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-17/checks.txt`.
 - [x] Real surface driven: verify-skill portfolio journey on the integrated app, captures saved and named in the Log.
-- [ ] Contracts preserved: existing `sg-invest.portfolio.v1` buy/sell ledgers still load and reconstruct identically, verified by the migration and backward-compat cases in evidence. Legacy store untouched by migration.
+- [x] Contracts preserved: existing `sg-invest.portfolio.v1` buy/sell ledgers still load and reconstruct identically, verified by the migration and backward-compat cases in evidence. Legacy store untouched by migration.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-17/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-17/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the code-ready head: engine differential lane and e2e lane each observed green with output in `checks.txt`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-17/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the code-ready head: engine differential lane and e2e lane each observed green with output in `checks.txt`.
 - [x] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
@@ -140,3 +140,7 @@ PR https://github.com/ashcx/sg-investing-v1/pull/19 opened ready, stacked on `re
 ### 2026-12-11 — Gate fix round 1
 
 Status: fixes landed for coordinator re-verification; no exit box ticked and status stays `in-progress`. Commits on `redesign/sprint-17`: `67187d4a` currency mismatch rejected at the entry layer for symbol trades; `b624b68c` exchange rates loaded for cash and dividend currencies and missing-rate failures name the currency; `15e31430` legacy mapping turns numeric fees and quantities into skip reasons, migration skips per row, and id-less legacy rows get a deterministic content-hash id so a second run adds 0 and reports duplicates (regression test on the real ROW_FIELDS shape, run twice, plus a Python mirror with the same hash); `1bad9aa9` CSV duplicate and unknown columns are named errors, ragged rows are line errors, and error lines count physical lines including blanks; `bd01cdd5` funding mode is decided by executed entries only in the JS engine, the oracle and the UI flag, so an after-end cash row changes only the note; `568232ee` first-cash-entry warning before saving when trades exist, post-hoc note naming worth, money in and the per-year figure, and the over-buy block stating the unfunded amount excluded from money in plus the negative-total and missing-per-year explanations; `50dae1d8` manual dividend coinciding with an automatically paid dividend carries `dividend_double_count` in JS and oracle, with results text and import/migration preview warnings; `0f8e29b7` decimal inputs over 28 significant digits are typed `invalid_input` in entry checks, JS engine and oracle (limit documented in `docs/architecture.md`). Before/after adversary evidence (h1/h2/h3 and probe2/4/5/6 patterns rerun): `docs/sprint-evidence/sprint-17/fix1.txt`. Exact checks at this head: `npm run lint` clean, `npm test` 113 pass, `pytest -q` 92 passed and 1 deselected, `ruff check .` clean, `ruff format --check .` clean (64 files), `npm run e2e` 60 passed, fixture check-data 10 securities 0 failures, real check-data (`/tmp/opencode/sg-site-check/data`) 1158 securities, 1153 checks, 0 failures. Deslop and no-comments ran as a labelled author audit because nested subagent spawn was refused at depth 1 (recorded in fix1.txt); one comment shortened and one helper made module-private, checks rerun green. Contracts, interrogate and swarm boxes deliberately remain unticked for the coordinator gate.
+
+### 2026-12-11 — Coordinator gate verdict
+
+Gate ran interrogate (2 adversaries; deepseek seat quota-blocked twice, replaced on Muse Ember with disclosure), swarm lanes (gates 7/7, journeys e2e 55→60, failures 6/6 pre-fix), and pre-sprint arena (base A dual-mode, B grafts). Nine verified user-hit defects (currency bypass, foreign-cash FX, migration crash and duplication, CSV corruption, funding-mode scoping, disclosure gaps, dividend double-count, over-buy honesty, precision bound) were fixed in round 1 and rerun clean by the coordinator: currency repros rejected with named Line 2 errors, migration batch survives with skips and duplicates on second run, T7 golden recomputes `10619.21`, frozen buy/sell back-compat identical to s16 engine, lint clean, npm test 113 pass, e2e 60 passed. Full record: `docs/sprint-evidence/sprint-17/interrogate.md`. Report: `docs/sprint-evidence/sprint-17/report.md`. Status set to verified by the coordinator.
