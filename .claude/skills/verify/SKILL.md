@@ -13,6 +13,7 @@ driving the real forms, and asserting the rendered numbers against the engine
 golden for the same inputs. The journey recipe is
 [`features/what-if.md`](features/what-if.md). Read it before driving.
 Discovery journeys live in [`features/explore.md`](features/explore.md).
+Tax and dividend label journeys live in [`features/tax.md`](features/tax.md).
 
 ## Launch
 

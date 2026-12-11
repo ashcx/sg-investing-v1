@@ -83,3 +83,11 @@ Interim evidence while browser tools are unavailable to the driver session
 (T5 record in `docs/sprint-evidence/sprint-18/t5.txt`): the Playwright specs in
 `tests/e2e/hybrid.spec.mjs` drive the same steps in Chromium and are labelled
 interim there, not a browser-pane journey.
+
+## Tax and dividend labels (Sprint 20)
+
+Result assumptions and the search preview state the withholding rate and basis,
+ex-date dividend crediting, inferred accumulating status, and the unknown
+income source country. The journey steps and exact expected sentences live in
+[`features/tax.md`](tax.md). Assert those sentences verbatim; they are shared
+wording from `frontend/app/tax.js`, not per-page paraphrases.

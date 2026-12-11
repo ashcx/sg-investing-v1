@@ -43,7 +43,7 @@ Sprint 15 provides the engine and result surface. Sprint 16 freezes the publishe
   - Accept: **Given** the recorded probe, **when** an Irish-domiciled UCITS preview renders, **then** it either states the probed source country with its basis or plainly states unknown. No surface claims a US-versus-Ireland withholding advantage without data behind it.
   - Verify: `npm run e2e` → exit 0, source-country specs or unknown-state assertions pass
   - Evidence: `docs/sprint-evidence/sprint-20/t3.txt`
-- [ ] **S20-T4 — Verify tax journeys through the verify skill** (route: feature)
+- [x] **S20-T4 — Verify tax journeys through the verify skill** (route: feature)
   - Files: `.claude/skills/verify/features/tax.md` (new), `.claude/skills/verify/features/what-if.md` (extend if needed)
   - Accept: **Given** the fixture-served integrated app, **when** journeys run for a US distributing, an SG distributing, a GB/Irish, and an accumulating security, **then** withholding, timing, and payout labels match the journey expectations with evidence saved, or BLOCKED-HARNESS is recorded with labelled interim e2e evidence.
   - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/` → exit 0
@@ -89,3 +89,7 @@ Distributing surfaces now state ex-date crediting and that no pay date is stored
 ### 2026-12-11 — S20-T3 done
 
 Probe proved no reliable income-source-country field (0/5 live, 0/1289 config rows), so no schema field was added and config/provider/canonical stay untouched. GB surfaces state the income source country is unknown, About makes no London-over-US withholding advantage claim, and "Irish" no longer appears in `frontend/app`. Lint exit 0; Playwright (tax, hybrid) 20 passed. Evidence: `docs/sprint-evidence/sprint-20/t3.txt`. Next: T4.
+
+### 2026-12-11 — S20-T4 done (BLOCKED-HARNESS branch)
+
+`features/tax.md` written with US, SG, GB/Irish, and accumulating journeys and exact expected sentences. Browser tools do not resolve in this session, so the harness branch applies: doctor exit 0 recorded verbatim and Playwright tax plus discovery specs (16 passed) labelled interim evidence, not a browser-pane journey. The Exit real-surface box stays unticked. Evidence: `docs/sprint-evidence/sprint-20/t4.txt`. Next: exit checks and PR.
