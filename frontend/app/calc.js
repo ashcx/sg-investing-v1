@@ -36,7 +36,7 @@ export function planFor(symbol, start, snap = snapshotInputs()) {
   };
 }
 
-function runOne(market, symbol, start, snap = snapshotInputs()) {
+function runOne(market, symbol, snap = snapshotInputs(), start) {
   const result = safely(() => runPlan(market, planFor(symbol, start, snap), {
     reinvestDividends: snap.reinvest,
     applyWithholding: true,
@@ -47,7 +47,7 @@ function runOne(market, symbol, start, snap = snapshotInputs()) {
 /** Run one investment. Resolves to a Result or a Failure, and rejects only with DataLoadError. */
 export async function simulate(symbol, snap = snapshotInputs()) {
   const market = await ensureMarket([symbol]);
-  return runOne(market, symbol, undefined, snap);
+  return runOne(market, symbol, snap);
 }
 
 /**
@@ -56,7 +56,7 @@ export async function simulate(symbol, snap = snapshotInputs()) {
  */
 export async function simulateMany(symbols, snap = snapshotInputs()) {
   const market = await ensureMarket(symbols);
-  let runs = symbols.map((symbol) => ({ symbol, result: runOne(market, symbol, undefined, snap) }));
+  let runs = symbols.map((symbol) => ({ symbol, result: runOne(market, symbol, snap) }));
   const good = runs.filter((r) => r.result.ok);
   const starts = new Set(good.map((r) => r.result.start));
   let common = null;
@@ -64,7 +64,7 @@ export async function simulateMany(symbols, snap = snapshotInputs()) {
     const limiting = good.reduce((a, b) => (b.result.start > a.result.start ? b : a));
     common = { start: limiting.result.start, symbol: limiting.symbol, count: good.length };
     runs = runs.map((r) => (r.result.ok
-      ? { symbol: r.symbol, result: runOne(market, r.symbol, common.start, snap) } : r));
+      ? { symbol: r.symbol, result: runOne(market, r.symbol, snap, common.start) } : r));
   }
   return { runs, common };
 }

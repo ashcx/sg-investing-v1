@@ -15,7 +15,6 @@ export const inputs = {
   reinvest: true,
 };
 
-/** Immutable copy of the shared inputs, taken when a calculation starts. */
 export function snapshotInputs(source = inputs) {
   return Object.freeze({ ...source, symbols: Object.freeze([...source.symbols]) });
 }
