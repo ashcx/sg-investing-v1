@@ -8,7 +8,7 @@ const GB_TAX = '0% dividend withholding in this simple model for a London listin
   + 'The country the dividend income comes from is not stored, so it is unknown here.';
 const TIMING = 'Dividends are credited on the ex-date in this model. '
   + 'No pay date is stored, so we do not claim pay-date timing.';
-const ACCUMULATING = 'Payout type: accumulating (inferred, because no dividends were paid in the stored dividend history).';
+const ACCUMULATING = 'Payout type: listed as accumulating in the catalog (the stored dividend history is not checked in this preview).';
 
 async function showPreview(page, app, query) {
   await app.open('what-if');
@@ -60,10 +60,10 @@ test('accumulating results are labelled inferred with no dividends in stored his
   await page.keyboard.press('Enter');
   const ws = page.locator('[data-view="what-if"]');
   await expect(ws.locator('.facts')).toContainText(
-    'Inferred accumulating: no dividends were paid in the stored dividend history.',
+    'Inferred accumulating: no dividends appear in the stored dividend history.',
   );
   await expect(ws.locator('.how')).toContainText(
-    'No dividends were paid in the stored dividend history, so this security looks accumulating (inferred).',
+    'No dividends appear in the stored dividend history, so this security looks accumulating (inferred).',
   );
 });
 

@@ -1,7 +1,7 @@
 import { catalog } from '../data.js';
 import { h } from '../dom.js';
 import { longDate, plural } from '../format.js';
-import { DIVIDEND_TIMING_TEXT } from '../tax.js';
+import { DIVIDEND_TIMING_TEXT, catalogWithholdingText } from '../tax.js';
 
 export const title = 'About the data';
 
@@ -38,8 +38,8 @@ export function mount(container) {
       section('How we work it out',
         h('ul', null,
           h('li', null, 'We replay what would have happened: you buy on the day you choose, at that day’s closing price.'),
-          h('li', null, `${DIVIDEND_TIMING_TEXT} US-listed investments lose 30% of each dividend to tax in this simple model, as for a Singapore investor. Singapore-listed ones lose none. London-listed ones lose none in this simple model.`),
-          h('li', null, 'A payout type of accumulating is inferred: it means no dividends were paid in the stored history, not that fund documents say so.'),
+          h('li', null, `${DIVIDEND_TIMING_TEXT} ${catalogWithholdingText(universe)}`),
+          h('li', null, 'Accumulating is a catalog label for investments whose stored history shows no dividend events when the data is published; it is not a claim from fund documents.'),
           h('li', null, 'Everything is converted to Singapore dollars using each day’s exchange rate.'),
           h('li', null, 'The same calculation runs for every page, right here in your browser.'))),
       section('Finding an investment',
@@ -47,7 +47,7 @@ export function mount(container) {
           + 'Many investments have no ISIN on file, because our data provider does not supply one for them; '
           + 'those are still found by symbol or name. While you browse the results, a preview shows the '
           + 'coverage span, whether the total-return check is on file, the dividend withholding, the payout type '
-          + '(labelled inferred when no dividends appear in the stored history), and ex-date dividend crediting.')),
+          + 'as listed in the catalog, and ex-date dividend crediting.')),
       section('Kept simple on purpose',
         h('ul', null,
           h('li', null, 'Regular investing is monthly only. There is no weekly, quarterly or yearly option.'),
@@ -56,8 +56,8 @@ export function mount(container) {
           h('li', null, 'Costs count only the fees you enter. In My portfolio, a trade carries the fee you type in, if any. '
             + 'The What if? and Compare pages add no fees of their own, so their figures leave '
             + 'broker fees, platform charges and the gap between buying and selling prices out.'),
-          h('li', null, 'Tax is a simple model: 30% taken off US dividends, none for Singapore and London listings, '
-            + 'and no other taxes worked out. We do not store the country dividend income comes from, '
+          h('li', null, 'Tax is a simple model: dividend withholding follows the rate stored for each investment, '
+            + 'and no other taxes are worked out. We do not store the country dividend income comes from, '
             + 'so it is unknown here and we make no claim that a London-listed investment has a '
             + 'withholding advantage over a US one.'))),
       section('What this cannot tell you',

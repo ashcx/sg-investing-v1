@@ -55,7 +55,7 @@ test('the preview shows coverage, check status, withholding and payout before se
   await expect(preview).toContainText('Coverage: 2 Jan 2018 to 4 Dec 2026');
   await expect(preview).toContainText('Total-return check: none on file (not checked)');
   await expect(preview).toContainText('30% dividend withholding in this simple model, as for a Singapore investor in a US listing.');
-  await expect(preview).toContainText('Payout type: distributing');
+  await expect(preview).toContainText('Payout type: listed as distributing in the catalog');
   await expect(preview).toContainText('ISIN: US46090E1038');
 });
 

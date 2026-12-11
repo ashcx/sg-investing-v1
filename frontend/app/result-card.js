@@ -1,5 +1,5 @@
 import { lineChart } from './chart.js';
-import { catalog } from './data.js';
+import { catalog, market } from './data.js';
 import { endDate, startDate } from './calc.js';
 import { dayOf } from './dates.js';
 import { h } from './dom.js';
@@ -42,17 +42,28 @@ function fact(label, value, detail, explanation) {
     h('dd', null, h('strong', null, value), detail ? h('span', null, detail) : null));
 }
 
-function dividendDetail(symbol, { taxSgd, netSgd }) {
+function hasStoredDividends(symbol, result) {
+  if (result && (Number(result.dividends?.grossSgd) > 0 || Number(result.dividends?.netSgd) > 0)) return true;
+  const entry = market.securities.get(symbol);
+  if (!entry) return null;
+  return entry.events.some((e) => e.type === 'dividend');
+}
+
+function dividendDetail(symbol, result) {
+  const { taxSgd, netSgd, grossSgd } = result.dividends;
   if (Number(taxSgd) > 0) return `after ${sgd(taxSgd)} tax`;
-  if (Number(netSgd) === 0 && catalog.bySymbol.get(symbol)?.distribution === 'accumulating') {
-    return 'Inferred accumulating: no dividends were paid in the stored dividend history.';
+  if (Number(grossSgd) === 0 && Number(netSgd) === 0) {
+    if (hasStoredDividends(symbol, result) === false) {
+      return 'Inferred accumulating: no dividends appear in the stored dividend history.';
+    }
+    return 'no dividends credited in this result';
   }
   return 'no tax taken off';
 }
 
 function facts(symbol, result, snap) {
   const items = [
-    fact('Dividends received', sgd(result.dividends.netSgd), dividendDetail(symbol, result.dividends)),
+    fact('Dividends received', sgd(result.dividends.netSgd), dividendDetail(symbol, result)),
     fact('Worst fall along the way', percent(result.maxDrawdown),
       'The biggest drop from a high point. Dips like this are normal.'),
   ];
@@ -62,7 +73,7 @@ function facts(symbol, result, snap) {
   return h('dl', { class: 'facts' }, items);
 }
 
-function assumptions(symbol, snap) {
+function assumptions(symbol, result, snap) {
   const security = catalog.bySymbol.get(symbol);
   const tax = withholdingText(security);
   const money = security && security.currency !== 'SGD'
@@ -70,7 +81,7 @@ function assumptions(symbol, snap) {
     : 'Prices are already in Singapore dollars.';
   const lines = [
     snap.reinvest ? 'Dividends are reinvested, so they buy more of the same investment.' : 'Dividends are kept as cash and not reinvested.',
-    dividendTimingText(security),
+    dividendTimingText(security, hasStoredDividends(symbol, result)),
     tax,
     'No broker fees or platform charges.',
     money,
@@ -90,5 +101,5 @@ export function renderResult({ symbol, result, onAction, snap = snapshotInputs()
   return h('div', { class: 'result' },
     noteList(describeNotes(result, { requestedStart: startDate(snap), requestedEnd: endDate(snap) }), onAction),
     headline(symbol, result, snap), gainLine(result, snap), chart,
-    facts(symbol, result, snap), assumptions(symbol, snap));
+    facts(symbol, result, snap), assumptions(symbol, result, snap));
 }
