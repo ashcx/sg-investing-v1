@@ -1,0 +1,32 @@
+Sprint 23 entry baselines, 2026-12-12, base 8858c664e6131d24b6c0bbef15d07b8a3b23aefc
+
+Bootstrap (this worktree /tmp/opencode/sg-redesign-s23)
+- python3 -m venv .venv && .venv/bin/pip install -e ".[dev,market-data]" -> exit 0
+  Python 3.12.3, pip 24.0, sg-investing 2.0.0 (editable), pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0
+- npm ci -> exit 0, added 85 packages, 0 vulnerabilities
+  node v22.23.2, npm 10.9.8
+
+Production legacy baseline (before any landing)
+- ./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/ -> exit 1
+  PASS page: title SG / Invest
+  FAIL status: data/status.json 404 (legacy layout, redesign doctor path absent)
+  FAIL universe: 404
+- curl https://ashcx.github.io/sg-investing-v1/data/catalog.json -> 200 (legacy pack layout)
+- origin/main = 70fee98088185086884d3bf9789b88ed5943afa0; legacy catalog securities 3257 rows,
+  3170 unique security_id, 3170 unique tickers, 87 duplicate-id rows (same ticker), 2 excluded ids not in securities
+
+Stack PR baseline (gh pr list --state open, mergeable at entry)
+- #15 head redesign/03-data -> base redesign/02-scaffold MERGEABLE
+- #16 head redesign/04-engine -> base redesign/03-data MERGEABLE
+- #17 head redesign/integrated -> base main MERGEABLE
+- #18 redesign/sprint-16 -> redesign/integrated MERGEABLE
+- #19 redesign/sprint-17 -> redesign/sprint-16 MERGEABLE
+- #20 redesign/sprint-18 -> redesign/sprint-17 MERGEABLE
+- #21 redesign/sprint-19 -> redesign/sprint-18 MERGEABLE
+- #22 redesign/sprint-20 -> redesign/sprint-19 MERGEABLE
+- #23 redesign/sprint-21 -> redesign/sprint-20 MERGEABLE
+- #24 redesign/sprint-22 -> redesign/sprint-21 MERGEABLE
+- redesign/01-subtract and redesign/02-scaffold exist remotely with no PR (lane commits)
+- TODO.md: Sprints 15-22 verified, PRs #17-#24
+
+Landing gate: merges and production deploy are user actions. Agent prepares and verifies only.

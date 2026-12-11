@@ -1,7 +1,7 @@
 ---
 sprint: 23
 name: cutover
-status: not-started
+status: in-progress
 tier: L
 detail: full
 depends_on: [15, 16, 17, 18, 19, 20, 21, 22]
@@ -83,3 +83,7 @@ Landing order and permissions: `Todo/orchestration-plan.md`. Interim-publish war
 ### 2026-12-12 — Planning
 
 Outline expanded at entry. Tier L because cutover touches production serving, scheduled publishing, and user data migration. Landing merges and repo-setting changes are user actions under the Entry landing gate.
+
+### 2026-12-12 — Entry (owner)
+
+Status in-progress. Bootstrap in worktree: `python3 -m venv .venv; .venv/bin/pip install -e ".[dev,market-data]"` exit 0 (Python 3.12.3, pip 24.0, sg-investing 2.0.0 editable, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0); `npm ci` exit 0 (node v22.23.2, npm 10.9.8, 85 packages). Evidence: `docs/sprint-evidence/sprint-23/entry.txt`. Production legacy baseline before any landing: doctor against the live URL exits 1 (page PASS, redesign `data/status.json` and `data/universe.json` 404 on the legacy layout); legacy `data/catalog.json` is 200. Stack baseline: PRs #15–#24 all MERGEABLE in landing order, 01/02 lane branches exist with no PR. Landing gate stands: the agent merges nothing and dispatches nothing.
