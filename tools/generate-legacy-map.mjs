@@ -21,7 +21,7 @@ for (const entry of catalog.securities) {
   if (typeof securityId !== 'string' || !securityId || typeof ticker !== 'string' || !ticker) {
     throw new Error(`legacy catalog row lacks security_id or ticker: ${JSON.stringify(entry).slice(0, 120)}`);
   }
-  if (securityId in tickerBySecurityId) {
+  if (Object.hasOwn(tickerBySecurityId, securityId)) {
     if (tickerBySecurityId[securityId] !== ticker) {
       throw new Error(`security_id ${securityId} names two tickers`);
     }
@@ -32,23 +32,20 @@ for (const entry of catalog.securities) {
 }
 
 const excluded = Array.isArray(catalog.excluded_security_ids) ? catalog.excluded_security_ids : [];
-const output = {
-  source: {
-    file: 'frontend/data/catalog.json',
-    commit: sourceCommit,
-    sha256: createHash('sha256').update(raw).digest('hex'),
-    generated_by: 'tools/generate-legacy-map.mjs',
-    catalog_rows: catalog.securities.length,
-    duplicate_rows: duplicateRows,
-    excluded_security_ids: excluded,
-    mapped_security_ids: Object.keys(tickerBySecurityId).length,
-  },
-  ticker_by_security_id: tickerBySecurityId,
+const source = {
+  file: 'frontend/data/catalog.json',
+  commit: sourceCommit,
+  sha256: createHash('sha256').update(raw).digest('hex'),
+  generated_by: 'tools/generate-legacy-map.mjs',
+  catalog_rows: catalog.securities.length,
+  duplicate_rows: duplicateRows,
+  excluded_security_ids: excluded,
+  mapped_security_ids: Object.keys(tickerBySecurityId).length,
 };
 
 const sorted = Object.keys(tickerBySecurityId).sort();
 const lines = sorted.map((id) => `    ${JSON.stringify(id)}: ${JSON.stringify(tickerBySecurityId[id])}`);
-const body = `{\n  "source": ${JSON.stringify(output.source, null, 2).replaceAll('\n', '\n  ')},\n  "ticker_by_security_id": {\n${lines.join(',\n')}\n  }\n}\n`;
+const body = `{\n  "source": ${JSON.stringify(source, null, 2).replaceAll('\n', '\n  ')},\n  "ticker_by_security_id": {\n${lines.join(',\n')}\n  }\n}\n`;
 writeFileSync(outputPath, body);
 console.log(`wrote ${outputPath}: ${sorted.length} security_ids, ${duplicateRows} duplicate rows, `
   + `${excluded.length} excluded ids`);

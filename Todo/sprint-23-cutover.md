@@ -16,9 +16,9 @@ The redesign stack lands on `main` bottom-up through user-merged PRs, GitHub Pag
 
 ## Entry criteria
 
-- [ ] Sprints 15–22 verified on the integrated stack, including the frozen contracts each landing step relies on.
-- [ ] User landing gate recorded: merges and production deploy are user actions under the orchestration permissions. The executing agent prepares, verifies, and records every step, stops at verified PRs, and resumes only after the user confirms each landing stage. No agent merge or manual production change occurs in this sprint.
-- [ ] Production baselines recorded against the legacy site (doctor output, freshness date, core-journey headlines) before any landing merge.
+- [x] Sprints 15–22 verified on the integrated stack, including the frozen contracts each landing step relies on.
+- [x] User landing gate recorded: merges and production deploy are user actions under the orchestration permissions. The executing agent prepares, verifies, and records every step, stops at verified PRs, and resumes only after the user confirms each landing stage. No agent merge or manual production change occurs in this sprint.
+- [x] Production baselines recorded against the legacy site (doctor output, freshness date, core-journey headlines) before any landing merge.
 
 ## Depends on
 
@@ -65,7 +65,7 @@ Sprints 15–22 provide the integrated app, fresh data branch, portfolio migrati
 - [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- site/data` → pass at the landed head, exact result recorded in `docs/sprint-evidence/sprint-23/checks.txt`.
 - [ ] Real surface driven: production verify journeys against the live URL after landing, captures saved and named in the Log.
 - [ ] Contracts preserved: landed main serves the frozen engine, serving layout, and storage contracts; rollback path rehearsed in T4 before it is needed.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-23/deslop.txt`.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-23/deslop.txt` (labelled author audit; nested reviewer spawn refused).
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-23/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the landed head: production lane, migration lane, and rollback lane each observed green with output in `checks.txt`.
 - [ ] Landing PRs merged by the user in recorded order, CI observed green at each landed head, URLs recorded here and in `TODO.md`. Agent-verified is never described as user-landed before the merges happen.
@@ -107,3 +107,11 @@ In a scratch clone (`/tmp/opencode/sg-s23-rollback/`, data clone beside it, no r
 ### 2026-12-12 — S23-T5/T6 post-landing tasks (BLOCKED-LANDING, preparation done)
 
 T5 and T6 stay unticked. Both start only after the user lands the stack, and no agent merge, dispatch, or enable has happened. Preparation is complete: `.claude/skills/verify/features/cutover.md` carries the live doctor, journey, and workflow recipes, and `docs/deployment.md` gained an After landing checklist with the exact list/enable-by-filename, single Update data dispatch, cron confirmation, live doctor, and journey steps. Evidence: `docs/sprint-evidence/sprint-23/t5.txt` and `t6.txt`. Unblock: the user merges the landing sequence in `docs/deployment.md`, then these steps run as written.
+
+### 2026-12-12 — Full gates at sprint head (done locally, landing pending)
+
+`npm run lint`, `npm test` (126 pass), `pytest` (99 pass), `ruff check` and `ruff format --check`, `npm run e2e` (167 pass), fixture check-data, and real check-data on a fresh `data` clone (1,156 securities, 0 failures) all pass at this head. Exact results: `docs/sprint-evidence/sprint-23/checks.txt`. Deslop and the comment audit ran as a labelled author audit because nested reviewer spawn was refused; see `deslop.txt`. The landed-head, production, interrogate, and swarm exit boxes stay unticked until the user lands the stack and the coordinator gate runs.
+
+### /bro
+
+Your old portfolio list is not lost when the new site takes over. The first time you open My portfolio, the site notices the old list in this browser and offers to copy it over once. Entries the site can name arrive with the same totals as typing them in yourself. Anything it cannot name is listed as skipped with the reason, never silently dropped. Saying not now is remembered, the old list itself is never changed, and the manual import button stays if you change your mind. Everything else in this sprint is the landing paperwork: the exact merge order for you to land the stack yourself, proof that the old publishing machinery is deleted, and a rehearsed rollback in a scratch copy. Merging and publishing stay your action. The new site goes live only when you land it.
