@@ -142,6 +142,26 @@ test('an exact date before the picker years keeps month, year and exact day in s
   await expect(shown).toContainText('in 2 Jan 2018');
 });
 
+test('an exact date that does not exist shows a plain error and keeps the last valid date and result', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  const shown = page.locator('[data-view="what-if"] .headline');
+  await expect(shown).toContainText('Invesco QQQ Trust');
+  const before = await shown.innerText();
+  await expect(page.getByLabel('From exact date')).toHaveValue('2018-01-01');
+
+  await page.getByLabel('From exact date').fill('2024-02-30');
+  await expect(page.locator('[data-view="what-if"] .exact-date-error').filter({ hasText: 'does not exist' })).toBeVisible();
+  await expect(page.getByLabel('From exact date')).toHaveValue('2018-01-01');
+  await expect(page.getByLabel('From month')).toHaveValue('01');
+  await expect(page.getByLabel('From year')).toHaveValue('2018');
+  await expect(shown).toHaveText(before);
+
+  await page.getByLabel('From exact date').fill('2019-03-15');
+  await expect(shown).toContainText('in 15 Mar 2019');
+  await expect(page.locator('[data-view="what-if"] .exact-date-error').filter({ hasText: 'does not exist' })).toBeHidden();
+});
+
 test('changing the month after an exact day resets From to day 01 but keeps the month', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByRole('button', { name: 'Nasdaq 100' }).click();

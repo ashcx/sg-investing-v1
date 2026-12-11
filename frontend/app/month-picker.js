@@ -3,6 +3,7 @@ import { isIsoDate } from './dates.js';
 import { h, uid } from './dom.js';
 import { monthName } from './format.js';
 import { inputs, latestMonth, setDate, setMonth } from './state.js';
+import { fieldError } from './ui.js';
 
 function yearRange() {
   const first = Math.min(...catalog.universe.map((s) => Number(s.first_date.slice(0, 4))));
@@ -24,7 +25,11 @@ export function createMonthPicker({ label, which, onChange }) {
     yearRange().map((y) => h('option', { value: String(y) }, String(y))));
   const exact = h('input', {
     type: 'date', id: `${id}-exact`, 'aria-label': `${label} exact date`, max: latestDate,
+    'aria-describedby': `${id}-exact-err`,
   });
+  const exactErrorEl = fieldError(`${id}-exact-err`);
+  exactErrorEl.classList.add('exact-date-error');
+  let exactError = '';
 
   function ensureYear(value) {
     if (!/^\d{4}$/.test(value ?? '') || [...year.options].some((option) => option.value === value)) return;
@@ -39,6 +44,7 @@ export function createMonthPicker({ label, which, onChange }) {
       sync();
       return;
     }
+    exactError = '';
     setMonth(which, `${year.value}-${month.value}`, latest);
     sync();
     onChange();
@@ -46,9 +52,11 @@ export function createMonthPicker({ label, which, onChange }) {
 
   function readExact() {
     if (!isIsoDate(exact.value)) {
+      exactError = 'Check the date. That day does not exist, so we kept your last valid date.';
       sync();
       return;
     }
+    exactError = '';
     setDate(which, exact.value, latestDate);
     sync();
     onChange();
@@ -62,6 +70,9 @@ export function createMonthPicker({ label, which, onChange }) {
     month.value = m;
     for (const option of month.options) option.disabled = `${y}-${option.value}` > latest;
     exact.value = current.length === 7 ? `${current}-01` : current;
+    exactErrorEl.textContent = exactError;
+    exactErrorEl.hidden = !exactError;
+    exact.toggleAttribute('aria-invalid', Boolean(exactError));
   }
 
   month.addEventListener('change', read);
@@ -72,7 +83,7 @@ export function createMonthPicker({ label, which, onChange }) {
     h('div', { class: 'month-row' }, month, year),
     h('div', { class: 'exact-row' },
       h('label', { for: `${id}-exact`, class: 'hint-text' }, 'Or pick an exact day'),
-      exact));
+      exact, exactErrorEl));
   sync();
   return { el, sync };
 }
