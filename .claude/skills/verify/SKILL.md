@@ -14,6 +14,8 @@ golden for the same inputs. The journey recipe is
 [`features/what-if.md`](features/what-if.md). Read it before driving.
 Discovery journeys live in [`features/explore.md`](features/explore.md).
 Tax and dividend label journeys live in [`features/tax.md`](features/tax.md).
+Accessibility and mobile journeys (phone width, keyboard only, dense
+states, chart data table) live in [`features/accessibility.md`](features/accessibility.md).
 
 ## Launch
 

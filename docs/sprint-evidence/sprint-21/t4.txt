@@ -1,0 +1,144 @@
+S21-T4 verify-skill accessibility journey
+Date: 2026-12-11
+Journey file: .claude/skills/verify/features/accessibility.md (new) covering
+a11y-layout, a11y-chart-table, a11y-keyboard, a11y-live (dense states) and
+a11y-motion at phone width with keyboard-only operation. verify SKILL.md
+gained an accessibility.md pointer; features/what-if.md pending-retention
+sentence updated (aria-busy wording was stale after T3).
+
+BLOCKED-HARNESS: browser tools do not resolve in this session. Catalog
+searches for browser / navigate / screenshot / playwright tools returned
+0 items and no browser-pane tools exist in this runtime, so the
+browser-pane journey in accessibility.md could not be driven here.
+
+Interim evidence (labelled interim, not a browser-pane journey):
+- Launch: ./.claude/skills/verify/launch.sh 4173 -> ready (pid in
+  .audit/verify/server.pid).
+- Doctor: ./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/
+  -> exit 0:
+  PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+  PASS status: last_price_date 2026-12-04, published securities 10
+  PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+  PASS freshness: prices up to 2026-12-04
+- E2E interim (full output below): npm run e2e -- tests/e2e/layout.spec.mjs
+  tests/e2e/accessibility.spec.mjs tests/e2e/keyboard.spec.mjs
+  tests/e2e/chart-data.spec.mjs -> 95 passed. These drive the accessibility.md
+  steps in Chromium: all widths and 200% zoom, keyboard-only paths, focus
+  outlines, names scan, dense open/no-match/pending/failed/import states,
+  chart table by pointer and keyboard, reduced motion. Layout screenshots
+  from this run are in test-results/screenshots/ (view-device-width.png per
+  view at 320/390/768/1280/1440, gitignored scratch, names recorded here).
+- Cleanup: server killed via .audit/verify/server.pid, scratch removed.
+
+Verdict: T4 Accept met by the BLOCKED-HARNESS branch (agent evidence only;
+never human acceptance, no WCAG certification claimed). The Exit box
+"Real surface driven: verify-skill accessibility journey" stays unticked
+for the coordinator gate until a browser-capable session drives
+accessibility.md or accepts this interim record.
+
+--- interim e2e output ---
+
+> e2e
+> playwright test tests/e2e/layout.spec.mjs tests/e2e/accessibility.spec.mjs tests/e2e/keyboard.spec.mjs tests/e2e/chart-data.spec.mjs
+
+
+Running 95 tests using 2 workers
+
+  ✓   1 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, phone320) has no serious accessibility problems (1.0s)
+  ✓   2 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, phone320) has no serious accessibility problems (1.4s)
+  ✓   4 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, phone320) has no serious accessibility problems (898ms)
+  ✓   3 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, phone320) has no serious accessibility problems (1.5s)
+  ✓   5 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, phone320) has no serious accessibility problems (794ms)
+  ✓   6 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, phone320) has no serious accessibility problems (988ms)
+  ✓   7 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, phone320) has no serious accessibility problems (702ms)
+  ✓   9 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, phone390) has no serious accessibility problems (815ms)
+  ✓   8 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, phone390) has no serious accessibility problems (1.2s)
+  ✓  11 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, phone390) has no serious accessibility problems (1.0s)
+  ✓  10 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, phone390) has no serious accessibility problems (1.5s)
+  ✓  12 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, phone390) has no serious accessibility problems (797ms)
+  ✓  14 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, phone390) has no serious accessibility problems (705ms)
+  ✓  13 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, phone390) has no serious accessibility problems (1.1s)
+  ✓  16 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, tablet) has no serious accessibility problems (994ms)
+  ✓  15 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, tablet) has no serious accessibility problems (1.4s)
+  ✓  18 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, tablet) has no serious accessibility problems (898ms)
+  ✓  17 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, tablet) has no serious accessibility problems (1.5s)
+  ✓  19 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, tablet) has no serious accessibility problems (779ms)
+  ✓  20 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, tablet) has no serious accessibility problems (984ms)
+  ✓  21 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, tablet) has no serious accessibility problems (724ms)
+  ✓  23 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, desktop) has no serious accessibility problems (821ms)
+  ✓  22 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, desktop) has no serious accessibility problems (1.3s)
+  ✓  25 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, desktop) has no serious accessibility problems (1.0s)
+  ✓  24 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, desktop) has no serious accessibility problems (1.6s)
+  ✓  26 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, desktop) has no serious accessibility problems (822ms)
+  ✓  27 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, desktop) has no serious accessibility problems (1.0s)
+  ✓  28 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, desktop) has no serious accessibility problems (711ms)
+  ✓  30 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, wide) has no serious accessibility problems (933ms)
+  ✓  29 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, wide) has no serious accessibility problems (1.4s)
+  ✓  32 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, wide) has no serious accessibility problems (962ms)
+  ✓  31 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, wide) has no serious accessibility problems (1.5s)
+  ✓  33 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, wide) has no serious accessibility problems (819ms)
+  ✓  34 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, wide) has no serious accessibility problems (1.0s)
+  ✓  35 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, wide) has no serious accessibility problems (715ms)
+  ✓  36 [chromium] › tests/e2e/accessibility.spec.mjs:20:1 › the open search dropdown has no serious accessibility problems (1.0s)
+  ✓  37 [chromium] › tests/e2e/accessibility.spec.mjs:29:1 › the no-match search state has no serious accessibility problems (981ms)
+  ✓  38 [chromium] › tests/e2e/accessibility.spec.mjs:41:1 › pending retention stays legible, is announced as previous, and is axe-clean at phone width (1.4s)
+  ✓  39 [chromium] › tests/e2e/accessibility.spec.mjs:69:1 › a failed recompute beside the retained result is axe-clean and announced as an alert (1.5s)
+  ✓  41 [chromium] › tests/e2e/accessibility.spec.mjs:100:1 › blocked what-if guidance is itself the live status (866ms)
+  ✓  40 [chromium] › tests/e2e/accessibility.spec.mjs:86:1 › the import preview is axe-clean and announced through the status line (1.5s)
+  ✓  43 [chromium] › tests/e2e/accessibility.spec.mjs:132:1 › reduced motion stops the loading pulse and slot transition (601ms)
+  ✓  42 [chromium] › tests/e2e/accessibility.spec.mjs:108:1 › every visible control on each view has an accessible name at phone width (2.1s)
+  ✓  44 [chromium] › tests/e2e/accessibility.spec.mjs:158:1 › the page has one main heading per view and a labelled main landmark (1.2s)
+  ✓  46 [chromium] › tests/e2e/chart-data.spec.mjs:36:1 › the chart data table opens from the keyboard alone (1.4s)
+  ✓  47 [chromium] › tests/e2e/chart-data.spec.mjs:46:1 › compare chart data table lists every compared series (19.7s)
+  ✓  45 [chromium] › tests/e2e/chart-data.spec.mjs:6:1 › the what-if chart data table carries the same values as the chart and headline (21.6s)
+  ✓  48 [chromium] › tests/e2e/keyboard.spec.mjs:13:1 › the search box can be reached, searched and chosen from using only the keyboard (1.3s)
+  ✓  49 [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing (1.3s)
+  ✓  51 [chromium] › tests/e2e/keyboard.spec.mjs:70:1 › the skip link is the first focus stop and becomes visible (879ms)
+  ✓  50 [chromium] › tests/e2e/keyboard.spec.mjs:51:1 › a search with no match says so and Enter does nothing harmful (1.4s)
+  ✓  53 [chromium] › tests/e2e/keyboard.spec.mjs:102:1 › a whole what-if can be filled in with the keyboard alone (1.3s)
+  ✓  54 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 320px screen with and without a result (1.6s)
+  ✓  52 [chromium] › tests/e2e/keyboard.spec.mjs:79:1 › money field, mode choice, chart stage and data-table region show a visible focus outline (4.3s)
+  ✓  55 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 320px screen at 200% zoom with and without a result (1.3s)
+  ✓  56 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 320px screen with and without a result (1.6s)
+  ✓  57 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 320px screen at 200% zoom with and without a result (1.5s)
+  ✓  59 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 320px screen at 200% zoom with and without a result (1.1s)
+  ✓  58 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 320px screen with and without a result (1.1s)
+  ✓  61 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 320px screen at 200% zoom with and without a result (774ms)
+  ✓  60 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 320px screen with and without a result (1.1s)
+  ✓  62 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 390px screen with and without a result (1.4s)
+  ✓  63 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 390px screen at 200% zoom with and without a result (1.2s)
+  ✓  65 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 390px screen at 200% zoom with and without a result (1.6s)
+  ✓  64 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 390px screen with and without a result (1.7s)
+  ✓  67 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 390px screen at 200% zoom with and without a result (1.1s)
+  ✓  66 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 390px screen with and without a result (1.2s)
+  ✓  69 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 390px screen at 200% zoom with and without a result (965ms)
+  ✓  68 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 390px screen with and without a result (1.1s)
+  ✓  71 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 768px screen at 200% zoom with and without a result (1.2s)
+  ✓  70 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 768px screen with and without a result (1.4s)
+  ✓  73 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 768px screen at 200% zoom with and without a result (1.5s)
+  ✓  72 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 768px screen with and without a result (1.6s)
+  ✓  74 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 768px screen with and without a result (1.1s)
+  ✓  75 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 768px screen at 200% zoom with and without a result (1.0s)
+  ✓  77 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 768px screen at 200% zoom with and without a result (861ms)
+  ✓  76 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 768px screen with and without a result (927ms)
+  ✓  79 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 1280px screen at 200% zoom with and without a result (1.4s)
+  ✓  78 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result (1.5s)
+  ✓  81 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 1280px screen at 200% zoom with and without a result (1.7s)
+  ✓  80 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result (1.8s)
+  ✓  82 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 1280px screen at 200% zoom with and without a result (1.0s)
+  ✓  83 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result (1.3s)
+  ✓  85 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 1280px screen at 200% zoom with and without a result (688ms)
+  ✓  84 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 1280px screen with and without a result (995ms)
+  ✓  87 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 1440px screen at 200% zoom with and without a result (1.4s)
+  ✓  86 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1440px screen with and without a result (1.5s)
+  ✓  89 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 1440px screen at 200% zoom with and without a result (1.8s)
+  ✓  88 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1440px screen with and without a result (1.9s)
+  ✓  91 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 1440px screen at 200% zoom with and without a result (1.1s)
+  ✓  90 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1440px screen with and without a result (1.4s)
+  ✓  93 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 1440px screen at 200% zoom with and without a result (786ms)
+  ✓  92 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 1440px screen with and without a result (1.0s)
+  ✓  95 [chromium] › tests/e2e/layout.spec.mjs:50:1 › long investment names and the open help text still fit on a phone (1.0s)
+  ✓  94 [chromium] › tests/e2e/layout.spec.mjs:35:1 › result tables scroll inside a labelled region instead of pushing the page sideways (1.1s)
+
+  95 passed (1.3m)
+EXIT:0

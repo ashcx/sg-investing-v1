@@ -41,7 +41,7 @@ Sprints 17–20 provide the final surfaces. Sprint 15 provides the e2e harness a
   - Accept: **Given** keyboard-only traversal of each view plus axe scans in dense states (open dropdown, no-match, pending retention, failed recompute, import preview), **when** the accessibility suite runs, **then** zero serious or critical violations are reported and every state change that matters is announced.
   - Verify: `npm run e2e` → exit 0, accessibility and keyboard specs pass with zero serious/critical violations
   - Evidence: `docs/sprint-evidence/sprint-21/t3.txt`
-- [ ] **S21-T4 — Accessibility evidence pack through the verify skill** (route: feature)
+- [x] **S21-T4 — Accessibility evidence pack through the verify skill** (route: feature)
   - Files: `.claude/skills/verify/features/accessibility.md` (new), `.claude/skills/verify/SKILL.md` (index pointer if needed)
   - Accept: **Given** the fixture-served integrated app, **when** the accessibility journey runs at phone width with keyboard-only operation across views and dense states, **then** operable paths, announcements, and the chart table match the journey expectations with evidence saved. Screen-reader and physical-device results are recorded as agent evidence only, never as human acceptance.
   - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/` → exit 0
@@ -99,3 +99,10 @@ Outline expanded at entry. Tier M because surfaces gain semantics and layout fix
 - Verification: `npm run e2e -- tests/e2e/accessibility.spec.mjs tests/e2e/keyboard.spec.mjs tests/e2e/hybrid.spec.mjs` → 63 passed (exit 0), `docs/sprint-evidence/sprint-21/t3.txt`. New coverage: pending retention axe-clean and undimmed (opacity 1) at 320 with no `aria-busy`, failed recompute axe-clean with alert at 390, import preview axe-clean and announced, blocked guidance is the live status, every visible control on all four views has an accessible name at 390, skip link first and visible, focus outlines on money field/mode radios/chart stage/data-table region, reduced motion stops the loading pulse and slot transition. Compare spec passes unmodified (49 passed combined with accessibility in the rerun).
 - Decisions: the announcer duplicates only success headlines and non-alert failure text (same pattern as a status announcer); guidance text is not duplicated. Portfolio mobile result-first visual order is kept (pre-existing Sprint 17 choice); tab order follows DOM order form-then-result.
 - Next action: T4 verify-skill accessibility journey.
+
+### 2026-12-11 — S21-T4 done (BLOCKED-HARNESS branch)
+
+- What changed: new `.claude/skills/verify/features/accessibility.md` journey (layout widths, chart table, keyboard path, dense live states, reduced motion, proof list), a pointer in `.claude/skills/verify/SKILL.md`, and the stale `aria-busy=true` sentence in `features/what-if.md` corrected to the T3 announcement contract.
+- Verification: browser tools do not resolve in this session (catalog search for browser/navigate/screenshot tools returned 0 items), so the journey took the BLOCKED-HARNESS branch: `launch.sh` + `doctor.sh` exit 0 (10 fixture securities, last price 2026-12-04), then the interim suites `layout + accessibility + keyboard + chart-data` → 95 passed. Evidence: `docs/sprint-evidence/sprint-21/t4.txt`; layout screenshots (20, view-device-width) in `test-results/screenshots/` from the run. Server stopped via recorded PID and scratch removed.
+- Decisions: interim e2e evidence is labelled interim, never a browser journey or human acceptance. The Exit "Real surface driven" box stays unticked for the coordinator gate.
+- Next action: full exit checks, deslop and no-comments audits, then PR stacked on Sprint 20.
