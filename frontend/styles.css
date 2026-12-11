@@ -160,6 +160,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .notes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; background: var(--note-bg); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
 .notes .btn { min-height: 38px; padding: 6px 14px; }
+.result-warnings { display: grid; gap: 8px; }
+.result-warnings p { margin: 0; background: var(--note-bg); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
 .problem { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--problem-bg); border: 1px solid var(--problem-line); border-radius: 12px; color: var(--problem-ink); }
 .problem .btn-primary { background: var(--problem-ink); border-color: var(--problem-ink); }
 .loading { display: flex; align-items: center; gap: 12px; color: var(--muted); padding: 24px 4px; }

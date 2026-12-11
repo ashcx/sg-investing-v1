@@ -18,7 +18,7 @@ function allocation(holdings) {
 }
 
 function holdingsTable(holdings) {
-  const heads = ['Investment', 'Shares', 'Latest price', 'Worth', 'Gain'];
+  const heads = ['Investment', 'Shares', 'Latest price', 'Worth', 'Unrealised gain'];
   return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'What you hold today'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text)))),
@@ -27,7 +27,7 @@ function holdingsTable(holdings) {
       h('td', { 'data-label': 'Shares' }, plain(item.shares, 4)),
       h('td', { 'data-label': 'Latest price' }, `${priceText(item.close)} ${catalog.bySymbol.get(item.symbol)?.currency ?? ''}`),
       h('td', { 'data-label': 'Worth' }, sgd(item.valueSgd)),
-      h('td', { 'data-label': 'Gain' }, sgd(item.gainSgd, { signed: true })))))));
+      h('td', { 'data-label': 'Unrealised gain' }, sgd(item.gainSgd, { signed: true })))))));
 }
 
 function summary(result) {
@@ -39,18 +39,52 @@ function summary(result) {
       'A steady yearly rate that would turn what you put in, on the dates you put it in, into what it is worth today.'));
 }
 
+function cashFacts(result) {
+  const byCurrency = result.cashByCurrency ?? {};
+  const items = Object.entries(byCurrency).map(([currency, native]) => [
+    `Cash in ${currency}`,
+    `${plain(native, 2)} ${currency}`,
+    'not invested',
+  ]);
+  if (items.length) items.push(['Cash total', sgd(result.cashSgd), 'in Singapore dollars']);
+  else if (Number(result.cashSgd) !== 0) items.push(['Cash total', sgd(result.cashSgd), 'in Singapore dollars']);
+  return items;
+}
+
 function facts(result) {
-  const items = [['Dividends received', sgd(result.dividends.netSgd), 'after tax']];
-  if (Number(result.cashSgd) > 0) items.push(['Cash from dividends and sales', sgd(result.cashSgd), 'not invested']);
+  const items = [
+    ['Realised gain', sgd(result.realisedGainSgd, { signed: true }), 'from sales'],
+    ['Unrealised gain', sgd(result.unrealisedGainSgd, { signed: true }), 'on what you still hold'],
+    ['Dividends received', sgd(result.dividends.netSgd), 'after tax and fees'],
+    ...cashFacts(result),
+  ];
   return h('dl', { class: 'facts' }, items.map(([label, value, detail]) => h('div', { class: 'fact' },
     h('dt', null, label), h('dd', null, h('strong', null, value), h('span', null, detail)))));
 }
 
+function warnings(result, cashFunded) {
+  const items = [];
+  for (const [currency, native] of Object.entries(result.cashByCurrency ?? {})) {
+    if (Number(native) < 0) {
+      items.push(`Your cash in ${currency} is below zero (${plain(native, 2)} ${currency}). `
+        + 'You bought more than the cash you recorded putting in, so the return does not count '
+        + 'that missing money as money you put in.');
+    }
+  }
+  if (cashFunded) {
+    items.push('Money in here counts the cash you put in and took out. Adding a first cash entry '
+      + 'to a list that had none reworks earlier buys the same way, so figures such as money in can change.');
+  }
+  if (!items.length) return null;
+  return h('div', { class: 'result-warnings', role: 'note' }, items.map((text) => h('p', null, text)));
+}
+
 /** Totals, split and holdings for the user's own portfolio. */
-export function renderPortfolio(result) {
+export function renderPortfolio(result, { cashFunded = false } = {}) {
   const holdings = result.holdings.filter((item) => Number(item.shares) > 0);
   return h('div', { class: 'result' },
     noteList(describeNotes(result), () => {}),
     h('h2', { class: 'headline' }, 'Your portfolio is worth ', h('strong', { class: 'big' }, sgd(result.valueSgd)), ' today.'),
-    summary(result), allocation(holdings), facts(result), holdings.length ? holdingsTable(holdings) : null);
+    summary(result), warnings(result, cashFunded), allocation(holdings), facts(result),
+    holdings.length ? holdingsTable(holdings) : null);
 }

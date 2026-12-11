@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { engineLedger, expect, sgd, test } from './support.mjs';
+import { engineLedger, expect, sgd, signedSgd, test } from './support.mjs';
 
 const STORAGE_KEY = 'sg-invest.portfolio.v1';
+
+async function seedEntries(page, entries) {
+  await page.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [STORAGE_KEY, entries]);
+  await page.reload();
+}
 
 async function addEntry(page, { side = 'buy', search, option, date, shares, price }) {
   if (side === 'sell') await page.getByRole('radio', { name: 'Sold' }).check();
@@ -303,4 +308,52 @@ test('old ledger migration imports entries, reports skipped rows and leaves the 
     request.onerror = () => reject(request.error);
   }));
   expect(stored).toEqual(record);
+});
+
+test('complete result labelling shows realised and unrealised gains, cash by currency and dividends, on mobile too', async ({ page, app }) => {
+  await app.open('portfolio');
+  const trades = [
+    { id: 'seed-deposit', type: 'cash_deposit', date: '2023-03-01', currency: 'SGD', cashAmount: '10000' },
+    { id: 'seed-buy', type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', shares: '10', price: '150', fees: '' },
+    { id: 'seed-dividend', type: 'dividend', date: '2023-03-20', symbol: 'AAPL', currency: 'USD', cashAmount: '20', fees: '' },
+    { id: 'seed-sell', type: 'sell', side: 'sell', date: '2023-05-01', symbol: 'AAPL', shares: '4', price: '160', fees: '' },
+    { id: 'seed-withdrawal', type: 'cash_withdrawal', date: '2023-05-02', currency: 'SGD', cashAmount: '1000' },
+  ];
+  await seedEntries(page, trades);
+
+  const expected = engineLedger([
+    { type: 'cash_deposit', date: '2023-03-01', currency: 'SGD', cashAmount: '10000' },
+    { type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', shares: '10', price: '150' },
+    { type: 'dividend', date: '2023-03-20', symbol: 'AAPL', currency: 'USD', cashAmount: '20' },
+    { type: 'sell', side: 'sell', date: '2023-05-01', symbol: 'AAPL', shares: '4', price: '160' },
+    { type: 'cash_withdrawal', date: '2023-05-02', currency: 'SGD', cashAmount: '1000' },
+  ]);
+  const facts = page.locator('[data-view="portfolio"] .facts');
+  await expect(facts).toContainText('Realised gain');
+  await expect(facts).toContainText(signedSgd(expected.realisedGainSgd));
+  await expect(facts).toContainText('Unrealised gain');
+  await expect(facts).toContainText(signedSgd(expected.unrealisedGainSgd));
+  await expect(facts).toContainText('Dividends received');
+  await expect(facts).toContainText(sgd(expected.dividends.netSgd));
+  await expect(facts).toContainText('Cash in SGD');
+  await expect(facts).toContainText('Cash in USD');
+  await expect(facts).toContainText('Cash total');
+  await expect(facts).toContainText(sgd(expected.cashSgd));
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.getByText('Realised gain', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-view="portfolio"] .fact dt', { hasText: 'Cash in USD' })).toBeVisible();
+  await expect(page.locator('[data-view="portfolio"] td[data-label="Unrealised gain"]').first()).toBeVisible();
+});
+
+test('buying beyond the recorded cash warns that the return misses that money in', async ({ page, app }) => {
+  await app.open('portfolio');
+  await seedEntries(page, [
+    { id: 'seed-deposit', type: 'cash_deposit', date: '2023-03-01', currency: 'SGD', cashAmount: '1000' },
+    { id: 'seed-buy', type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', shares: '10', price: '150', fees: '' },
+  ]);
+  const warnings = page.locator('[data-view="portfolio"] .result-warnings');
+  await expect(warnings).toContainText('below zero');
+  await expect(warnings).toContainText('does not count that missing money as money you put in');
+  await expect(warnings).toContainText('reworks earlier buys the same way');
 });

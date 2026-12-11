@@ -118,7 +118,9 @@ export function mount(container) {
     idle: () => (entries.length ? null : emptyState()),
     compute: () => evaluatePortfolio(entries),
     render: (result) => (result.ok
-      ? renderPortfolio(result)
+      ? renderPortfolio(result, {
+        cashFunded: entries.some((entry) => entry.type === 'cash_deposit' || entry.type === 'cash_withdrawal'),
+      })
       : h('div', { class: 'result' }, noteList([describeFailure(result)], () => {}))),
   });
 
