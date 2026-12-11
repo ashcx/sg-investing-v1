@@ -11,7 +11,9 @@ trap 'rm -rf "$TMP"' EXIT
 fail=0
 
 get() { # url outfile -> http status code
-  curl -s -o "$2" -w '%{http_code}' "$1" 2>/dev/null || echo 000
+  local code
+  code="$(curl -s --connect-timeout 3 --max-time 15 -o "$2" -w '%{http_code}' "$1" 2>/dev/null || true)"
+  if [ -n "$code" ]; then echo "$code"; else echo 000; fi
 }
 py() { # file, python expression over variable d -> stdout or empty
   python3 -c "
