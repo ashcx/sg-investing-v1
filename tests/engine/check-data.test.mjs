@@ -10,8 +10,19 @@ const run = (dir) => spawnSync(process.execPath, ['tools/check-data.mjs', dir], 
 
 describe('check-data', () => {
   const broken = mkdtempSync(join(tmpdir(), 'check-data-'));
+  const freshDirs = [];
   const edit = (file, change) => writeFileSync(join(broken, file), change(readFileSync(join(broken, file), 'utf8')));
-  after(() => rmSync(broken, { recursive: true, force: true }));
+  const fresh = () => {
+    const dir = mkdtempSync(join(tmpdir(), 'check-data-'));
+    freshDirs.push(dir);
+    cpSync(SYNTHETIC, dir, { recursive: true });
+    return dir;
+  };
+  const editIn = (dir, file, change) => writeFileSync(join(dir, file), change(readFileSync(join(dir, file), 'utf8')));
+  after(() => {
+    rmSync(broken, { recursive: true, force: true });
+    for (const dir of freshDirs) rmSync(dir, { recursive: true, force: true });
+  });
 
   it('passes the synthetic dataset', () => {
     const { status, stdout } = run(SYNTHETIC);
@@ -39,6 +50,85 @@ describe('check-data', () => {
     assert.equal(status, 1, stdout);
     assert.match(stdout, /AAA: split of 40 on 2021-08-02 is not reflected in the prices/);
     assert.match(stdout, /S1A\.SI: check window 2020-01-03 to 2022-06-30 is not the published window/);
+  });
+
+  it('fails on a security with fewer than 20 trading days', () => {
+    const dir = fresh();
+    editIn(dir, 'prices/LATE.csv', (text) => `${text.split('\n').slice(0, 4).join('\n')}\n`);
+    const { status, stdout } = run(dir);
+    assert.equal(status, 1, stdout);
+    assert.match(stdout, /LATE: 3 trading days, fewer than the minimum 20 trading days of history/);
+  });
+
+  it('fails on a garbage status date, a count mismatch and a missing generated_at', () => {
+    const garbage = fresh();
+    editIn(garbage, 'status.json', (text) => text.replace('"last_price_date": "2022-06-30"', '"last_price_date": "soon"'));
+    const badDate = run(garbage);
+    assert.equal(badDate.status, 1, badDate.stdout);
+    assert.match(badDate.stdout, /status\.json: last_price_date "soon" is not a real YYYY-MM-DD date/);
+    assert.equal(badDate.stderr, '');
+
+    const mismatch = fresh();
+    editIn(mismatch, 'status.json', (text) => text.replace('"securities": 6', '"securities": 5'));
+    const badCount = run(mismatch);
+    assert.equal(badCount.status, 1, badCount.stdout);
+    assert.match(badCount.stdout, /status\.json: securities 5 does not equal universe\.json count 6/);
+
+    const noGenerated = fresh();
+    editIn(noGenerated, 'status.json', (text) => text.replace('  "generated_at": "2022-07-01T00:00:00Z",\n', ''));
+    const missing = run(noGenerated);
+    assert.equal(missing.status, 1, missing.stdout);
+    assert.match(missing.stdout, /status\.json: generated_at is missing/);
+  });
+
+  it('fails on missing and out-of-range withholding', () => {
+    const missing = fresh();
+    editIn(missing, 'universe.json', (text) => text.replace('"withholding": "0.30",', ''));
+    const noWithholding = run(missing);
+    assert.equal(noWithholding.status, 1, noWithholding.stdout);
+    assert.match(noWithholding.stdout, /AAA: invalid withholding undefined/);
+
+    const tooHigh = fresh();
+    editIn(tooHigh, 'universe.json', (text) => text.replace('"withholding": "0.30"', '"withholding": "2"'));
+    const high = run(tooHigh);
+    assert.equal(high.status, 1, high.stdout);
+    assert.match(high.stdout, /AAA: invalid withholding "2"/);
+  });
+
+  it('fails cleanly on malformed JSON, an empty universe and a missing file', () => {
+    const malformed = fresh();
+    writeFileSync(join(malformed, 'universe.json'), '{not json');
+    const badJson = run(malformed);
+    assert.equal(badJson.status, 1, badJson.stdout);
+    assert.match(badJson.stdout, /universe\.json:/);
+    assert.equal(badJson.stderr, '');
+    assert.doesNotMatch(badJson.stdout, /\n\s+at /);
+
+    const emptyUniverse = fresh();
+    writeFileSync(join(emptyUniverse, 'universe.json'), '[]');
+    const empty = run(emptyUniverse);
+    assert.equal(empty.status, 1, empty.stdout);
+    assert.match(empty.stdout, /universe\.json: must publish at least one security/);
+
+    const bare = mkdtempSync(join(tmpdir(), 'check-data-'));
+    freshDirs.push(bare);
+    const missingFile = run(bare);
+    assert.equal(missingFile.status, 1, missingFile.stdout);
+    assert.match(missingFile.stdout, /universe\.json: ENOENT/);
+    assert.equal(missingFile.stderr, '');
+  });
+
+  it('fails on an isolated price spike in published prices', () => {
+    const dir = fresh();
+    editIn(dir, 'prices/LATE.csv', (text) => {
+      const lines = text.trimEnd().split('\n');
+      const [date, close] = lines[100].split(',');
+      lines[100] = `${date},${(Number(close) * 4).toFixed(4)}`;
+      return `${lines.join('\n')}\n`;
+    });
+    const { status, stdout } = run(dir);
+    assert.equal(status, 1, stdout);
+    assert.match(stdout, /LATE: isolated price spike on /);
   });
 
   it('accepts a large move that no split explains', () => {
