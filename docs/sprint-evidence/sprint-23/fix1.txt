@@ -1,0 +1,103 @@
+Sprint 23 gate fix round 1, 2026-12-12, base ea709b6d (redesign/sprint-23)
+T5/T6 remain BLOCKED-LANDING and unticked. No merge, dispatch, enable, or
+production change was performed. No test or acceptance line was weakened.
+
+1. Landing-sequence consistency (docs/deployment.md)
+   Before: step 5 said "Expect a publish", called the integrated head the
+   gate, and the re-enable section advised disabling deploy.yml after
+   landing while claiming update-data.yml registers its schedule on landing.
+   Measured before (gate23A sites, rerun before edits):
+     integrated check-data: 1156 securities, 3 failures (5QY.SI, BLS.SI,
+       O08.SI check-window mismatches), exit 1
+     sprint-16 check-data: 1156 securities, 0 failures, exit 0
+   After: step 5 expects the Deploy run to fail at check-data with no
+   publish and the legacy site up, with no doctor gate at that stop point.
+   Step 6 (sprint-16) is the first successful publish. deploy.yml registers
+   active on landing; update-data.yml inherits the legacy disabled_manually
+   registration at the same path, so no scheduled run fires between steps
+   5-6. Re-enable lists first, then enables update-data.yml by filename
+   after the step 6 publish is verified, skipping deploy.yml if already
+   active. All disable advice removed. Cron windows passing while disabled
+   fire nothing and are not replayed.
+   After rerun: same integrated exit 1 / sprint-16 exit 0 outputs, now
+   matching the rewritten runbook.
+
+2. t4 evidence correction (docs/sprint-evidence/sprint-23/t4.txt)
+   Before: command list said `git switch -c main origin/main`.
+   Fresh-clone repro (/tmp/opencode/gate23-fix1/fresh):
+     git switch -c main origin/main -> fatal: a branch named 'main' already
+       exists, exit 128
+     git switch main -> Already on 'main', exit 0
+   After: list shows `git switch main`, and a dated correction note is
+   appended recording the original form and this repro. History not
+   silently rewritten.
+
+3. Portfolio pluralization (frontend/app/views/portfolio.js:141)
+   Before: say(`Imported ${n} entries from your old ledger.`) rendered
+   "Imported 1 entries" for one entry.
+   After: singularizes with the same ternary migrationReport uses at :100.
+   E2E proof (tests/e2e/legacy-prompt.spec.mjs): status-line textContent is
+   exactly "Imported 1 entry from your old ledger." for one entry (new
+   spec) and exactly "Imported 2 entries from your old ledger." for two
+   (assertions added to the existing spec). Both pass in the e2e run below.
+
+4. Generator conflict guard (tools/generate-legacy-map.mjs)
+   Before: __proto__ security_id naming AAA and BBB -> wrote an empty map,
+   exit 0 (plain-object assignment swallowed both rows).
+   After: accumulation uses a Map. Same input now fails with
+   "security_id __proto__ names two tickers", exit 1, and no output file
+   is written. A unit test in tests/engine/legacy-catalog.test.mjs covers
+   this case.
+   Regenerated real map from the legacy catalog input (commit 70fee980):
+     node tools/generate-legacy-map.mjs <input> <regen> 70fee980... -> exit 0
+     sha256 regen    0cbe3a30cde1a66edb42a363f9322421fbf22a64bdda07f932b7f5499b2c6b86
+     sha256 committed 0cbe3a30cde1a66edb42a363f9322421fbf22a64bdda07f932b7f5499b2c6b86
+     cmp: identical (3170 security_ids, 87 duplicate rows, 2 excluded ids)
+
+5. Doctor timeouts (.claude/skills/verify/doctor.sh get())
+   Before: doctor against a dead/filtered port (127.0.0.1:59991, nothing
+   listening) hung past 30s and was killed by timeout (exit 124), printing
+   no FAIL lines.
+   After: curl gets --connect-timeout 3 --max-time 15; get() also no longer
+   doubles the failure code (000000 -> 000).
+     dead port: FAIL page (000), FAIL status (000), FAIL universe (000),
+       exit 1, 8 seconds
+     live fixture via launch.sh 4197: launch ready in 1s (polling inherits
+       the bound through doctor.sh), doctor PASS page/status/universe/
+       freshness, exit 0
+   Raw outputs: /tmp/opencode/gate23-fix1/before/proto-doctor.txt,
+   after-doctor-dead.txt, after-doctor-live.txt, before/landing-audit.txt,
+   after-landing.txt, before/t4-cmd.txt, after-proto.txt.
+
+Full gates at head after fixes
+- npm run lint -> exit 0
+- npm test -> 127 tests, 127 pass, 0 fail (126 before + 1 generator test)
+- .venv/bin/python -m pytest -> 99 passed, 1 deselected, exit 0
+- .venv/bin/ruff check . -> exit 0, all checks passed
+- .venv/bin/ruff format --check . -> exit 0, 85 files already formatted
+- npm run e2e -> 168 passed, exit 0 (167 before + 1 singular-status spec)
+- npm run check-data -- tests/fixtures/dataset -> exit 0 (10 securities,
+  0 failures)
+- real: build-site from origin/data tip 9758f301ad245582ad05f6af852ddaed8121f77c,
+  npm run check-data -- site/data -> exit 0 (1156 securities, 1156 checks,
+  0 failures)
+
+Deslop + no-comments (labelled author audit)
+Nested comment-sicko spawn was refused by the runtime depth limit
+("Subagent depth limit reached (1)"), so both audits ran as a labelled
+author audit over git diff ea709b6d..HEAD.
+- Deslop: no added comments, no new defensive guards, casts, or nesting;
+  the generator Map change and doctor timeouts match surrounding style.
+  No edits resulted.
+- No-comments: the diff adds zero comment lines (grep of added diff lines
+  for //, #, /* is empty). The pre-existing inline comment on doctor.sh
+  get() is untouched context, not an added line, and stays. No deletions
+  or restores resulted.
+
+Commits on redesign/sprint-23 (this evidence + Log entry commit on top)
+- 0230a465 docs(deployment): align landing sequence with measured step 5 failure
+- 703b64a6 docs(evidence): correct t4 drill command with appended correction note
+- 43bef28f fix(portfolio): singularize one-entry migration status
+- ad0df3d8 fix(tools): refuse conflicting __proto__ rows in legacy map generator
+- c3ad813c fix(verify): bound doctor curl calls with connect and total timeouts
+Diff vs ea709b6d before this file: 7 files, 144 insertions, 63 deletions.
