@@ -6,8 +6,8 @@ export const ONE = new Dec(1);
 
 const DECIMAL_TEXT = /^\d+(\.\d+)?$/;
 
-/** Significant digits in a decimal text (leading zeros do not count); inputs above 28 are rejected, never rounded. */
-export function significantDigits(text) {
+/** Significant digits in a decimal text; leading zeros do not count. */
+function significantDigits(text) {
   return text.replace('.', '').replace(/^0+/, '').length;
 }
 
