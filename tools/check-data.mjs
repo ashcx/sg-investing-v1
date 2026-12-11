@@ -132,6 +132,22 @@ function totalReturnProblems(security, prices, events) {
   return [`total return ${result.totalReturn} differs from provider ${check.provider_total_return} by more than 0.5%`];
 }
 
+function distributionProblems(security, events) {
+  const dividendEvents = events.filter((e) => e.type === 'dividend').length;
+  if (security.distribution === 'distributing' && dividendEvents === 0) {
+    return ['listed as distributing but no dividend events are stored'];
+  }
+  if (security.distribution === 'accumulating' && dividendEvents > 0) {
+    const plural = dividendEvents === 1 ? '' : 's';
+    const verb = dividendEvents === 1 ? 'is' : 'are';
+    return [`listed as accumulating but ${dividendEvents} dividend event${plural} ${verb} stored`];
+  }
+  if (security.distribution !== 'distributing' && security.distribution !== 'accumulating') {
+    return [`invalid distribution ${JSON.stringify(security.distribution)} (want "distributing" or "accumulating")`];
+  }
+  return [];
+}
+
 function checkSecurity(dir, security, status, fxProblems) {
   const problems = [];
   const withholdingOk = validWithholding(security.withholding);
@@ -145,6 +161,7 @@ function checkSecurity(dir, security, status, fxProblems) {
   const events = parseEvents(readText(dir, 'events', `${security.symbol}.csv`) ?? 'date,type,value\n', security.symbol);
   if (!events.ok) return { problems: [...problems, events.message] };
   problems.push(...seriesProblems(security, prices.value, events.value));
+  problems.push(...distributionProblems(security, events.value));
   const lastPrice = prices.value.dates.at(-1);
   const stale = lastPrice && isIsoDate(status?.last_price_date)
     && weekdaysAfter(lastPrice, status.last_price_date) > MAX_STALE_TRADING_DAYS;
