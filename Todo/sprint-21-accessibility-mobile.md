@@ -49,11 +49,11 @@ Sprints 17–20 provide the final surfaces. Sprint 15 provides the e2e harness a
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-21/checks.txt`.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-21/checks.txt`.
 - [ ] Real surface driven: verify-skill accessibility journey at phone width with keyboard-only operation, captures saved and named in the Log.
-- [ ] Contracts preserved: behaviour and totals unchanged (presentation and semantics only), verified by existing journey specs and goldens passing unmodified except where a spec asserted the old inaccessible structure, with each such change recorded in the Log.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-21/deslop.txt`.
+- [x] Contracts preserved: behaviour and totals unchanged (presentation and semantics only), verified by existing journey specs and goldens passing unmodified except where a spec asserted the old inaccessible structure, with each such change recorded in the Log.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-21/deslop.txt`.
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-21/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: layout lane, keyboard/axe lane, and regression lane against Sprint 20 behaviour each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 20, CI observed green at the head, URL recorded here and in `TODO.md`.
@@ -106,3 +106,15 @@ Outline expanded at entry. Tier M because surfaces gain semantics and layout fix
 - Verification: browser tools do not resolve in this session (catalog search for browser/navigate/screenshot tools returned 0 items), so the journey took the BLOCKED-HARNESS branch: `launch.sh` + `doctor.sh` exit 0 (10 fixture securities, last price 2026-12-04), then the interim suites `layout + accessibility + keyboard + chart-data` → 95 passed. Evidence: `docs/sprint-evidence/sprint-21/t4.txt`; layout screenshots (20, view-device-width) in `test-results/screenshots/` from the run. Server stopped via recorded PID and scratch removed.
 - Decisions: interim e2e evidence is labelled interim, never a browser journey or human acceptance. The Exit "Real surface driven" box stays unticked for the coordinator gate.
 - Next action: full exit checks, deslop and no-comments audits, then PR stacked on Sprint 20.
+
+### 2026-12-11 — Exit checks, audits, and /bro
+
+- Checks (`docs/sprint-evidence/sprint-21/checks.txt`): `npm run lint` exit 0, `npm test` 123 passed, `.venv/bin/python -m pytest -q` exit 0, `npm run e2e` 159 passed.
+- Contracts: no existing journey spec assertion was modified and no golden changed. The only edits to pre-existing specs are additive (new tests in accessibility/keyboard/layout, new chart-data spec) plus `WIDTHS` in `tests/e2e/support.mjs` widened from 360/1280 to 320/390/768/1280/1440. A first T3 announcer design duplicated visible guidance text and broke two compare assertions; the final design marks the visible guidance itself as the status region, so `compare.spec.mjs` passes unmodified. Behaviour and totals are unchanged; all changes are presentation and semantics.
+- Audits (`docs/sprint-evidence/sprint-21/deslop.txt`): nested comment-sicko spawn refused (depth limit), so deslop + no-comments ran as a labelled author audit. One comment block deleted (invariant encoded in tests); two `already handled` comments kept as the established hybrid.spec pattern. Lint and the pending test rerun green after the deletion.
+- Baseline vs after: overflow at 200% zoom went from 14 of 14 cells overflowing at 160/195 CSS px to 0 at every width and zoom; axe serious/critical went from 1 violation kind in pending retention (color-contrast at 320 and 768 from the 55% dim) to zero in all dense states (open dropdown, no-match, pending retention, failed recompute, import preview) at every width; chart data-table toggle went from absent to present with engine-matching values. The "Real surface driven" exit box stays unticked: browser tools do not resolve in this session, so T4 evidence is BLOCKED-HARNESS interim e2e (95 passed in t4.txt), labelled as such. Interrogate/swarm boxes left for the coordinator gate; status stays in-progress, not verified.
+- /bro: Your investing pages now work properly on small phone screens and when you zoom to 200%: nothing spills sideways, tables turn into labelled cards on phones instead of squeezing, and the chart gained a "Show data table" button so the exact numbers behind the line are readable as a table with the keyboard too. If a recalculation is slow or fails, the previous answer stays fully readable (it used to fade to a grey that failed contrast checks) and screen readers now hear what happened instead of being told the page is busy and hearing nothing. The import preview announces itself too. Nothing about the maths changed: same totals, same journeys, just pages anyone can operate with a keyboard at any size.
+
+### 2026-12-11 — Retrospective
+
+- One mistake repeated once inside T3 (duplicating visible text into an announcer broke existing assertions), fixed by marking the visible guidance as the live region instead. Encoded by the existing unmodified compare specs plus the new no-duplication shape.

@@ -13,10 +13,6 @@ import { loading, problem } from './ui.js';
  * value may replace the retained previous result (default: anything not `{ ok: false }`).
  * While a recalculation is pending, fails, or cannot run yet, the last successful
  * node stays visible under a Previous label naming its original inputs.
- *
- * Announcements use a dedicated hidden status announcer plus the Previous label
- * and alert problems in the content. The slot is not a live region and never
- * carries aria-busy, so outcomes are never suppressed while pending.
  */
 function nodeText(node) {
   return node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
