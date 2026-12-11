@@ -3,7 +3,7 @@ sprint: 18
 name: hybrid-interaction
 status: not-started
 tier: L
-detail: outline
+detail: full
 depends_on: [15, 17]
 pr: ""
 ---
@@ -12,37 +12,68 @@ pr: ""
 
 ## Goal
 
-Auto-recalculation stays, but a failed or pending edit never masquerades as a current result, and date entry supports exact days alongside month pickers. Monthly-only recurrence, max-four compare, and SGD-only output remain as decided.
+Auto-recalculation stays, but a pending or failed edit never masquerades as a current result: the previous result stays visible, labelled with its original inputs and the reason it is stale, until a new calculation succeeds. Date entry supports exact days synced with the month pickers. Monthly-only recurrence, max-four compare, and SGD-only output remain as decided.
 
 ## Entry criteria
 
-- [ ] Expanded at entry from Sprint 15 and 17 exits, with the live-slot scheduling behaviour re-probed on the integrated app.
+- [ ] Sprint 15 and Sprint 17 verified on the integrated stack, including live-slot scheduling and portfolio entry states.
+- [ ] Baseline recorded: current auto-recalc behaviour evidenced for pending, error, and exact-date cases on the integrated head (what the live slot shows today when a recalculation is in flight or fails).
 
 ## Depends on
 
-Sprint 15 (integrated app and routes) and Sprint 17 (portfolio entry states).
+Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 17 provides portfolio entry states and warning patterns to mirror.
 
 ## Tasks
 
-- [ ] **S18-T1 — Previous-result protection for pending and error states** (route: feature)
-- [ ] **S18-T2 — Exact-date entry synced with month pickers in What-if and Compare** (route: feature)
-- [ ] **S18-T3 — Document the retained simplifications in About** (monthly-only, max-four, SGD-only) (route: feature)
-- [ ] **S18-T4 — Verify-skill pending/error retention journeys** (route: feature)
+- [ ] **S18-T1 — Previous-result protection in the live slot** (route: feature)
+  - Files: `frontend/app/live-slot.js`, `frontend/app/views/what-if.js`, `frontend/app/views/compare.js`, `frontend/app/messages.js`
+  - Shape: Live-slot state machine gains explicit `previous` retention: every started request captures the last successful result plus its request identity (inputs snapshot). Pending renders previous labelled `Previous result — inputs changed` with original inputs; failure keeps previous labelled with the plain-language error; success replaces and clears the label. Stale responses still discarded by request identity.
+  - Accept: **Given** a shown result, **when** an edit triggers a slow or failing recalculation, **then** the previous result remains visible under a Previous label naming its inputs, the error is stated plainly beside it, and on success the label clears with the new figures.
+  - Verify: `npm run e2e` → exit 0, new pending/error retention specs pass
+  - Evidence: `docs/sprint-evidence/sprint-18/t1.txt`
+- [ ] **S18-T2 — Exact-date entry synced with month pickers** (route: feature)
+  - Files: `frontend/app/month-picker.js`, `frontend/app/plan-form.js`, `frontend/app/dates.js`, `frontend/app/state.js`, `frontend/app/views/what-if.js`, `frontend/app/views/compare.js`
+  - Shape: One date state per bound (ISO `YYYY-MM-DD`) rendered by both a month/year picker and an exact date input. Month selection sets day 01 (current behaviour preserved); exact input sets any trading-range day. Month labels in headlines derive from the resolved ISO date, and requested-versus-resolved dates stay disclosed.
+  - Accept: **Given** a mid-month exact start date such as 2019-03-15, **when** the user applies it in What-if and Compare, **then** the engine receives that exact date, the headline/resolved-period text shows it, and the month picker reflects the same month.
+  - Verify: `npm run e2e` → exit 0, exact-date specs pass for both views
+  - Evidence: `docs/sprint-evidence/sprint-18/t2.txt`
+- [ ] **S18-T3 — Previous-state protection for portfolio recomputation** (route: feature)
+  - Files: `frontend/app/views/portfolio.js`, `frontend/app/calc.js`, `frontend/app/live-slot.js`
+  - Accept: **Given** reconstructed holdings, **when** an entry edit or import confirmation triggers a failing recomputation, **then** previous holdings stay visible labelled Previous with the error named, and the stored list is never mutated by a failed recompute.
+  - Verify: `npm run e2e` → exit 0, portfolio retention specs pass
+  - Evidence: `docs/sprint-evidence/sprint-18/t3.txt`
+- [ ] **S18-T4 — Document retained simplifications in About** (route: feature)
+  - Files: `frontend/app/views/about.js`, `docs/architecture.md`
+  - Accept: **Given** the About view, **when** a user reads the assumptions, **then** monthly-only recurrence, max-four compare, and SGD-only output are stated plainly alongside explicit fees-only costs and the simple tax model.
+  - Verify: `npm run e2e` → exit 0, About copy assertions pass
+  - Evidence: `docs/sprint-evidence/sprint-18/t4.txt`
+- [ ] **S18-T5 — Verify hybrid journeys through the verify skill** (route: feature)
+  - Files: `.claude/skills/verify/features/what-if.md`, `.claude/skills/verify/features/compare.md`, `.claude/skills/verify/features/portfolio.md` (extend as needed)
+  - Accept: **Given** the fixture-served integrated app, **when** verify journeys cover pending retention, failed-edit retention, and an exact mid-month date in What-if and Compare, **then** rendered labels and resolved dates match the journey expectations with evidence saved.
+  - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-18/t5.txt`
 
 ## Exit criteria
 
-- [ ] Defined at expansion. Must include verify-skill evidence per journey, interrogate, swarm live lanes, observed CI, an opened PR, and a `/bro` Log paragraph.
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-18/checks.txt`.
+- [ ] Real surface driven: verify-skill pending/error-retention and exact-date journeys on the integrated app, captures saved and named in the Log.
+- [ ] Contracts preserved: engine plan shapes and hash routes unchanged (UI-state change only), verified by existing engine suites passing unmodified and frozen-fixture totals unchanged.
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-18/deslop.txt`.
+- [ ] Interrogate completed, `docs/sprint-evidence/sprint-18/interrogate.md` saved with a verdict.
+- [ ] Swarm live lanes passed at the code-ready head: interaction lane, exact-date lane, and regression lane against Sprint 17 behaviour each observed green with output in `checks.txt`.
+- [ ] PR opened ready stacked on Sprint 17, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
-Explicit Calculate/Update mode (rejected in favour of the hybrid). Quarter/year recurrence UI. Native-currency result view.
+Explicit Calculate/Update mode (rejected in favour of the hybrid). Quarter/year recurrence UI. Native-currency result view. Compare beyond four securities.
 
 ## References
 
-User decision record: `Todo/attention.md`. Legacy explicit-contract decision: archived `Todo/sprint-9-user-experience-redesign.md`.
+User decision record: `Todo/attention.md` (hybrid contract). Live-slot scheduling from Sprint 15: `frontend/app/live-slot.js`. Legacy explicit-contract decision: archived `Todo/sprint-9-user-experience-redesign.md`.
 
 ## Log
 
 ### 2026-12-11 — Planning
 
-Outline sprint. Expand at entry.
+Outline expanded at entry. Tier L because the sprint changes the user-facing interaction contract across all views.
