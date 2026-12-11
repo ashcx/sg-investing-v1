@@ -1,0 +1,101 @@
+S16-T2 build site and pass the real-data gate within an exclusion cap
+build: .venv/bin/python -m sg_investing build-site --data /tmp/opencode/sg-dataset-refresh --out /tmp/opencode/sg-site-check
+
+first gate run on refreshed dataset (1218 published):
+
+> check-data
+> node tools/check-data.mjs /tmp/opencode/sg-site-check/data
+
+check-data: 1218 securities, 1218 total-return checks, 0 without a check, 65 failures
+  1MZ.SI: total-return check failed: invalid_data: A dividend on 2000-07-31 is at least the prior close.
+  546.SI: total return -0.660330 differs from provider -0.665906 by more than 0.5%
+  5QY.SI: check window 2012-05-04 to 2026-12-10 is not the published window 2005-10-05 to 2026-12-10
+  8A1.SI: total return -0.969552 differs from provider -0.949126 by more than 0.5%
+  8A8.SI: total return -0.291115 differs from provider -0.115794 by more than 0.5%
+  A04.SI: total return 1.014379 differs from provider 0.959751 by more than 0.5%
+  AJ2.SI: total return -0.945416 differs from provider -0.94598 by more than 0.5%
+  AP4.SI: total return 32.034165 differs from provider 76.157669 by more than 0.5%
+  AWK.SI: total return -0.980294 differs from provider -0.960729 by more than 0.5%
+  AWM.SI: total return -0.950835 differs from provider -0.547706 by more than 0.5%
+  B49.SI: total return -0.419757 differs from provider 1.517771 by more than 0.5%
+  B61.SI: total return 1.111617 differs from provider 1.147714 by more than 0.5%
+  BBW.SI: total return 10.891647 differs from provider 1811.27123 by more than 0.5%
+  BCD.SI: total return -0.964807 differs from provider -0.957861 by more than 0.5%
+  BDR.SI: total return 1.489029 differs from provider 87.32504 by more than 0.5%
+  BJV.SI: total return -0.947441 differs from provider -0.927321 by more than 0.5%
+  BKK.SI: total return -0.896236 differs from provider -0.720313 by more than 0.5%
+  BLS.SI: check window 2011-05-06 to 2026-12-10 is not the published window 2000-01-03 to 2026-12-10
+  BN2.SI: total return 11.548034 differs from provider 3582.229261 by more than 0.5%
+  BVA.SI: total return 0.291938 differs from provider 1.28409 by more than 0.5%
+  BXE.SI: total return -0.827988 differs from provider -0.859134 by more than 0.5%
+  C07.SI: total return 11.511951 differs from provider 10.668301 by more than 0.5%
+  C76.SI: total return -0.972607 differs from provider -0.973431 by more than 0.5%
+  CMOU.SI: total return -0.722824 differs from provider -0.677006 by more than 0.5%
+  D03.SI: total return -0.823322 differs from provider -0.845824 by more than 0.5%
+  D8DU.SI: total return -0.593110 differs from provider -0.790066 by more than 0.5%
+  DU4.SI: check window 2011-02-25 to 2026-12-10 is not the published window 2007-10-16 to 2026-12-10
+  E9L.SI: total return -0.974117 differs from provider -0.955335 by more than 0.5%
+  EH5.SI: total return 1.848036 differs from provider 2.344466 by more than 0.5%
+  EMI.SI: total return -0.283540 differs from provider 10.14148 by more than 0.5%
+  EQQQ.L: total return 24.884745 differs from provider 23.071524 by more than 0.5%
+  HLS.SI: total return -0.090012 differs from provider 6.424314 by more than 0.5%
+  HMWO.L: total return 2.619177 differs from provider 1.890129 by more than 0.5%
+  HYG: total return 1.468766 differs from provider 1.456037 by more than 0.5%
+  JEPI: total return 0.926339 differs from provider 0.912471 by more than 0.5%
+  K29.SI: total return 7.836678 differs from provider 1934.474818 by more than 0.5%
+  K6S.SI: total return 2.046105 differs from provider 1.707303 by more than 0.5%
+  LS9.SI: total return -0.840626 differs from provider -0.802376 by more than 0.5%
+  NC2.SI: total return 0.219428 differs from provider 870426419182674.032552 by more than 0.5%
+  NPW.SI: total return 2.428727 differs from provider 9.293983 by more than 0.5%
+  NS8U.SI: total return -0.173978 differs from provider 0.717127 by more than 0.5%
+  O08.SI: check window 2009-03-13 to 2026-12-10 is not the published window 2000-01-03 to 2026-12-10
+  OXMU.SI: total return -0.796642 differs from provider -0.756384 by more than 0.5%
+  P36.SI: total return -0.857083 differs from provider -0.849621 by more than 0.5%
+  P74.SI: total return -0.957933 differs from provider -0.947293 by more than 0.5%
+  P9D.SI: total return 0.570786 differs from provider 0.60404 by more than 0.5%
+  PCT.SI: total return 1.134752 differs from provider 1.906402 by more than 0.5%
+  Q0F.SI: total return 1.138265 differs from provider 1.872179 by more than 0.5%
+  QL3.SI: total return 0.392696 differs from provider 0.218177 by more than 0.5%
+  SEG.SI: total return -0.196483 differs from provider -0.161184 by more than 0.5%
+  SET.SI: total return 0.222386 differs from provider 0.600493 by more than 0.5%
+  SJY.SI: total return -0.493497 differs from provider -0.348518 by more than 0.5%
+  STC.SI: total return -0.274913 differs from provider -0.166884 by more than 0.5%
+  STG.SI: check window 2024-04-18 to 2026-12-10 is not the published window 2021-05-17 to 2026-12-10
+  T14.SI: total return 37.453659 differs from provider 2853.703413 by more than 0.5%
+  T43.SI: total return -0.458380 differs from provider -0.315627 by more than 0.5%
+  TIP: total return 1.145934 differs from provider 1.130725 by more than 0.5%
+  TSH.SI: total return 0.306072 differs from provider 0.582904 by more than 0.5%
+  U77.SI: total return -0.130652 differs from provider -0.20052 by more than 0.5%
+  UD1U.SI: total return -0.446977 differs from provider -0.497524 by more than 0.5%
+  XHV.SI: total-return check failed: invalid_data: A dividend on 2020-04-28 is at least the prior close.
+  XZL.SI: total return -0.736662 differs from provider -0.709058 by more than 0.5%
+  Y92.SI: total return 2.200852 differs from provider 20845667018.653295 by more than 0.5%
+  Z4D.SI: total return -0.991363 differs from provider -0.990787 by more than 0.5%
+  ZBA.SI: total return 0.086498 differs from provider 0.618747 by more than 0.5%
+
+cap accounting:
+ December residual measured at baseline: 62 failures on 1217 securities (docs/sprint-evidence/sprint-16/baseline.txt)
+ refreshed failures before reconciliation: 65 on 1218 securities (the 62 December residuals plus HYG, JEPI, TIP)
+ cap recomputed on refreshed count: 62/1217*1218 = 62.05, cap stays 62; 65 exclusions would exceed it
+ pipeline-reconciled: 5 check-window failures (5QY.SI, BLS.SI, DU4.SI, O08.SI, STG.SI)
+ evidence: provider probe shows Adj Close starts years after Close for exactly those five
+   5QY.SI closes 2005-10-05 adj 2012-05-04; BLS.SI closes 2000-01-03 adj 2011-05-06; DU4.SI closes 2007-10-16 adj 2011-02-25
+   O08.SI closes 2000-01-03 adj 2009-03-13; STG.SI closes 2021-05-17 adj 2024-04-18
+ fix: canonical.total_return returns None when adjcloses do not span [first,last] (commit 1109bd1, test-first); architecture section 4 already defines check=null as skipped
+ refetch of the five in full: bootstrap --symbols 5QY.SI,BLS.SI,DU4.SI,O08.SI,STG.SI exit 0, all five now check=null, counts unchanged 1218/71
+ second gate run: 1218 securities, 1213 total-return checks, 5 without a check, 60 failures
+ excluded with reasons: 60 (58 total-return differs, 2 invalid_data dividend at least prior close: 1MZ.SI, XHV.SI)
+ exclusion file: docs/sprint-evidence/sprint-16/exclusions.json (60 entries, verbatim check-data failure text as reason)
+ exclude run: .venv/bin/python -m sg_investing exclude --data /tmp/opencode/sg-dataset-refresh --file docs/sprint-evidence/sprint-16/exclusions.json
+   -> published 1158, excluded 131; 2 files written, 1059 removed; exit 0
+ cap verdict: 60 new gate exclusions <= 62 cap
+
+final gate run:
+
+> check-data
+> node tools/check-data.mjs /tmp/opencode/sg-site-check/data
+
+check-data: 1158 securities, 1153 total-return checks, 5 without a check, 0 failures
+FINAL_CHECK_EXIT:0
+final status.json: generated_at 2026-12-11T06:46:41Z last_price_date 2026-12-10 securities 1158 excluded 131
+verify: npm run check-data -- /tmp/opencode/sg-site-check/data -> exit 0

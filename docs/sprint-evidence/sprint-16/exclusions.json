@@ -1,0 +1,242 @@
+[
+  {
+    "symbol": "1MZ.SI",
+    "reason": "total-return check failed: invalid_data: A dividend on 2000-07-31 is at least the prior close."
+  },
+  {
+    "symbol": "546.SI",
+    "reason": "total return -0.660330 differs from provider -0.665906 by more than 0.5%"
+  },
+  {
+    "symbol": "8A1.SI",
+    "reason": "total return -0.969552 differs from provider -0.949126 by more than 0.5%"
+  },
+  {
+    "symbol": "8A8.SI",
+    "reason": "total return -0.291115 differs from provider -0.115794 by more than 0.5%"
+  },
+  {
+    "symbol": "A04.SI",
+    "reason": "total return 1.014379 differs from provider 0.959751 by more than 0.5%"
+  },
+  {
+    "symbol": "AJ2.SI",
+    "reason": "total return -0.945416 differs from provider -0.94598 by more than 0.5%"
+  },
+  {
+    "symbol": "AP4.SI",
+    "reason": "total return 32.034165 differs from provider 76.157669 by more than 0.5%"
+  },
+  {
+    "symbol": "AWK.SI",
+    "reason": "total return -0.980294 differs from provider -0.960729 by more than 0.5%"
+  },
+  {
+    "symbol": "AWM.SI",
+    "reason": "total return -0.950835 differs from provider -0.547706 by more than 0.5%"
+  },
+  {
+    "symbol": "B49.SI",
+    "reason": "total return -0.419757 differs from provider 1.517771 by more than 0.5%"
+  },
+  {
+    "symbol": "B61.SI",
+    "reason": "total return 1.111617 differs from provider 1.147714 by more than 0.5%"
+  },
+  {
+    "symbol": "BBW.SI",
+    "reason": "total return 10.891647 differs from provider 1811.27123 by more than 0.5%"
+  },
+  {
+    "symbol": "BCD.SI",
+    "reason": "total return -0.964807 differs from provider -0.957861 by more than 0.5%"
+  },
+  {
+    "symbol": "BDR.SI",
+    "reason": "total return 1.489029 differs from provider 87.32504 by more than 0.5%"
+  },
+  {
+    "symbol": "BJV.SI",
+    "reason": "total return -0.947441 differs from provider -0.927321 by more than 0.5%"
+  },
+  {
+    "symbol": "BKK.SI",
+    "reason": "total return -0.896236 differs from provider -0.720313 by more than 0.5%"
+  },
+  {
+    "symbol": "BN2.SI",
+    "reason": "total return 11.548034 differs from provider 3582.229261 by more than 0.5%"
+  },
+  {
+    "symbol": "BVA.SI",
+    "reason": "total return 0.291938 differs from provider 1.28409 by more than 0.5%"
+  },
+  {
+    "symbol": "BXE.SI",
+    "reason": "total return -0.827988 differs from provider -0.859134 by more than 0.5%"
+  },
+  {
+    "symbol": "C07.SI",
+    "reason": "total return 11.511951 differs from provider 10.668301 by more than 0.5%"
+  },
+  {
+    "symbol": "C76.SI",
+    "reason": "total return -0.972607 differs from provider -0.973431 by more than 0.5%"
+  },
+  {
+    "symbol": "CMOU.SI",
+    "reason": "total return -0.722824 differs from provider -0.677006 by more than 0.5%"
+  },
+  {
+    "symbol": "D03.SI",
+    "reason": "total return -0.823322 differs from provider -0.845824 by more than 0.5%"
+  },
+  {
+    "symbol": "D8DU.SI",
+    "reason": "total return -0.593110 differs from provider -0.790066 by more than 0.5%"
+  },
+  {
+    "symbol": "E9L.SI",
+    "reason": "total return -0.974117 differs from provider -0.955335 by more than 0.5%"
+  },
+  {
+    "symbol": "EH5.SI",
+    "reason": "total return 1.848036 differs from provider 2.344466 by more than 0.5%"
+  },
+  {
+    "symbol": "EMI.SI",
+    "reason": "total return -0.283540 differs from provider 10.14148 by more than 0.5%"
+  },
+  {
+    "symbol": "EQQQ.L",
+    "reason": "total return 24.884745 differs from provider 23.071524 by more than 0.5%"
+  },
+  {
+    "symbol": "HLS.SI",
+    "reason": "total return -0.090012 differs from provider 6.424314 by more than 0.5%"
+  },
+  {
+    "symbol": "HMWO.L",
+    "reason": "total return 2.619177 differs from provider 1.890129 by more than 0.5%"
+  },
+  {
+    "symbol": "HYG",
+    "reason": "total return 1.468766 differs from provider 1.456037 by more than 0.5%"
+  },
+  {
+    "symbol": "JEPI",
+    "reason": "total return 0.926339 differs from provider 0.912471 by more than 0.5%"
+  },
+  {
+    "symbol": "K29.SI",
+    "reason": "total return 7.836678 differs from provider 1934.474818 by more than 0.5%"
+  },
+  {
+    "symbol": "K6S.SI",
+    "reason": "total return 2.046105 differs from provider 1.707303 by more than 0.5%"
+  },
+  {
+    "symbol": "LS9.SI",
+    "reason": "total return -0.840626 differs from provider -0.802376 by more than 0.5%"
+  },
+  {
+    "symbol": "NC2.SI",
+    "reason": "total return 0.219428 differs from provider 870426419182674.032552 by more than 0.5%"
+  },
+  {
+    "symbol": "NPW.SI",
+    "reason": "total return 2.428727 differs from provider 9.293983 by more than 0.5%"
+  },
+  {
+    "symbol": "NS8U.SI",
+    "reason": "total return -0.173978 differs from provider 0.717127 by more than 0.5%"
+  },
+  {
+    "symbol": "OXMU.SI",
+    "reason": "total return -0.796642 differs from provider -0.756384 by more than 0.5%"
+  },
+  {
+    "symbol": "P36.SI",
+    "reason": "total return -0.857083 differs from provider -0.849621 by more than 0.5%"
+  },
+  {
+    "symbol": "P74.SI",
+    "reason": "total return -0.957933 differs from provider -0.947293 by more than 0.5%"
+  },
+  {
+    "symbol": "P9D.SI",
+    "reason": "total return 0.570786 differs from provider 0.60404 by more than 0.5%"
+  },
+  {
+    "symbol": "PCT.SI",
+    "reason": "total return 1.134752 differs from provider 1.906402 by more than 0.5%"
+  },
+  {
+    "symbol": "Q0F.SI",
+    "reason": "total return 1.138265 differs from provider 1.872179 by more than 0.5%"
+  },
+  {
+    "symbol": "QL3.SI",
+    "reason": "total return 0.392696 differs from provider 0.218177 by more than 0.5%"
+  },
+  {
+    "symbol": "SEG.SI",
+    "reason": "total return -0.196483 differs from provider -0.161184 by more than 0.5%"
+  },
+  {
+    "symbol": "SET.SI",
+    "reason": "total return 0.222386 differs from provider 0.600493 by more than 0.5%"
+  },
+  {
+    "symbol": "SJY.SI",
+    "reason": "total return -0.493497 differs from provider -0.348518 by more than 0.5%"
+  },
+  {
+    "symbol": "STC.SI",
+    "reason": "total return -0.274913 differs from provider -0.166884 by more than 0.5%"
+  },
+  {
+    "symbol": "T14.SI",
+    "reason": "total return 37.453659 differs from provider 2853.703413 by more than 0.5%"
+  },
+  {
+    "symbol": "T43.SI",
+    "reason": "total return -0.458380 differs from provider -0.315627 by more than 0.5%"
+  },
+  {
+    "symbol": "TIP",
+    "reason": "total return 1.145934 differs from provider 1.130725 by more than 0.5%"
+  },
+  {
+    "symbol": "TSH.SI",
+    "reason": "total return 0.306072 differs from provider 0.582904 by more than 0.5%"
+  },
+  {
+    "symbol": "U77.SI",
+    "reason": "total return -0.130652 differs from provider -0.20052 by more than 0.5%"
+  },
+  {
+    "symbol": "UD1U.SI",
+    "reason": "total return -0.446977 differs from provider -0.497524 by more than 0.5%"
+  },
+  {
+    "symbol": "XHV.SI",
+    "reason": "total-return check failed: invalid_data: A dividend on 2020-04-28 is at least the prior close."
+  },
+  {
+    "symbol": "XZL.SI",
+    "reason": "total return -0.736662 differs from provider -0.709058 by more than 0.5%"
+  },
+  {
+    "symbol": "Y92.SI",
+    "reason": "total return 2.200852 differs from provider 20845667018.653295 by more than 0.5%"
+  },
+  {
+    "symbol": "Z4D.SI",
+    "reason": "total return -0.991363 differs from provider -0.990787 by more than 0.5%"
+  },
+  {
+    "symbol": "ZBA.SI",
+    "reason": "total return 0.086498 differs from provider 0.618747 by more than 0.5%"
+  }
+]
