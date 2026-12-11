@@ -12,7 +12,7 @@ export function createComparePicker({ onChange }) {
   const note = h('p', { class: 'hint-text' });
   const combo = createCombobox({
     label: 'Add an investment',
-    placeholder: 'Search by name or symbol',
+    placeholder: 'Search by name, symbol or ISIN',
     clearOnSelect: true,
     onSelect: (symbol) => add(symbol),
   });

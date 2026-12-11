@@ -31,7 +31,7 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
   - Accept: **Given** the recorded provider probe, **when** the dataset rebuilds and the engine parses the serving universe, **then** probed symbols carry their ISIN through pipeline, serving JSON, and engine with oracle agreement, and symbols without one carry null with all existing totals unchanged.
   - Verify: `.venv/bin/python -m pytest -q && npm test` → exit 0
   - Evidence: `docs/sprint-evidence/sprint-19/t1.txt`
-- [ ] **S19-T2 — Search by symbol, name, and ISIN with honest empty states** (route: feature)
+- [x] **S19-T2 — Search by symbol, name, and ISIN with honest empty states** (route: feature)
   - Files: `frontend/app/search.js`, `frontend/app/combobox.js`, `frontend/app/investment-picker.js`
   - Accept: **Given** the search surface, **when** the user types a symbol fragment, a name fragment, or a full ISIN of a carried security, **then** matching ordered results appear with keyboard selection preserved, and a no-match query shows a clear empty state with a reset action that restores popular picks.
   - Verify: `npm run e2e` → exit 0, search specs pass including ISIN and no-match reset
@@ -88,3 +88,11 @@ What changed: `Security.isin` and `Meta.isin` are nullable strings. The provider
 Verify: `.venv/bin/python -m pytest -q && npm test` exit 0 (114 engine tests pass). `ruff check` and `ruff format --check` clean, eslint clean, `check-data` on the fixture reports 10 securities and 0 failures. Python and engine reads of the fixture agree on every ISIN in `docs/sprint-evidence/sprint-19/t1.txt`.
 
 Next: S19-T2 search.
+
+### 2026-12-11 — S19-T2 Search with honest empty states (done)
+
+What changed: search scoring matches a full ISIN first and an ISIN prefix of four or more characters next, after the existing symbol and name ranks, with case and separators normalised. Result rows show the ISIN when one is on file. The no-match state now says to try a name, symbol or ISIN, states that some investments have no ISIN on file and still work by name or symbol, and offers a Show popular picks reset that clears the query and restores the popular list. Placeholders in all three pickers name ISIN search. Keyboard selection is unchanged.
+
+Verify: `npm run e2e` discovery and keyboard specs pass (9 tests), including full ISIN selection by keyboard, ISIN prefix, name and symbol fragments, and the no-match reset. Lint clean after extracting the empty-state node builder. Evidence `docs/sprint-evidence/sprint-19/t2.txt`.
+
+Next: S19-T3 coverage preview.

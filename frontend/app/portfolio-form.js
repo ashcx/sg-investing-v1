@@ -156,7 +156,7 @@ export function createEntryForm({ onSave, onCancel, hasTradesWithoutCash = () =>
   const state = { type: 'buy', symbol: '', editing: null, priceTouched: false, gross: false };
   const combo = createCombobox({
     label: 'Investment',
-    placeholder: 'Search by name or symbol',
+    placeholder: 'Search by name, symbol or ISIN',
     onSelect: (symbol) => {
       state.symbol = symbol;
       const found = catalog.bySymbol.get(symbol)?.currency;

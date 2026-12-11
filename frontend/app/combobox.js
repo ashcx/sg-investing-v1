@@ -16,7 +16,15 @@ function optionNode(security, id, onPick) {
     onMousedown: (event) => event.preventDefault(),
     onClick: () => onPick(security),
   }, h('span', { class: 'combo-name' }, shortNameOf(security.symbol)),
-  h('span', { class: 'combo-meta' }, `${security.symbol} · ${security.exchange} · ${security.currency}`));
+  h('span', { class: 'combo-meta' },
+    `${security.symbol} · ${security.exchange} · ${security.currency}${security.isin ? ` · ${security.isin}` : ''}`));
+}
+
+function emptyNode(onReset) {
+  return h('li', { class: 'combo-empty', role: 'presentation' },
+    'No match. Try a name, symbol or ISIN. ',
+    'Some investments have no ISIN on file and can still be found by name or symbol. ',
+    h('button', { type: 'button', class: 'combo-reset', onClick: onReset }, 'Show popular picks'));
 }
 
 function announcement(query, count) {
@@ -81,7 +89,7 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
     results = searchSecurities(catalog.universe, input.value);
     const rows = results.map((security, i) => optionNode(security, `${listId}-${i}`, choose));
     const none = query && !results.length;
-    list.replaceChildren(...(none ? [h('li', { class: 'combo-empty', role: 'presentation' }, 'No match. Try a name or symbol.')] : rows));
+    list.replaceChildren(...(none ? [emptyNode(() => { input.value = ''; open(); input.focus(); })] : rows));
     list.hidden = rows.length === 0 && !none;
     input.setAttribute('aria-expanded', String(!list.hidden));
     setActive(-1);

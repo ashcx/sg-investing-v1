@@ -1,0 +1,21 @@
+Sprint 19 T2 evidence
+head before commit: 32a79455
+--- npm run lint
+
+> lint
+> eslint .
+
+lint exit: 0
+--- npx playwright test tests/e2e/discovery.spec.mjs tests/e2e/keyboard.spec.mjs (first run, before lint refactor: 9 passed; rerun after refactor below)
+  ✓  8 [chromium] › tests/e2e/keyboard.spec.mjs:51:1 › a search with no match says so and Enter does nothing harmful (554ms)
+  ✓  9 [chromium] › tests/e2e/keyboard.spec.mjs:60:1 › a whole what-if can be filled in with the keyboard alone (642ms)
+
+  9 passed (3.4s)
+--- node search behaviour on fixture
+apple -> AAPL
+US46090E1038 -> QQQ
+us46090e1038 -> QQQ
+US46090 -> QQQ
+IE00B5BMR087 -> CSPX.L
+zzzz -> (none)
+(empty) -> CSPX.L,VWRA.L,ES3.SI,QQQ,D05.SI,AAPL
