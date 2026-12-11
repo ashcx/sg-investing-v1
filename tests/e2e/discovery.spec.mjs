@@ -46,3 +46,56 @@ test('a security without an ISIN is still found by name', async ({ page, app }) 
   await expect(options(page).first()).toContainText('NVDA');
   await expect(options(page).first()).not.toContainText('US0000000000');
 });
+
+test('the preview shows coverage, check status, withholding and payout before selection', async ({ page, app }) => {
+  await app.open('what-if');
+  await search(page).fill('qqq');
+  await page.keyboard.press('ArrowDown');
+  const preview = page.locator('.combo-preview');
+  await expect(preview).toContainText('Coverage: 2 Jan 2018 to 4 Dec 2026');
+  await expect(preview).toContainText('Total-return check: none on file (not checked)');
+  await expect(preview).toContainText('Dividend withholding: 30%');
+  await expect(preview).toContainText('Payout type: distributing');
+  await expect(preview).toContainText('ISIN: US46090E1038');
+});
+
+test('the preview states plainly when an investment has no ISIN on file', async ({ page, app }) => {
+  await app.open('what-if');
+  await search(page).fill('nvidia');
+  await page.keyboard.press('ArrowDown');
+  const preview = page.locator('.combo-preview');
+  await expect(preview).toContainText('No ISIN on file. Search by symbol or name still works.');
+  await expect(preview).toContainText('Dividend withholding: 30%');
+  await search(page).fill('dbs');
+  await page.keyboard.press('ArrowDown');
+  await expect(preview).toContainText('Dividend withholding: none');
+  await expect(preview).toContainText('No ISIN on file');
+});
+
+test('the preview shows the check window when serving data carries a check', async ({ page, app }) => {
+  await page.route('**/data/universe.json', async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    for (const entry of body) {
+      if (entry.symbol === 'QQQ') {
+        entry.check = { from: '2018-01-02', to: '2026-12-04', provider_total_return: '1' };
+      }
+    }
+    await route.fulfill({ response, body: JSON.stringify(body) });
+  });
+  await app.open('what-if');
+  await search(page).fill('qqq');
+  await page.keyboard.press('ArrowDown');
+  const preview = page.locator('.combo-preview');
+  await expect(preview).toContainText('Total-return check: checked 2 Jan 2018 to 4 Dec 2026');
+  await expect(preview).not.toContainText('none on file');
+});
+
+test('the preview hides after a selection is made', async ({ page, app }) => {
+  await app.open('what-if');
+  await search(page).fill('qqq');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.combo-preview')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.combo-preview')).toBeHidden();
+});

@@ -40,6 +40,11 @@ export function mount(container) {
           h('li', null, 'Dividends are counted when they were paid. US-listed investments lose 30% of each dividend to tax. Singapore and Irish-listed ones do not.'),
           h('li', null, 'Everything is converted to Singapore dollars using each day’s exchange rate.'),
           h('li', null, 'The same calculation runs for every page, right here in your browser.'))),
+      section('Finding an investment',
+        h('p', null, 'Search accepts a symbol, a name, or a full ISIN where we hold one. '
+          + 'Many investments have no ISIN on file, because our data provider does not supply one for them; '
+          + 'those are still found by symbol or name. While you browse the results, a preview shows the '
+          + 'coverage span, whether the total-return check is on file, the dividend withholding, and the payout type.')),
       section('Kept simple on purpose',
         h('ul', null,
           h('li', null, 'Regular investing is monthly only. There is no weekly, quarterly or yearly option.'),

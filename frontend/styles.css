@@ -137,6 +137,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .combo-meta, .combo-empty { color: var(--muted); font-size: 0.85rem; }
 .combo-empty { padding: 10px 12px; }
 .combo-reset { margin-left: 6px; padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--accent-strong); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.combo-preview { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 0.85rem; }
+.combo-preview[hidden] { display: none; }
+.combo-preview p { margin: 0; }
+.combo-preview-title { font-weight: 600; }
+.combo-preview-line { color: var(--muted); }
 
 /* Results */
 .result { display: grid; gap: 16px; }

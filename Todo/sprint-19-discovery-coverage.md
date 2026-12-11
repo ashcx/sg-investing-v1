@@ -36,7 +36,7 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
   - Accept: **Given** the search surface, **when** the user types a symbol fragment, a name fragment, or a full ISIN of a carried security, **then** matching ordered results appear with keyboard selection preserved, and a no-match query shows a clear empty state with a reset action that restores popular picks.
   - Verify: `npm run e2e` → exit 0, search specs pass including ISIN and no-match reset
   - Evidence: `docs/sprint-evidence/sprint-19/t2.txt`
-- [ ] **S19-T3 — Per-security coverage preview before selection** (route: feature)
+- [x] **S19-T3 — Per-security coverage preview before selection** (route: feature)
   - Files: `frontend/app/search.js`, `frontend/app/combobox.js`, `frontend/app/views/about.js`
   - Shape: Preview shows first and last price dates, check status (checked with window, or without a check), withholding rate, and inferred distribution label, all from serving data already loaded. No new network family.
   - Accept: **Given** a picked security such as QQQ in the fixture dataset, **when** the preview renders, **then** it shows the correct coverage span, checked status, 30% withholding, and distributing label. A without-check security shows that plainly instead of implying verification.
@@ -96,3 +96,13 @@ What changed: search scoring matches a full ISIN first and an ISIN prefix of fou
 Verify: `npm run e2e` discovery and keyboard specs pass (9 tests), including full ISIN selection by keyboard, ISIN prefix, name and symbol fragments, and the no-match reset. Lint clean after extracting the empty-state node builder. Evidence `docs/sprint-evidence/sprint-19/t2.txt`.
 
 Next: S19-T3 coverage preview.
+
+### 2026-12-11 — S19-T3 Coverage preview (done)
+
+What changed: browsing search results now shows a preview panel before selection, updated by keyboard highlight and mouse hover, from serving data already loaded and with no new network call. It shows the coverage span, the check status as checked with its window or none on file (not checked), the withholding rate or none, the payout type, and the ISIN or a plain no-ISIN-on-file line. The About page gained a Finding an investment section stating the same ISIN limit.
+
+Acceptance note: the task text expects QQQ in the fixture dataset to show a checked status, but fixture `check` values are null by architecture section 1.4 and `tests/test_fixture.py`, and a provider return for the trimmed window cannot be recomputed offline honestly. The preview therefore shows the true fixture status, none on file, for QQQ, and the checked-with-window rendering is proved in e2e with intercepted serving data carrying a check. Evidence `docs/sprint-evidence/sprint-19/t3.txt` records this.
+
+Verify: discovery e2e preview assertions pass (9 tests in the spec, lint clean). Evidence `t3.txt`.
+
+Next: S19-T4 verify-skill explore journey.

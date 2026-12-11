@@ -1,19 +1,20 @@
 import { catalog } from './data.js';
 import { h, uid } from './dom.js';
 import { shortNameOf } from './names.js';
-import { searchSecurities } from './search.js';
+import { coverageLines, searchSecurities } from './search.js';
 
 function nextIndex(active, step, count) {
   return active < 0 ? (step > 0 ? 0 : count - 1) : (active + step + count) % count;
 }
 
-function optionNode(security, id, onPick) {
+function optionNode(security, id, onPick, onPreview) {
   return h('li', {
     id,
     role: 'option',
     class: 'combo-option',
     'aria-selected': 'false',
     onMousedown: (event) => event.preventDefault(),
+    onMouseenter: () => onPreview(security),
     onClick: () => onPick(security),
   }, h('span', { class: 'combo-name' }, shortNameOf(security.symbol)),
   h('span', { class: 'combo-meta' },
@@ -25,6 +26,30 @@ function emptyNode(onReset) {
     'No match. Try a name, symbol or ISIN. ',
     'Some investments have no ISIN on file and can still be found by name or symbol. ',
     h('button', { type: 'button', class: 'combo-reset', onClick: onReset }, 'Show popular picks'));
+}
+
+function previewChildren(security) {
+  return [
+    h('p', { class: 'combo-preview-title' }, `${shortNameOf(security.symbol)} · ${security.symbol}`),
+    ...coverageLines(security).map((line) => h('p', { class: 'combo-preview-line' }, line)),
+  ];
+}
+
+function comboInput({ inputId, listId, placeholder, text }) {
+  return h('input', {
+    id: inputId,
+    class: 'combo-input',
+    type: 'text',
+    role: 'combobox',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    spellcheck: 'false',
+    placeholder,
+    value: text,
+    'aria-expanded': 'false',
+    'aria-controls': listId,
+    'aria-autocomplete': 'list',
+  });
 }
 
 function announcement(query, count) {
@@ -42,24 +67,17 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
   let results = [];
   let active = -1;
 
-  const input = h('input', {
-    id: inputId,
-    class: 'combo-input',
-    type: 'text',
-    role: 'combobox',
-    autocomplete: 'off',
-    autocapitalize: 'off',
-    spellcheck: 'false',
-    placeholder,
-    value: text,
-    'aria-expanded': 'false',
-    'aria-controls': listId,
-    'aria-autocomplete': 'list',
-  });
+  const input = comboInput({ inputId, listId, placeholder, text });
   const list = h('ul', { id: listId, class: 'combo-list', role: 'listbox', 'aria-label': label, hidden: true });
+  const preview = h('div', { class: 'combo-preview', 'aria-live': 'polite', hidden: true });
   const status = h('p', { class: 'sr-only', role: 'status' });
   const root = h('div', { class: 'combo' }, h('label', { for: inputId }, label),
-    h('div', { class: 'combo-box' }, input, list), status);
+    h('div', { class: 'combo-box' }, input, list), preview, status);
+
+  function showPreview(security) {
+    preview.hidden = false;
+    preview.replaceChildren(...previewChildren(security));
+  }
 
   function setActive(index) {
     active = index;
@@ -69,10 +87,12 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
     });
     if (index >= 0) input.setAttribute('aria-activedescendant', `${listId}-${index}`);
     else input.removeAttribute('aria-activedescendant');
+    if (index >= 0 && results[index]) showPreview(results[index]);
   }
 
   function close() {
     list.hidden = true;
+    preview.hidden = true;
     input.setAttribute('aria-expanded', 'false');
     setActive(-1);
   }
@@ -87,12 +107,14 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
   function open() {
     const query = input.value.trim();
     results = searchSecurities(catalog.universe, input.value);
-    const rows = results.map((security, i) => optionNode(security, `${listId}-${i}`, choose));
+    const rows = results.map((security, i) => optionNode(security, `${listId}-${i}`, choose, showPreview));
     const none = query && !results.length;
     list.replaceChildren(...(none ? [emptyNode(() => { input.value = ''; open(); input.focus(); })] : rows));
     list.hidden = rows.length === 0 && !none;
     input.setAttribute('aria-expanded', String(!list.hidden));
     setActive(-1);
+    if (results.length) showPreview(results[0]);
+    else preview.hidden = true;
     status.textContent = announcement(query, results.length);
   }
 
