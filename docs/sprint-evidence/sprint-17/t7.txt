@@ -1,0 +1,38 @@
+S17-T7 verify-skill portfolio journey (real browser, fixture-served app)
+
+--- doctor (launch.sh pid recorded, doctor exit 0)
+PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-04, published securities 10
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+
+--- journey (browser tools, fresh tab #portfolio, localStorage cleared first)
+Cash in: 2023-03-01, Amount 10000, Currency SGD -> Saved the cash deposit of 10000 SGD; headline S$10,000
+Bought: AAPL, 2023-03-15, 10 shares, price cleared from prefill 152.99 then entered 150 -> Saved the purchase of 10 Apple Inc.
+Dividend received: warning shown (counts it twice); AAPL, 2023-03-20, 20, Currency auto USD -> Saved the dividend of 20 from Apple Inc.
+Sold: AAPL, 2023-05-01, 4 shares, price cleared from prefill 169.59 then entered 160 -> Saved the sale of 4 Apple Inc.
+Cash out: 2023-05-02, Amount 1000, Currency SGD -> Saved the cash withdrawal of 1000 SGD
+Headline: Your portfolio is worth S$10,619 today.
+Reload: headline unchanged, 5 entry rows, console errors none
+Screenshot: docs/sprint-evidence/sprint-17/portfolio-journey.jpg (labels Realised gain +S$47, Unrealised gain +S$1,475, Dividends received S$48, Cash in SGD 9,000.00, Cash in USD -824.00, Cash total S$7,934; below-zero and cash-funded warnings visible)
+
+--- engine golden (frontend/engine replay on tests/fixtures/dataset, end 2026-12-04, reinvestDividends false, applyWithholding true)
+valueSgd 10619.21 investedSgd 9000.00 gainSgd 1619.21 realisedGainSgd 47.10 unrealisedGainSgd 1474.97
+dividends grossSgd 56.85 taxSgd 9.01 netSgd 47.84
+cashByCurrency SGD 9000.00 USD -824.00; cashSgd 7933.66
+Headline S$10,619 equals golden valueSgd rounded to whole dollars by the UI formatter.
+
+--- export / clear / import
+Exported CSV (260 bytes):
+date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd
+2023-03-01,cash_deposit,,,SGD,,,,10000,
+2023-03-15,buy,buy,AAPL,,10,150,,,
+2023-03-20,dividend,,AAPL,USD,,,,20,
+2023-05-01,sell,sell,AAPL,,4,160,,,
+2023-05-02,cash_withdrawal,,,SGD,,,,1000,
+Clear all: 0 rows. Re-import via upload: preview listed all 5 parsed rows, rows still 0 before confirm.
+After Import these entries: headline Your portfolio is worth S$10,619 today., 5 rows.
+Restored entries vs entered entries (ids stripped, CSV regenerates ids): equal true.
+Console errors at end of journey: none.
+
+Harness notes: price prefill appends on fill (cleared with End+Backspace as in features/portfolio.md); pointer clicks failed on some controls (DOM.getNodeForLocation) so keyboard Enter/arrow paths were used; hidden file input was unhidden so the upload tool could target it. No BLOCKED-HARNESS: browser tools resolved and drove the real surface.
