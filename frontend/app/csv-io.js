@@ -12,29 +12,48 @@ export function entriesToCsv(entries) {
   return `${[COLUMNS.join(','), ...rows].join('\n')}\n`;
 }
 
-/** Read a CSV back. Returns { entries, errors } where errors are plain-language lines. */
-export function entriesFromCsv(text) {
-  const lines = text.replace(BOM, '').split(/\r?\n/).filter((line) => line.trim() !== '');
-  if (!lines.length) return { entries: [], errors: ['That file is empty.'] };
-  const canonical = { amountsgd: 'amountSgd', cashamount: 'cashAmount' };
-  const header = lines[0].split(',').map((cell) => {
-    const name = cell.trim().toLowerCase();
-    return canonical[name] ?? name;
-  });
+function headerProblem(header) {
+  const seen = new Set();
+  for (const name of header) {
+    if (seen.has(name)) return `The first line repeats the ${name} column.`;
+    seen.add(name);
+  }
+  if (header.includes('')) return 'The first line has a blank column name.';
+  const unknown = header.find((name) => !COLUMNS.includes(name));
+  if (unknown !== undefined) return `The first line has a column we do not know: ${unknown}.`;
   const missing = [];
   if (!header.includes('date')) missing.push('date');
   if (!header.includes('type') && !header.includes('side')) missing.push('type (or side)');
-  if (missing.length) {
-    return { entries: [], errors: [`The first line should name the columns, including ${missing.join(', ')}.`] };
-  }
+  return missing.length ? `The first line should name the columns, including ${missing.join(', ')}.` : null;
+}
+
+/** Read a CSV back. Returns { entries, errors } where errors are plain-language lines. */
+export function entriesFromCsv(text) {
+  const physical = text.replace(BOM, '').split(/\r?\n/);
+  const headerIndex = physical.findIndex((line) => line.trim() !== '');
+  if (headerIndex < 0) return { entries: [], errors: ['That file is empty.'] };
+  const canonical = { amountsgd: 'amountSgd', cashamount: 'cashAmount' };
+  const header = physical[headerIndex].split(',').map((cell) => {
+    const name = cell.trim().toLowerCase();
+    return canonical[name] ?? name;
+  });
+  const problem = headerProblem(header);
+  if (problem) return { entries: [], errors: [problem] };
   const entries = [];
   const errors = [];
-  lines.slice(1).forEach((line, index) => {
+  physical.forEach((line, index) => {
+    if (index <= headerIndex || line.trim() === '') return;
+    const lineNo = index + 1;
     const cells = line.split(',').map((cell) => cell.trim());
+    const extras = cells.slice(header.length);
+    if (cells.length < header.length || extras.some((cell) => cell !== '')) {
+      errors.push(`Line ${lineNo}: This row does not match the columns in the first line.`);
+      return;
+    }
     const raw = Object.fromEntries(header.map((name, i) => [name, cells[i] ?? '']));
     const { entry, errors: found } = checkEntry(raw);
     if (entry) entries.push(entry);
-    else errors.push(`Line ${index + 2}: ${Object.values(found)[0]}`);
+    else errors.push(`Line ${lineNo}: ${Object.values(found)[0]}`);
   });
   return { entries, errors };
 }

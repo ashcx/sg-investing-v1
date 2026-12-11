@@ -156,6 +156,39 @@ describe('sprint 17 entry and csv', () => {
     assert.doesNotMatch(trade.text, /undefined/);
   });
 
+  it('rejects duplicate and unknown columns, naming the column', () => {
+    const dup = entriesFromCsv('date,type,symbol,shares,shares\n2024-01-02,buy,AAA,10,999\n');
+    assert.deepEqual(dup.entries, []);
+    assert.match(dup.errors[0], /repeats the shares column/);
+
+    const unknown = entriesFromCsv('date,type,symbol,shares,bogus\n2024-01-02,buy,AAA,10,x\n');
+    assert.deepEqual(unknown.entries, []);
+    assert.match(unknown.errors[0], /bogus/);
+  });
+
+  it('flags rows whose cells do not match the header count', () => {
+    const header = 'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd';
+    const tooMany = entriesFromCsv(`${header}\n2024-01-02,buy,buy,AAA,USD,10,10,1,,,EXTRA\n`);
+    assert.deepEqual(tooMany.entries, []);
+    assert.deepEqual(tooMany.errors.map((e) => e.split(':')[0]), ['Line 2']);
+
+    const tooFew = entriesFromCsv(`${header}\n2024-01-02,buy,buy,AAA,USD,10\n`);
+    assert.deepEqual(tooFew.entries, []);
+    assert.match(tooFew.errors[0], /^Line 2:/);
+
+    const trailingEmpty = entriesFromCsv(`${header}\n2024-01-02,buy,buy,AAA,USD,10,10,1,,,\n`);
+    assert.equal(trailingEmpty.entries.length, 1);
+    assert.deepEqual(trailingEmpty.errors, []);
+  });
+
+  it('numbers errors by true physical line, counting blank lines', () => {
+    const header = 'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd';
+    const text = [header, '', '2024-13-01,buy,buy,AAA,USD,10,10,1,,', '', '2024-01-02,buy,buy,AAA,USD,10,10,1,,'].join('\n');
+    const { entries, errors } = entriesFromCsv(text);
+    assert.equal(entries.length, 1);
+    assert.deepEqual(errors.map((e) => e.split(':')[0]), ['Line 3']);
+  });
+
   it('still reads the old six-column csv header', () => {
     const text = 'date,side,symbol,shares,price,fees\n2024-01-02,buy,AAA,10,,\n';
     const { entries, errors } = entriesFromCsv(text);
