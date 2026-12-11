@@ -30,7 +30,7 @@ Sprint 16 provides proven update and deploy-build commands. Sprints 17, 20, and 
   - Accept: **Given** a clean checkout of the integrated stack, **when** a new operator follows the README, **then** install, fixture serve, test, lint, check-data, build-site, and e2e commands all run as written and lead to a working local site, with no legacy pack, R2, adapter, or sprint-system instructions presented as current.
   - Verify: `npm run check-data -- tests/fixtures/dataset` → exit 0
   - Evidence: `docs/sprint-evidence/sprint-22/t1.txt`
-- [ ] **S22-T2 — Deployment and data-update runbooks** (route: feature)
+- [x] **S22-T2 — Deployment and data-update runbooks** (route: feature)
   - Files: `docs/deployment.md` (new), `docs/data-updates.md` (new)
   - Accept: **Given** the ops workflows on the integrated stack, **when** an operator follows the runbooks, **then** weekday update, `data` branch publishing, exclusion-cap operating procedure, manual dispatch, workflow re-enable at cutover, and rollback pointer are each documented with the exact commands proven in Sprint 16 evidence.
   - Verify: `grep -c "check-data" docs/deployment.md docs/data-updates.md` → at least 1 match per file
@@ -77,3 +77,7 @@ Status: done. Bootstrapped `.venv` (`pip install -e ".[dev,market-data]"` exit 0
 ### 2026-12-11 — S22-T1 real README (done)
 
 Status: done. Replaced the 11-line stub with install, fixture serve, verify-skill launch/doctor, real-site build (data-branch worktree prerequisite stated), check commands, and a short methodology/limitations summary. The stub claim that a scheduled job already keeps data fresh is gone. Links to `docs/deployment.md` and `docs/data-updates.md` resolve at T2. Verify: `npm run check-data -- tests/fixtures/dataset` exit 0 (10 securities, 0 failures); verify launch/doctor PASS on the fixture site; `build-site` from a real data-branch worktree exit 0 and `npm run check-data -- site/data` exit 0 (1,156 securities, 1,156 checks, 0 failures). Evidence: `docs/sprint-evidence/sprint-22/t1.txt`. Decision: document the pip command exactly as bootstrapped, with a note that pyproject has no `market-data` extra. Next: T2.
+
+### 2026-12-11 — S22-T2 runbooks (done)
+
+Status: done. Wrote `docs/deployment.md` (single Pages path from `main` plus `data`, CI gates, manual dispatch and workflow re-enable as Sprint 23 cutover procedure, rollback split by code and data) and `docs/data-updates.md` (canonical vs serving layouts, weekday update steps, local manual update, data-branch publish, exclusion-cap procedure with the Sprint 16 basis of 62, manual dispatch after cutover). Both state plainly that the redesign workflows are not registered before cutover. Verify: `grep -c "check-data"` gives 7 in deployment.md and 6 in data-updates.md. CLI help for `bootstrap`, `exclude`, `gh workflow run`, and `gh workflow enable` matches every documented form. Evidence: `docs/sprint-evidence/sprint-22/t2.txt`. Decisions: `gh` commands use workflow display names; rollback text warns that a re-run does not pin a commit because deploy checks out the `main` tip. Next: T3.
