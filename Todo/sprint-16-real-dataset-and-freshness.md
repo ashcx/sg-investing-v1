@@ -5,7 +5,7 @@ status: in-progress
 tier: L
 detail: full
 depends_on: [15]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/18"
 ---
 
 # Sprint 16 — Real dataset refreshed, checked, and published to the data branch
@@ -104,3 +104,5 @@ Status: checks done, coordinator gate pending (interrogate, swarm, and PR-green 
 
 ### 2026-12-11 — /bro plain-language summary
 In plain words, your investment data is now fresh and live on its own branch. The December snapshot was copied, topped up with the newest prices from Yahoo (through Thursday 10 December, checked on Friday 11 December), and then put through the same strict data checker the site uses before publishing. Sixty investments failed that checker because their numbers did not reconcile with the provider's own figures, so they were left out with the reason written down next to each one, under the agreed limit of sixty-two. Five investments looked broken only because Yahoo's adjusted-price history starts later than their price history, so the checker itself was fixed to say plainly that no check is possible there instead of failing them forever. What remains is 1,158 investments that pass every check, and opening the real site shows exactly that: prices up to 10 December, 1,158 covered, 131 left out. The old public website is untouched and still the fallback until you land the pull requests yourself.
+
+Sprint 16 PR (opened ready, stacked on redesign/integrated): https://github.com/ashcx/sg-investing-v1/pull/18 . CI state is reported by the owner in the sprint report, never claimed unobserved; the PR-green exit box stays unticked for the coordinator gate.
