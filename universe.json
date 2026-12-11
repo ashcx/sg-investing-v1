@@ -2693,7 +2693,11 @@
     "distribution": "distributing",
     "first_date": "2005-10-05",
     "last_date": "2026-12-10",
-    "check": null
+    "check": {
+      "from": "2012-05-04",
+      "to": "2026-12-10",
+      "provider_total_return": "-0.708505"
+    }
   },
   {
     "symbol": "5RA.SI",
@@ -6065,7 +6069,11 @@
     "distribution": "distributing",
     "first_date": "2000-01-03",
     "last_date": "2026-12-10",
-    "check": null
+    "check": {
+      "from": "2011-05-06",
+      "to": "2026-12-10",
+      "provider_total_return": "2.509086"
+    }
   },
   {
     "symbol": "BLU.SI",
@@ -9199,22 +9207,6 @@
       "to": "2026-12-10",
       "provider_total_return": "15.175414"
     }
-  },
-  {
-    "symbol": "DU4.SI",
-    "name": "Mermaid Maritime Public Company Limited",
-    "type": "stock",
-    "currency": "SGD",
-    "exchange": "SGX",
-    "country": "SG",
-    "groups": [
-      "sgx"
-    ],
-    "withholding": "0",
-    "distribution": "distributing",
-    "first_date": "2007-10-16",
-    "last_date": "2026-12-10",
-    "check": null
   },
   {
     "symbol": "DUK",
@@ -16223,7 +16215,11 @@
     "distribution": "distributing",
     "first_date": "2000-01-03",
     "last_date": "2026-12-10",
-    "check": null
+    "check": {
+      "from": "2009-03-13",
+      "to": "2026-12-10",
+      "provider_total_return": "2.764899"
+    }
   },
   {
     "symbol": "O10.SI",
@@ -19378,22 +19374,6 @@
       "to": "2026-12-10",
       "provider_total_return": "33.420636"
     }
-  },
-  {
-    "symbol": "STG.SI",
-    "name": "Sri Trang Gloves (Thailand) Public Company Limited",
-    "type": "stock",
-    "currency": "SGD",
-    "exchange": "SGX",
-    "country": "SG",
-    "groups": [
-      "sgx"
-    ],
-    "withholding": "0",
-    "distribution": "distributing",
-    "first_date": "2021-05-17",
-    "last_date": "2026-12-10",
-    "check": null
   },
   {
     "symbol": "STLD",

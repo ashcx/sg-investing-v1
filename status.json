@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-11T06:46:41Z",
+  "generated_at": "2026-12-11T07:41:47Z",
   "last_price_date": "2026-12-10",
-  "securities": 1158,
+  "securities": 1156,
   "currencies": {
     "EUR": {
       "first_date": "2003-12-01",
@@ -243,6 +243,10 @@
       "reason": "total return -0.593110 differs from provider -0.790066 by more than 0.5%"
     },
     {
+      "symbol": "DU4.SI",
+      "reason": "total return -0.824903 differs from provider 1.722354 by more than 0.5% on adjclose-covered window 2011-02-25 to 2026-12-10 (93.6% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)"
+    },
+    {
       "symbol": "E9L.SI",
       "reason": "total return -0.974117 differs from provider -0.955335 by more than 0.5%"
     },
@@ -457,6 +461,10 @@
     {
       "symbol": "STC.SI",
       "reason": "total return -0.274913 differs from provider -0.166884 by more than 0.5%"
+    },
+    {
+      "symbol": "STG.SI",
+      "reason": "total return 0.288458 differs from provider 28.74246 by more than 0.5% on adjclose-covered window 2024-04-18 to 2026-12-10 (95.7% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)"
     },
     {
       "symbol": "T14.SI",
