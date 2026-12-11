@@ -1,0 +1,94 @@
+POST T4 2026-12-11T13:26:16+08:00 HEAD 8c224cf cherry-pick of 219c8a0 (lane 06 folded, no separate landing PR)
+.github/workflows/deploy.yml:4:on:
+.github/workflows/deploy.yml-5-  push:
+.github/workflows/deploy.yml:6:    branches: [main]
+.github/workflows/deploy.yml-7-  workflow_dispatch:
+.github/workflows/deploy.yml-8-  workflow_call:
+.github/workflows/deploy.yml-9-
+.github/workflows/deploy.yml-10-permissions:
+--
+.github/workflows/deploy.yml:21:    runs-on: ubuntu-latest
+.github/workflows/deploy.yml-22-    timeout-minutes: 20
+.github/workflows/deploy.yml-23-    steps:
+.github/workflows/deploy.yml-24-      - uses: actions/checkout@v4
+.github/workflows/deploy.yml-25-        with:
+--
+.github/workflows/deploy.yml:34:          python-version: "3.12"
+.github/workflows/deploy.yml-35-          cache: pip
+.github/workflows/deploy.yml-36-      - uses: actions/setup-node@v4
+.github/workflows/deploy.yml-37-        with:
+.github/workflows/deploy.yml:38:          node-version: 22
+.github/workflows/deploy.yml-39-          cache: npm
+.github/workflows/deploy.yml-40-      - run: python -m pip install -e .
+.github/workflows/deploy.yml-41-      - run: npm ci
+.github/workflows/deploy.yml-42-      - run: python -m sg_investing build-site --data data --out site
+--
+.github/workflows/deploy.yml:51:    runs-on: ubuntu-latest
+.github/workflows/deploy.yml-52-    environment:
+.github/workflows/deploy.yml-53-      name: github-pages
+.github/workflows/deploy.yml-54-      url: ${{ steps.deployment.outputs.page_url }}
+.github/workflows/deploy.yml-55-    steps:
+--
+.github/workflows/update-data.yml:5:on:
+.github/workflows/update-data.yml-6-  schedule:
+.github/workflows/update-data.yml:7:    - cron: "30 22 * * 1-5"
+.github/workflows/update-data.yml-8-  workflow_dispatch:
+.github/workflows/update-data.yml-9-
+.github/workflows/update-data.yml-10-permissions:
+.github/workflows/update-data.yml-11-  contents: write
+--
+.github/workflows/update-data.yml:21:    runs-on: ubuntu-latest
+.github/workflows/update-data.yml-22-    timeout-minutes: 45
+.github/workflows/update-data.yml-23-    outputs:
+.github/workflows/update-data.yml-24-      changed: ${{ steps.commit.outputs.changed }}
+.github/workflows/update-data.yml-25-    steps:
+--
+.github/workflows/update-data.yml:36:          python-version: "3.12"
+.github/workflows/update-data.yml-37-          cache: pip
+.github/workflows/update-data.yml-38-      - uses: actions/setup-node@v4
+.github/workflows/update-data.yml-39-        with:
+.github/workflows/update-data.yml:40:          node-version: 22
+.github/workflows/update-data.yml-41-          cache: npm
+.github/workflows/update-data.yml-42-      - run: python -m pip install -e .
+.github/workflows/update-data.yml-43-      - run: npm ci
+.github/workflows/update-data.yml-44-      - run: python -m sg_investing update --data data
+--
+.github/workflows/ci.yml:3:on:
+.github/workflows/ci.yml-4-  pull_request:
+.github/workflows/ci.yml-5-  push:
+.github/workflows/ci.yml:6:    branches: [main]
+.github/workflows/ci.yml-7-
+.github/workflows/ci.yml-8-permissions:
+.github/workflows/ci.yml-9-  contents: read
+.github/workflows/ci.yml-10-
+--
+.github/workflows/ci.yml:16:  python:
+.github/workflows/ci.yml:17:    runs-on: ubuntu-latest
+.github/workflows/ci.yml-18-    timeout-minutes: 15
+.github/workflows/ci.yml-19-    steps:
+.github/workflows/ci.yml-20-      - uses: actions/checkout@v4
+.github/workflows/ci.yml-21-      - uses: actions/setup-python@v5
+--
+.github/workflows/ci.yml:23:          python-version: "3.12"
+.github/workflows/ci.yml-24-          cache: pip
+.github/workflows/ci.yml-25-      - uses: actions/setup-node@v4
+.github/workflows/ci.yml-26-        with:
+.github/workflows/ci.yml:27:          node-version: 22
+.github/workflows/ci.yml-28-      - run: python -m pip install -e ".[dev]"
+.github/workflows/ci.yml-29-      - run: ruff check .
+.github/workflows/ci.yml-30-      - run: ruff format --check .
+.github/workflows/ci.yml-31-      - run: python -m pytest
+--
+--- verify ---
+
+> check-data
+> node tools/check-data.mjs tests/fixtures/dataset
+
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+check-data exit:0
+--- lint (workflows not eslint, ensure no regression) ---
+
+> lint
+> eslint .
+
+lint exit:0

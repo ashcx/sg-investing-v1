@@ -49,7 +49,7 @@ Nothing. Provides the integrated branch, frozen engine API and provider-check to
   - Accept: **Given** the merged integration tree, **when** `npm run e2e` runs against the fixture dataset, **then** every spec passes, including the recorded failures in selectors, heading counts, keyboard order, and result visibility.
   - Verify: `npm run e2e` → exit 0, all specs passed
   - Evidence: `docs/sprint-evidence/sprint-15/t3.txt`
-- [ ] **S15-T4 — Cherry-pick ops workflows onto the integrated tip** (route: feature)
+- [x] **S15-T4 — Cherry-pick ops workflows onto the integrated tip** (route: feature)
   - Files: `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `.github/workflows/update-data.yml`
   - Accept: **Given** the green integrated tip, **when** ops commit `219c8a0` is cherry-picked, **then** all three workflows are present, branch filters target `main` and `data` only, the fixture data check still passes, and lane 06 is recorded as folded into the integrated branch with no separate landing PR.
   - Verify: `npm run check-data -- tests/fixtures/dataset` → exit 0
@@ -108,3 +108,6 @@ Status: done. Merge-base 872236c, engine tip was one clean commit 52ab67c ahead,
 
 ### 2026-12-11 — S15-T3 fix e2e suite and app defects (done)
 Status: done. Baseline npm run e2e 39 passed / 10 failed preserved in t3.txt. Root causes: combobox ArrowUp from no-active selected len-2 (app bug, fixed with nextIndex helper; first inline version tripped max-lines 83>80, helper outside createCombobox restored lint); main landmark unlabelled (app: aria-label Main content); harness bugs fixed without weakening assertions: showState now reloads so empty-to-result sequences reset default Amount/symbols (same-hash open did not remount), empty locator .first() for nested .empty-state>.idle strict-mode, keyboard options scoped to listbox (native select options matched role option, nth(49) was year 2018), accessibility current-page counted via a[aria-current=page] (Playwright has no current GetByRole option, matched all 6 links) and main asserted by name. Verify: affected 28 passed, then full `npm run e2e` 49 passed exit 0 and `npm run lint` exit 0. Evidence: docs/sprint-evidence/sprint-15/t3.txt (baseline, intermediate lint failure, affected and full runs). Next: S15-T4 cherry-pick ops.
+
+### 2026-12-11 — S15-T4 cherry-pick ops workflows (done)
+Status: done. Cherry-picked ops commit 219c8a0 cleanly (8c224cf): ci.yml updated, deploy.yml and update-data.yml created. Deploy push filter is main (plus workflow_call from update-data which operates on the data branch); no other branch filters. Lane 06 folded into integrated with no separate landing PR (stated again in integrated PR body at T7). Verify: `npm run check-data -- tests/fixtures/dataset` exit 0 (10 securities, 0 failures) before and after; lint exit 0. Evidence: docs/sprint-evidence/sprint-15/t4.txt. Next: S15-T5 baseline gates and contracts.
