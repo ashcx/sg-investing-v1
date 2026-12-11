@@ -21,11 +21,12 @@ function optionNode(security, id, onPick, onPreview) {
     `${security.symbol} · ${security.exchange} · ${security.currency}${security.isin ? ` · ${security.isin}` : ''}`));
 }
 
-function emptyNode(onReset) {
-  return h('li', { class: 'combo-empty', role: 'presentation' },
+function emptyChildren(onReset) {
+  return [
     'No match. Try a name, symbol or ISIN. ',
     'Some investments have no ISIN on file and can still be found by name or symbol. ',
-    h('button', { type: 'button', class: 'combo-reset', onClick: onReset }, 'Show popular picks'));
+    h('button', { type: 'button', class: 'combo-reset', onClick: onReset }, 'Show popular picks'),
+  ];
 }
 
 function previewChildren(security) {
@@ -69,10 +70,11 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
 
   const input = comboInput({ inputId, listId, placeholder, text });
   const list = h('ul', { id: listId, class: 'combo-list', role: 'listbox', 'aria-label': label, hidden: true });
+  const empty = h('div', { class: 'combo-empty', hidden: true });
   const preview = h('div', { class: 'combo-preview', 'aria-live': 'polite', hidden: true });
   const status = h('p', { class: 'sr-only', role: 'status' });
   const root = h('div', { class: 'combo' }, h('label', { for: inputId }, label),
-    h('div', { class: 'combo-box' }, input, list), preview, status);
+    h('div', { class: 'combo-box' }, input, list, empty), preview, status);
 
   function showPreview(security) {
     preview.hidden = false;
@@ -92,6 +94,7 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
 
   function close() {
     list.hidden = true;
+    empty.hidden = true;
     preview.hidden = true;
     input.setAttribute('aria-expanded', 'false');
     setActive(-1);
@@ -109,8 +112,10 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
     results = searchSecurities(catalog.universe, input.value);
     const rows = results.map((security, i) => optionNode(security, `${listId}-${i}`, choose, showPreview));
     const none = query && !results.length;
-    list.replaceChildren(...(none ? [emptyNode(() => { input.value = ''; open(); input.focus(); })] : rows));
-    list.hidden = rows.length === 0 && !none;
+    list.replaceChildren(...(none ? [] : rows));
+    empty.replaceChildren(...(none ? emptyChildren(() => { input.value = ''; open(); input.focus(); }) : []));
+    empty.hidden = !none;
+    list.hidden = rows.length === 0;
     input.setAttribute('aria-expanded', String(!list.hidden));
     setActive(-1);
     if (results.length) showPreview(results[0]);

@@ -135,7 +135,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .combo-option[aria-selected="true"], .combo-option:hover { background: var(--accent-soft); }
 .combo-name { font-weight: 500; }
 .combo-meta, .combo-empty { color: var(--muted); font-size: 0.85rem; }
-.combo-empty { padding: 10px 12px; }
+.combo-empty { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 12px 32px rgb(22 33 31 / 16%); }
+.combo-empty[hidden] { display: none; }
 .combo-reset { margin-left: 6px; padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--accent-strong); font: inherit; font-size: 0.85rem; cursor: pointer; }
 .combo-preview { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 0.85rem; }
 .combo-preview[hidden] { display: none; }
