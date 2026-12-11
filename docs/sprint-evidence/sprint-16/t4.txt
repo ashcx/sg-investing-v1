@@ -1,0 +1,23 @@
+S16-T4 prove the publish pipeline locally in scratch clones
+workflow replay mapping (.github/workflows/update-data.yml steps -> local replay -> result):
+ 1. checkout code ref:main -> local clone of candidate redesign/sprint-16 at f1e091be (workflows pin main pre-cutover; dispatch proof is Sprint 23 per sprint file)
+ 2. checkout ref:data path:data -> local orphan branch data in /tmp/opencode/sg-data-scratch populated from the checked scratch dataset; commit 'data: update through 2026-12-10' = 5cf13f40
+ 3. pip install -e . / npm ci -> already proven at bootstrap in the sprint worktree (.venv pip exit 0, npm ci exit 0, versions in pip-freeze.txt); replay uses those binaries
+ 4. python -m sg_investing update --data data -> proven live in T1 against Yahoo (exit 0); not rerun here to avoid a second live fetch for no new information
+ 5. python -m sg_investing build-site --data /tmp/opencode/sg-data-scratch --out /tmp/opencode/sg-site-check -> exit 0
+ 6. npm run check-data -- site/data -> exit 0 (below)
+ 7. commit delta in data checkout -> local commit 5cf13f40 exists; push step replaced by T3 real push (publish step 7 local-only here by design)
+
+tree identity: local data commit tree = remote data tree
+ local : 8c895720253aa4e0517b81b7af9d21b57100f01f
+ remote: 8c895720253aa4e0517b81b7af9d21b57100f01f
+ tracked files in local data branch: 24522
+
+exact sprint verify command:
+5cf13f40 data: update through 2026-12-10
+
+> check-data
+> node tools/check-data.mjs /tmp/opencode/sg-site-check/data
+
+check-data: 1158 securities, 1153 total-return checks, 5 without a check, 0 failures
+VERIFY_EXIT:0
