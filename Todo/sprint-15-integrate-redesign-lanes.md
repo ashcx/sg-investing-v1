@@ -54,7 +54,7 @@ Nothing. Provides the integrated branch, frozen engine API and provider-check to
   - Accept: **Given** the green integrated tip, **when** ops commit `219c8a0` is cherry-picked, **then** all three workflows are present, branch filters target `main` and `data` only, the fixture data check still passes, and lane 06 is recorded as folded into the integrated branch with no separate landing PR.
   - Verify: `npm run check-data -- tests/fixtures/dataset` → exit 0
   - Evidence: `docs/sprint-evidence/sprint-15/t4.txt`
-- [ ] **S15-T5 — Record baseline gates and confirm serving and storage contracts** (route: investigation)
+- [x] **S15-T5 — Record baseline gates and confirm serving and storage contracts** (route: investigation)
   - Files: `docs/architecture.md`
   - Shape: Serving layout `data/universe.json`, `data/status.json`, `data/fx/<CCY>.csv`, `data/prices/<SYMBOL>.csv`, `data/events/<SYMBOL>.csv`. Storage key `sg-invest.portfolio.v1` (schema expansion frozen again in Sprint 17).
   - Accept: **Given** the integrated tip, **when** the full check set runs, **then** exact results are recorded and `docs/architecture.md` holds one normative contract version (engine §2.6 included). Any contract change is recorded as a decision in the integrated `Todo/attention.md`.
@@ -111,3 +111,6 @@ Status: done. Baseline npm run e2e 39 passed / 10 failed preserved in t3.txt. Ro
 
 ### 2026-12-11 — S15-T4 cherry-pick ops workflows (done)
 Status: done. Cherry-picked ops commit 219c8a0 cleanly (8c224cf): ci.yml updated, deploy.yml and update-data.yml created. Deploy push filter is main (plus workflow_call from update-data which operates on the data branch); no other branch filters. Lane 06 folded into integrated with no separate landing PR (stated again in integrated PR body at T7). Verify: `npm run check-data -- tests/fixtures/dataset` exit 0 (10 securities, 0 failures) before and after; lint exit 0. Evidence: docs/sprint-evidence/sprint-15/t4.txt. Next: S15-T5 baseline gates and contracts.
+
+### 2026-12-11 — S15-T5 baseline gates and contracts (done)
+Status: done. Full check set at 1341578 exit 0: lint ok, node test 68 pass, pytest 74 passed 1 deselected, ruff check all passed, ruff format 52 files already formatted, e2e 49 passed, check-data fixture 10 securities 0 failures. Contracts confirmed against orchestration table with no change needed (no attention.md decision required): serving layout data/universe.json, data/status.json, data/fx/<CCY>.csv, data/prices and events <SYMBOL>.csv matches fixture dataset; storage key sg-invest.portfolio.v1 in frontend/app/storage.js; engine API simulate/replay/parseMarket/adjustedCloseReturn, architecture section 2.6 present and sole normative tolerance is 0.5% (no 2% text remains in architecture.md). Fixture dataset unmodified (git status clean for tests/fixtures/dataset). Evidence: docs/sprint-evidence/sprint-15/checks.txt. Note checks.txt head is 1341578; later T6/T7 commits are docs/skill only plus reruns recorded there. Next: S15-T6 port verify skill.
