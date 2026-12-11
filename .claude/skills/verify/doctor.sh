@@ -33,12 +33,32 @@ else
 fi
 
 code="$(get "$BASE/data/status.json" "$TMP/status.json")"
-last="$(py "$TMP/status.json" "d.get('last_price_date', '')")"
+last="$(py "$TMP/status.json" "d.get('last_price_date', '') if isinstance(d.get('last_price_date'), str) else ''")"
 published="$(py "$TMP/status.json" "d.get('securities', '')")"
-if [ "$code" = 200 ] && [ -n "$last" ]; then
+generated="$(py "$TMP/status.json" "d.get('generated_at', '') if isinstance(d.get('generated_at'), str) else ''")"
+date_ok=""
+case "$last" in
+  [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])
+    if python3 -c "
+import datetime,sys
+try:
+    ok=datetime.datetime.strptime(sys.argv[1], '%Y-%m-%d').date().isoformat() == sys.argv[1]
+except Exception:
+    ok=False
+sys.exit(0 if ok else 1)
+" "$last" 2>/dev/null; then
+      date_ok=1
+    fi
+    ;;
+esac
+case "$published" in
+  ''|*[!0-9]*) published_ok="" ;;
+  *) published_ok=1 ;;
+esac
+if [ "$code" = 200 ] && [ -n "$date_ok" ] && [ -n "$published_ok" ] && [ -n "$generated" ]; then
   echo "PASS status: last_price_date $last, published securities $published"
 else
-  echo "FAIL status: data/status.json status $code, last_price_date '${last:-unknown}'"
+  echo "FAIL status: data/status.json status $code, last_price_date '${last:-unknown}', published securities '${published:-unknown}', generated_at '${generated:-missing}'"
   fail=1
 fi
 
@@ -50,7 +70,7 @@ else
   echo "FAIL universe: status $code, securities ${count:-unknown}"
   fail=1
 fi
-if [ -n "$published" ] && [ -n "$count" ] && [ "$published" != "$count" ]; then
+if [ -n "$published_ok" ] && [ -n "$count" ] && [ "$published" != "$count" ]; then
   echo "FAIL count: status.json publishes $published but universe.json holds $count"
   fail=1
 fi
@@ -59,12 +79,17 @@ if [ -n "$last" ]; then
   age="$(python3 -c "
 import datetime,sys
 try:
-    d=datetime.date.fromisoformat(sys.argv[1])
+    d=datetime.datetime.strptime(sys.argv[1], '%Y-%m-%d').date()
+    if d.isoformat() != sys.argv[1]:
+        raise ValueError('not YYYY-MM-DD')
     print((datetime.date.today()-d).days)
 except Exception:
     print('?')
 " "$last" 2>/dev/null)"
-  if [ "$age" != "?" ] && [ "$age" -gt 7 ] 2>/dev/null; then
+  if [ "$age" = "?" ]; then
+    echo "FAIL freshness: last_price_date '$last' is not a parseable YYYY-MM-DD date"
+    fail=1
+  elif [ "$age" -gt 7 ] 2>/dev/null; then
     echo "WARN freshness: prices up to $last ($age days ago). Drivable; report the age in the proof."
   else
     echo "PASS freshness: prices up to $last"
