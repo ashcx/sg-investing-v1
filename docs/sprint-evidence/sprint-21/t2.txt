@@ -1,0 +1,13 @@
+
+> e2e
+> playwright test tests/e2e/chart-data.spec.mjs
+
+
+Running 3 tests using 2 workers
+
+  ✓  2 [chromium] › tests/e2e/chart-data.spec.mjs:36:1 › the chart data table opens from the keyboard alone (833ms)
+  ✓  3 [chromium] › tests/e2e/chart-data.spec.mjs:46:1 › compare chart data table lists every compared series (17.7s)
+  ✓  1 [chromium] › tests/e2e/chart-data.spec.mjs:6:1 › the what-if chart data table carries the same values as the chart and headline (18.6s)
+
+  3 passed (19.4s)
+EXIT:0

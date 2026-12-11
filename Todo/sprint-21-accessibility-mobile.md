@@ -30,7 +30,7 @@ Sprints 17–20 provide the final surfaces. Sprint 15 provides the e2e harness a
   - Accept: **Given** each view at 320, 390, 768, 1280, and 1440 widths and at 200% zoom, **when** the layout suite runs, **then** no horizontal page overflow occurs, tables stack or scroll inside their labelled containers with metric labels repeated, and the header, forms, and result cards remain legible and operable.
   - Verify: `npm run e2e` → exit 0, layout specs pass at all widths and zoom
   - Evidence: `docs/sprint-evidence/sprint-21/t1.txt`
-- [ ] **S21-T2 — Chart data-table alternative for What-if** (route: feature)
+- [x] **S21-T2 — Chart data-table alternative for What-if** (route: feature)
   - Files: `frontend/app/chart.js`, `frontend/app/views/what-if.js`, `frontend/app/result-card.js`
   - Accept: **Given** a What-if result with a chart, **when** the user toggles the data-table alternative by pointer or keyboard, **then** the same series values are reachable in a semantic table with date and close columns, and the chart itself carries an accessible summary without duplicating live-region chatter.
   - Verify: `npm run e2e` → exit 0, chart-table specs pass
@@ -85,3 +85,10 @@ Outline expanded at entry. Tier M because surfaces gain semantics and layout fix
 - Verification: `npm run e2e -- tests/e2e/layout.spec.mjs` → 42 passed (exit 0), saved to `docs/sprint-evidence/sprint-21/t1.txt`. Accessibility, compare, and portfolio specs also pass at the new widths (63 passed in the combined run before the T1 evidence rerun).
 - Decisions: 200% zoom is simulated by halving the CSS viewport width, matching how browser zoom changes media queries; stacked tables keep headers for assistive tech via visually-hidden `thead` while sighted users still get repeated `data-label` labels.
 - Next action: T2 chart data-table alternative.
+
+### 2026-12-11 — S21-T2 done
+
+- What changed: `frontend/app/chart.js` gained a "Show data table" toggle (`aria-expanded`/`aria-controls`, native button so pointer and keyboard both work) that lazily builds a semantic table from the full, unthinned series points: Date row headers plus one column per series and the money-put-in baseline, values matching the readout/headline formatting, inside a labelled scrollable region (`frontend/styles.css` `.chart-table-wrap`). The chart stage label now also points at the table. The generic chart means Compare gets the same alternative. No series data or totals changed.
+- Verification: `npm run e2e -- tests/e2e/chart-data.spec.mjs` → 3 passed (exit 0), `docs/sprint-evidence/sprint-21/t2.txt`. First/last rows asserted against the engine plan for the default what-if; keyboard-only open/close asserted; axe clean with the table open. Existing what-if and keyboard specs still pass (12 passed in the combined run).
+- Decisions: table is built from the full series (not the 260-point thinned display model) on first toggle only, so ordinary result renders pay no table cost; other series take the at-or-before value for each first-series date, matching readout behaviour.
+- Next action: T3 names, focus, contrast, live regions, reduced motion.

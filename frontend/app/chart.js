@@ -1,5 +1,5 @@
 import { indexAtOrBefore, linePath, niceTicks, stepPath, thin, timeTicks, toTime } from './chart-math.js';
-import { h, svg } from './dom.js';
+import { h, svg, uid } from './dom.js';
 import { compactSgd, longDate, sgd } from './format.js';
 
 const MARGIN = { top: 10, right: 14, bottom: 26, left: 54 };
@@ -80,6 +80,22 @@ function legendFor(model) {
     h('span', { class: `swatch ${s === model.steps ? 'swatch-base' : `s${s.color ?? i}`}`, 'aria-hidden': 'true' }), s.label)));
 }
 
+function dataTableFor(sources, summary) {
+  const [first] = sources;
+  const rows = first.points.map((point) => {
+    const time = toTime(point.date);
+    return h('tr', null,
+      h('th', { scope: 'row' }, longDate(point.date)),
+      sources.map((source) => h('td', null, sgd(source.points[indexAtOrBefore(source.points, time)].value))));
+  });
+  return h('table', { class: 'chart-data-table' },
+    h('caption', { class: 'sr-only' }, `Chart data table. ${summary}`),
+    h('thead', null, h('tr', null,
+      h('th', { scope: 'col' }, 'Date'),
+      sources.map((source) => h('th', { scope: 'col' }, source.label)))),
+    h('tbody', null, rows));
+}
+
 /**
  * A line chart in plain SVG.
  * series: [{ label, color?, points: [{ date, value }] }]. The first one is followed by the cursor.
@@ -96,8 +112,35 @@ export function lineChart({ series, baseline = null, summary }) {
     class: 'chart-stage',
     tabindex: '0',
     role: 'group',
-    'aria-label': `${summary} Use the left and right arrow keys to explore.`,
+    'aria-label': `${summary} Use the left and right arrow keys to explore, or show the data table below for the same values.`,
   });
+  const sources = baseline ? [...series, baseline] : series;
+  const tableId = uid('chart-data');
+  const tableHost = h('div', {
+    class: 'chart-table-wrap table-wrap',
+    id: tableId,
+    role: 'region',
+    'aria-label': 'Chart data table',
+    tabindex: '0',
+    hidden: true,
+  });
+  let builtTable = null;
+  const toggle = h('button', {
+    type: 'button',
+    class: 'btn btn-quiet chart-table-toggle',
+    'aria-expanded': 'false',
+    'aria-controls': tableId,
+    onClick: () => {
+      const show = tableHost.hidden;
+      if (show && !builtTable) {
+        builtTable = dataTableFor(sources, summary);
+        tableHost.replaceChildren(builtTable);
+      }
+      tableHost.hidden = !show;
+      toggle.setAttribute('aria-expanded', String(show));
+      toggle.textContent = show ? 'Hide data table' : 'Show data table';
+    },
+  }, 'Show data table');
 
   function redraw() {
     stage.replaceChildren(drawSvg(model, width, cursor));
@@ -131,5 +174,5 @@ export function lineChart({ series, baseline = null, summary }) {
       redraw();
     }
   }).observe(stage);
-  return h('figure', { class: 'chart' }, readout, stage, legendFor(model));
+  return h('figure', { class: 'chart' }, readout, stage, legendFor(model), toggle, tableHost);
 }
