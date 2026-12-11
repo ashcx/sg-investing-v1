@@ -43,6 +43,35 @@ test('the chart data table opens from the keyboard alone', async ({ page, app })
   await expect(dataTable(page)).toBeHidden();
 });
 
+test('Escape collapses the chart data table from the toggle and from the table region', async ({ page, app }) => {
+  await app.open('what-if');
+  await expect(page.locator('.headline')).toBeVisible();
+  const table = dataTable(page);
+
+  await toggle(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(table).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle(page)).toHaveText('Show data table');
+  await expect(table).toBeHidden();
+  await expect(toggle(page)).toBeFocused();
+
+  await toggle(page).click();
+  await expect(table).toBeVisible();
+  await page.getByRole('region', { name: 'Chart data table' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(table).toBeHidden();
+  await expect(toggle(page)).toBeFocused();
+
+  await toggle(page).click();
+  await expect(toggle(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(table).toBeVisible();
+});
+
 test('compare chart data table lists every compared series', async ({ page, app }) => {
   await app.open('compare');
   await toggle(page).click();

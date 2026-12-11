@@ -123,23 +123,33 @@ export function lineChart({ series, baseline = null, summary }) {
     'aria-label': 'Chart data table',
     tabindex: '0',
     hidden: true,
+    onKeydown: (event) => collapseTable(event),
   });
   let builtTable = null;
+
+  function setTableOpen(show) {
+    if (show && !builtTable) {
+      builtTable = dataTableFor(sources, summary);
+      tableHost.replaceChildren(builtTable);
+    }
+    tableHost.hidden = !show;
+    toggle.setAttribute('aria-expanded', String(show));
+    toggle.textContent = show ? 'Hide data table' : 'Show data table';
+  }
+
+  function collapseTable(event) {
+    if (event?.key !== 'Escape' || tableHost.hidden) return;
+    setTableOpen(false);
+    toggle.focus();
+  }
+
   const toggle = h('button', {
     type: 'button',
     class: 'btn btn-quiet chart-table-toggle',
     'aria-expanded': 'false',
     'aria-controls': tableId,
-    onClick: () => {
-      const show = tableHost.hidden;
-      if (show && !builtTable) {
-        builtTable = dataTableFor(sources, summary);
-        tableHost.replaceChildren(builtTable);
-      }
-      tableHost.hidden = !show;
-      toggle.setAttribute('aria-expanded', String(show));
-      toggle.textContent = show ? 'Hide data table' : 'Show data table';
-    },
+    onClick: () => setTableOpen(tableHost.hidden),
+    onKeydown: (event) => collapseTable(event),
   }, 'Show data table');
 
   function redraw() {
