@@ -1,7 +1,7 @@
 ---
 sprint: 18
 name: hybrid-interaction
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: [15, 17]
@@ -60,8 +60,8 @@ Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 
 - [x] Real surface driven: verify-skill pending/error-retention and exact-date journeys on the integrated app, captures saved and named in the Log. (Browser-pane driving was BLOCKED-HARNESS in this session; Playwright Chromium journeys are interim evidence, labelled in the Log and t5.txt.)
 - [x] Contracts preserved: engine plan shapes and hash routes unchanged (UI-state change only), verified by existing engine suites passing unmodified and frozen-fixture totals unchanged.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-18/deslop.txt`. (Author audit, labelled: nested reviewer spawn refused.)
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-18/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the code-ready head: interaction lane, exact-date lane, and regression lane against Sprint 17 behaviour each observed green with output in `checks.txt`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-18/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the code-ready head: interaction lane, exact-date lane, and regression lane against Sprint 17 behaviour each observed green with output in `checks.txt`.
 - [x] PR opened ready stacked on Sprint 17, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
@@ -113,3 +113,7 @@ PR: https://github.com/ashcx/sg-investing-v1/pull/20 (ready, base `redesign/spri
 ### 2026-12-11 — Gate fix round 1
 
 Five verified gate defects fixed in small ordered commits on top of 3ee619e9 (snapshot inputs for the label race, idle retention beside the guidance, picker year sync for exact dates before the first picker year, plain inline error for a date that does not exist, transactional portfolio import), plus a labelled author-audit deslop commit after the nested reviewer spawn was refused. Adversary repros rerun before and after: gate18A race-label, idle-amount, idle-range and date-before-first probes and gate18-fail p1a/p3a/p5 now pass; the full gate18-fail spec passed 6 of 7 with p3b ending mid-assertion in that run and passing on rerun alone, recorded in the evidence. Full gates at the fix head: lint pass, npm test 113 pass, pytest 92 pass, ruff check and format pass, e2e 73 pass, fixture and real check-data 0 failures; evidence in `docs/sprint-evidence/sprint-18/fix1.txt`. The what-if headline-count-0 spec and the compare table-count-0 spec now assert the retention contract. Interrogate, swarm and contracts boxes deliberately not ticked; status remains in-progress pending the coordinator gate, not verified.
+
+### 2026-12-11 — Coordinator gate verdict
+
+Gate ran interrogate (2 adversaries; deepseek seat quota-replaced on Muse Ember, disclosed), swarm lanes (gates, journeys, failures), with arena not triggered (no contested fork; fixes prescribed by repros). Five verified defects (debounce-window label race, idle retention loss, picker year desync, silent invalid-date revert, non-transactional import) were fixed in round 1 and rerun clean by the coordinator: race-label 3/3 attempts agree, idle retains labelled headline, 2017 exact date stays synced with valid ISO after month pick, lint clean, npm test 113, e2e 73 passed. Full record: `docs/sprint-evidence/sprint-18/interrogate.md`. Report: `docs/sprint-evidence/sprint-18/report.md`. Status set to verified by the coordinator.
