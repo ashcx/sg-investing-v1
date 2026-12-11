@@ -121,6 +121,22 @@ describe('sprint 17 legacy-style sequence', () => {
     assert.equal(autoOnly.notes.some((n) => n.code === 'dividend_double_count'), false);
   });
 
+  it('rejects decimal inputs with more than 28 significant digits', () => {
+    const market = usdMarket();
+    const huge = '9'.repeat(60);
+    assertFailure(replay(market, [{ type: 'buy', side: 'buy', date: '2024-01-02', symbol: 'AAA', shares: huge }], { end: '2024-01-08' }), 'invalid_input');
+    assertFailure(replay(market, [{ type: 'buy', side: 'buy', date: '2024-01-02', symbol: 'AAA', shares: '10', price: '9'.repeat(100) }], { end: '2024-01-08' }), 'invalid_input');
+    assertFailure(replay(market, [{ type: 'buy', side: 'buy', date: '2024-01-02', symbol: 'AAA', shares: '10', fees: '9'.repeat(40) }], { end: '2024-01-08' }), 'invalid_input');
+
+    const exact = assertOk(replay(market, [{ type: 'buy', side: 'buy', date: '2024-01-02', symbol: 'AAA', shares: '1234567890123456789012345678' }], { end: '2024-01-08' }));
+    assert.match(exact.valueSgd, /^\d+\.\d\d$/);
+
+    const entry = checkEntry({ type: 'buy', date: '2024-01-02', symbol: 'AAA', shares: huge, price: '10', fees: '1'.repeat(29) });
+    assert.equal(entry.entry, undefined);
+    assert.match(entry.errors.shares, /above zero/);
+    assert.match(entry.errors.fees, /fees/);
+  });
+
   it('rejects cross-type field mixes and currency mismatches', () => {
     const market = fixtureMarket();
     const bad = [

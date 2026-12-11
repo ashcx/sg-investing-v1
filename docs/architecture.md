@@ -305,7 +305,9 @@ first failure wins:
    the ledger, and each security's last close carries forward over days it
    did not trade.
 10. **Arithmetic.** Decimal throughout, 28 significant digits, half-even.
-   Inputs convert to decimals exactly. Each formula above evaluates left to
+   Inputs convert to decimals exactly. A decimal input with more than 28
+   significant digits is `invalid_input`: entry validation and both
+   engines reject it rather than rounding it. Each formula above evaluates left to
    right as written, and running totals accumulate in processing order.
    Only XIRR uses binary floating point.
 

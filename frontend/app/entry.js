@@ -14,7 +14,7 @@ function validDate(text) {
 }
 
 const clean = (text) => String(text ?? '').replace(/[,\s]/g, '');
-const decimal = (text) => DECIMAL.test(text);
+const decimal = (text) => DECIMAL.test(text) && text.replace('.', '').replace(/^0+/, '').length <= 28;
 const positive = (text) => decimal(text) && /[1-9]/.test(text);
 const zeroDecimal = (text) => decimal(text) && !/[1-9]/.test(text);
 

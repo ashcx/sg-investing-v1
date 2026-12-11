@@ -166,6 +166,39 @@ def test_oracle_flags_manual_dividend_that_auto_pays() -> None:
     assert not any(n["code"] == "dividend_double_count" for n in auto_only["notes"])
 
 
+def test_oracle_rejects_more_than_28_significant_digits() -> None:
+    huge = "9" * 60
+    for trade in (
+        {"type": "buy", "side": "buy", "date": "2024-01-15", "symbol": "USAETF", "shares": huge},
+        {
+            "type": "buy",
+            "side": "buy",
+            "date": "2024-01-15",
+            "symbol": "USAETF",
+            "shares": "10",
+            "price": "9" * 100,
+        },
+    ):
+        result = replay(_market(), [trade], OPTIONS)
+        assert result["ok"] is False, result
+        assert result["code"] == "invalid_input", result
+
+    exact = replay(
+        _market(),
+        [
+            {
+                "type": "buy",
+                "side": "buy",
+                "date": "2024-01-15",
+                "symbol": "USAETF",
+                "shares": "1234567890123456789012345678",
+            }
+        ],
+        OPTIONS,
+    )
+    assert exact["ok"] is True, exact
+
+
 def test_js_engine_matches_oracle_exactly() -> None:
     market = _market()
     oracle_mixed = replay(market, FIXTURE["expected_trades"], OPTIONS)

@@ -14,8 +14,13 @@ function validDate(text) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === text;
 }
 
+function decimalText(text) {
+  return typeof text === 'string' && DECIMAL.test(text)
+    && text.replace('.', '').replace(/^0+/, '').length <= 28;
+}
+
 function positive(text) {
-  return typeof text === 'string' && DECIMAL.test(text) && /[1-9]/.test(text);
+  return decimalText(text) && /[1-9]/.test(text);
 }
 
 function decimalParts(text) {
@@ -96,7 +101,7 @@ function withId(row, trade) {
 
 function zeroQuantity(row) {
   const quantity = row.quantity ?? '0';
-  return typeof quantity === 'string' && DECIMAL.test(quantity) && !/[1-9]/.test(quantity);
+  return decimalText(quantity) && !/[1-9]/.test(quantity);
 }
 
 function cashTrade(row, type, fees) {
@@ -149,7 +154,7 @@ function commonFields(row) {
     return { error: 'currency must be a three-letter code' };
   }
   const fees = row.fees ?? '0';
-  if (typeof fees !== 'string' || !DECIMAL.test(fees)) return { error: 'fees must be a decimal string' };
+  if (!decimalText(fees)) return { error: 'fees must be a decimal string' };
   return { type, fees };
 }
 

@@ -13,8 +13,16 @@ _CENT = Decimal("0.01")
 _MICRO = Decimal("0.000001")
 
 
+def _significant(text: str) -> int:
+    return len(text.replace(".", "").lstrip("0"))
+
+
 def is_decimal(value: object) -> bool:
-    return isinstance(value, str) and _DECIMAL.fullmatch(value) is not None
+    return (
+        isinstance(value, str)
+        and _DECIMAL.fullmatch(value) is not None
+        and _significant(value) <= 28
+    )
 
 
 def is_positive(value: object) -> bool:
@@ -36,7 +44,10 @@ def days_between(earlier: str, later: str) -> int:
 
 
 def _fixed(value: Decimal, exponent: Decimal) -> str:
-    rounded = value.quantize(exponent, rounding=ROUND_HALF_EVEN, context=CONTEXT)
+    places = -exponent.as_tuple().exponent
+    needed = max(28, value.adjusted() + 1 + places + 1) if value else 28
+    context = Context(prec=needed, rounding=ROUND_HALF_EVEN)
+    rounded = value.quantize(exponent, rounding=ROUND_HALF_EVEN, context=context)
     if rounded.is_zero():
         rounded = rounded.copy_abs()
     return format(rounded, "f")
