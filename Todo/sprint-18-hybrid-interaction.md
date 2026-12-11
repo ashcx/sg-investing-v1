@@ -42,7 +42,7 @@ Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 
   - Accept: **Given** reconstructed holdings, **when** an entry edit or import confirmation triggers a failing recomputation, **then** previous holdings stay visible labelled Previous with the error named, and the stored list is never mutated by a failed recompute.
   - Verify: `npm run e2e` → exit 0, portfolio retention specs pass
   - Evidence: `docs/sprint-evidence/sprint-18/t3.txt`
-- [ ] **S18-T4 — Document retained simplifications in About** (route: feature)
+- [x] **S18-T4 — Document retained simplifications in About** (route: feature)
   - Files: `frontend/app/views/about.js`, `docs/architecture.md`
   - Accept: **Given** the About view, **when** a user reads the assumptions, **then** monthly-only recurrence, max-four compare, and SGD-only output are stated plainly alongside explicit fees-only costs and the simple tax model.
   - Verify: `npm run e2e` → exit 0, About copy assertions pass
@@ -93,3 +93,7 @@ Exact-day input synced with month pickers over one ISO state per bound in What-i
 ### 2026-12-11 — S18-T3 done
 
 Portfolio slot wired to the same retention (isGood ok, label naming its entries); failing recompute keeps previous holdings beside the plain error and does not mutate stored entries. Evidence: `docs/sprint-evidence/sprint-18/t3.txt` (new portfolio retention spec passed, portfolio suite 20 passed). Next: T4.
+
+### 2026-12-11 — S18-T4 done
+
+About states monthly-only recurrence, max-four compare, SGD-only output, explicit-fees-only costs and the simple tax model plainly; architecture section 5 records the hybrid contract. Evidence: `docs/sprint-evidence/sprint-18/t4.txt`. Next: T5.

@@ -518,3 +518,27 @@ For every published security:
 
 A security that fails a check leaves `universe.json` and is listed in
 `status.excluded`, so the interface never offers broken data.
+
+## 5. Interface interaction (hybrid)
+
+The interface recalculates automatically as inputs change. It contains no
+financial rules; it forms engine plans in `frontend/app/calc.js` and renders
+engine results.
+
+- **Previous-result protection.** The live slot (`frontend/app/live-slot.js`)
+  keeps the last successful result node and the inputs label it was calculated
+  from. While a recalculation is pending, or after it fails, that node stays
+  visible under a `Previous result` label naming its inputs, beside the plain
+  error. A successful result replaces it and clears the label. Stale responses
+  are discarded by request ticket. Invalid inputs that cannot run yet still
+  show the field guidance instead of a result.
+- **Dates.** Each bound (`from`, `to`) is one ISO `YYYY-MM-DD` state rendered
+  by a month/year picker and an exact-day input. Month selection keeps its
+  per-bound meaning (From: day 01; To: month-end, clamped to the latest
+  price date); the exact input sets any day up to the latest price date. The
+  engine plan always carries full ISO dates.
+- **Kept simple.** Recurring investing is monthly only, Compare holds at most
+  four investments, and results are shown only in SGD. Costs are explicit fees
+  only: portfolio trades carry the fee the user enters, and the simulator and
+  compare pages add none. Tax is the simple model in section 2 (US withholding
+  by listing, a reinvestment toggle, no other taxes).

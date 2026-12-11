@@ -137,3 +137,13 @@ test('portfolio keeps previous holdings beside a failing recomputation and leave
   expect(saved).toHaveLength(2);
   expect(saved[1]).toMatchObject({ shares: '999' });
 });
+
+test('about states the kept-simple assumptions plainly', async ({ page, app }) => {
+  await app.open('about');
+  const body = page.locator('[data-view="about"]');
+  await expect(body).toContainText('Regular investing is monthly only.');
+  await expect(body).toContainText('Compare holds at most four investments at a time');
+  await expect(body).toContainText('Results are shown only in Singapore dollars.');
+  await expect(body).toContainText('only the fees you enter');
+  await expect(body).toContainText('Tax is a simple model: 30% taken off US dividends, none for Singapore and Irish listings');
+});
