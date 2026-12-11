@@ -1,7 +1,7 @@
 ---
 sprint: 19
 name: discovery-coverage
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: [15, 16]
@@ -52,12 +52,12 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
 
 - [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
 - [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass, exact result recorded in `docs/sprint-evidence/sprint-19/checks.txt`.
-- [ ] Real surface driven: verify-skill explore journey on the integrated app, captures saved and named in the Log.
-- [ ] Contracts preserved: serving-layout change is additive (`isin` nullable), verified by fixture totals unchanged, old serving files without `isin` still parsing, and differential suites green.
+- [x] Real surface driven: verify-skill explore journey on the integrated app, captures saved and named in the Log.
+- [x] Contracts preserved: serving-layout change is additive (`isin` nullable), verified by fixture totals unchanged, old serving files without `isin` still parsing, and differential suites green.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-19/deslop.txt`. (Author audit, labelled: nested reviewer spawn refused.)
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-19/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the code-ready head: search lane, preview lane, and regression lane against Sprint 18 behaviour each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on Sprint 18, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-19/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the code-ready head: search lane, preview lane, and regression lane against Sprint 18 behaviour each observed green with output in `checks.txt`.
+- [x] PR opened ready stacked on Sprint 18, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -130,3 +130,7 @@ PR opened ready, stacked on `redesign/sprint-18`: https://github.com/ashcx/sg-in
 What changed: the search no-match state put its message and reset button inside the `role=listbox` element, which axe flags as critical `aria-required-children` because a button is not an allowed listbox child, and left `aria-expanded=true` on an empty list. The empty state is now a sibling panel outside the listbox with the same styling, the listbox stays hidden whenever it has no options, and `aria-expanded` reflects actual listbox visibility. Two axe scans joined `tests/e2e/accessibility.spec.mjs` through the existing `expectNoSeriousViolations` helper, one for the open dropdown and one for the no-match state, so this class cannot regress silently.
 
 Evidence `docs/sprint-evidence/sprint-19/fix1.txt`: adversary script clean on both the fixture and real-data serves after the fix (critical violation on both before), lint exit 0, 114 engine tests pass, pytest 99 passed, ruff check and format clean, check-data fixture 10 securities 0 failures, e2e 84 passed. Deslop and no-comments ran as a labelled author audit (nested spawn refused, depth limit), recorded in `fix1.txt`. No test was weakened. The contracts, interrogate and swarm boxes and the verified status stay unticked for the coordinator gate, and the real-surface T4 browser-journey box stays coordinator-owned: no browser-pane journey was driven here and none is claimed.
+
+### 2026-12-11 — Coordinator gate verdict
+
+Gate ran interrogate (A no findings valid with live probe and Luhn fuzz; B one critical a11y finding), swarm lanes (gates 7/7, journeys e2e 82, failures 5/5), with arena not triggered (fix shape prescribed by the axe repro). G1 empty-state listbox violation fixed (`6fcdb779`) with open-dropdown and no-match axe scans added; coordinator rerun of the adversary axe script is clean on fixture and real-data serves (listbox hidden, aria-expanded false). Real-data preview honesty, ISIN boundary rejection, and old-file parity all verified. Full record: `docs/sprint-evidence/sprint-19/interrogate.md`. Report: `docs/sprint-evidence/sprint-19/report.md`. Status set to verified by the coordinator.
