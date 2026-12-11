@@ -6,6 +6,7 @@ every semantic rule at replay, so this stays syntactic.
 
 from __future__ import annotations
 
+import json
 import re
 from decimal import Decimal
 from fractions import Fraction
@@ -49,11 +50,24 @@ def price_from_gross(cash_text: str, quantity_text: str) -> str | None:
     return price if significant <= 28 else None
 
 
+def legacy_content_id(row: dict[str, object]) -> str:
+    """Stable content hash (cyrb53 pair) of a legacy row; mirrors legacy-mapping.js."""
+    text = json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    mask = 0xFFFFFFFF
+    h1, h2 = 0xDEADBEEF, 0x41C6CE57
+    for ch in text:
+        h1 = ((h1 ^ ord(ch)) * 2654435761) & mask
+        h2 = ((h2 ^ ord(ch)) * 1597334677) & mask
+    h1 = (((h1 ^ (h1 >> 16)) * 2246822507) & mask) ^ (((h2 ^ (h2 >> 13)) * 3266489909) & mask)
+    h2 = (((h2 ^ (h2 >> 16)) * 2246822507) & mask) ^ (((h1 ^ (h1 >> 13)) * 3266489909) & mask)
+    return f"legacy-{h2:08x}{h1:08x}"
+
+
 def _with_id(row: dict[str, object], trade: dict[str, object]) -> dict[str, object]:
     transaction_id = row.get("transaction_id")
     if isinstance(transaction_id, str) and transaction_id:
         return {"id": transaction_id, **trade}
-    return trade
+    return {"id": legacy_content_id(row), **trade}
 
 
 def _is_zero_quantity(row: dict[str, object]) -> bool:
@@ -169,4 +183,6 @@ def map_legacy_ledger(
             trades.append(map_legacy_row(row, resolve_symbol))
         except SkipRowError as exc:
             skipped.append((index + 1, str(exc)))
+        except Exception:  # noqa: BLE001 - one bad row must never abort the batch
+            skipped.append((index + 1, "This old row could not be read."))
     return trades, skipped

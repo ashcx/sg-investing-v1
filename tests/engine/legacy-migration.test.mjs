@@ -89,6 +89,46 @@ describe('legacy migration with injected adapters', () => {
     assert.match(report.skipped[2].reason, /ZZZUNKNOWN/);
   });
 
+  it('is idempotent on the real legacy ROW_FIELDS shape (no transaction_id), run twice', async () => {
+    const ROW_FIELDS = ['transaction_type', 'security_id', 'transaction_date', 'quantity', 'cash_amount', 'currency', 'fees'];
+    const rows = fixture.legacy_transactions.map((row) => Object.fromEntries(
+      ROW_FIELDS.map((field) => [field, row[field]]),
+    ));
+    const target = {
+      stored: '[]',
+      async read() { return JSON.parse(this.stored); },
+      async write(entries) { this.stored = JSON.stringify(entries); return true; },
+      get entries() { return JSON.parse(this.stored); },
+    };
+    const adapters = {
+      source: fakeSource(structuredClone(rows)), target, resolveSymbol: (id) => byId.get(id),
+    };
+    const first = await migrateLegacyLedger(adapters);
+    assert.equal(first.added.length, 7);
+    assert.equal(first.duplicates, 0);
+    const idsAfterFirst = target.entries.map((e) => e.id);
+    assert.ok(idsAfterFirst.every((id) => /^legacy-[0-9a-f]{16}$/.test(id)));
+
+    const second = await migrateLegacyLedger(adapters);
+    assert.equal(second.added.length, 0);
+    assert.equal(second.duplicates, 7);
+    assert.equal(target.entries.length, 7);
+    assert.deepEqual(target.entries.map((e) => e.id), idsAfterFirst);
+  });
+
+  it('one bad row (numeric fees) never aborts the batch', async () => {
+    const rows = [
+      { transaction_type: 'DIVIDEND', security_id: '40000000-0000-0000-0000-000000000002', transaction_date: '2024-01-15', quantity: '0', cash_amount: '55', currency: 'SGD', fees: 5 },
+      { transaction_type: 'CASH_DEPOSIT', security_id: null, transaction_date: '2024-01-15', quantity: '0', cash_amount: '100', currency: 'SGD', fees: '0' },
+    ];
+    const report = await migrateLegacyLedger({
+      source: fakeSource(rows), target: fakeTarget(), resolveSymbol: (id) => byId.get(id),
+    });
+    assert.equal(report.added.length, 1);
+    assert.deepEqual(report.skipped.map((s) => s.row), [1]);
+    assert.match(report.skipped[0].reason, /fees must be a decimal string/);
+  });
+
   it('reports when the target will not save', async () => {
     const target = {
       entries: [],

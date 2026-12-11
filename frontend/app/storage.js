@@ -86,22 +86,26 @@ export async function migrateLegacyLedger({ source, target, resolveSymbol }) {
   const skipped = [];
   let duplicates = 0;
   rows.forEach((row, index) => {
-    const mapped = mapLegacyRow(row, resolveSymbol);
-    if (!mapped.trade) {
-      skipped.push({ row: index + 1, reason: mapped.error });
-      return;
+    try {
+      const mapped = mapLegacyRow(row, resolveSymbol);
+      if (!mapped.trade) {
+        skipped.push({ row: index + 1, reason: mapped.error });
+        return;
+      }
+      const { entry, errors } = checkEntry(mapped.trade);
+      if (!entry) {
+        skipped.push({ row: index + 1, reason: Object.values(errors)[0] });
+        return;
+      }
+      if (entry.id && knownIds.has(entry.id)) {
+        duplicates += 1;
+        return;
+      }
+      if (entry.id) knownIds.add(entry.id);
+      added.push(entry);
+    } catch {
+      skipped.push({ row: index + 1, reason: 'This old row could not be read.' });
     }
-    const { entry, errors } = checkEntry(mapped.trade);
-    if (!entry) {
-      skipped.push({ row: index + 1, reason: Object.values(errors)[0] });
-      return;
-    }
-    if (entry.id && knownIds.has(entry.id)) {
-      duplicates += 1;
-      return;
-    }
-    if (entry.id) knownIds.add(entry.id);
-    added.push(entry);
   });
   let saved = true;
   if (added.length) saved = (await target.write([...current, ...added])) !== false;

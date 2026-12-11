@@ -63,17 +63,47 @@ export function priceFromGross(cashText, quantityText) {
   return significant <= 28 ? price : null;
 }
 
+function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort()
+      .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+/** Stable content hash (cyrb53 pair) of a legacy row, for id-less rows. */
+export function legacyContentId(row) {
+  const text = canonical(row);
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const half = (n) => (n >>> 0).toString(16).padStart(8, '0');
+  return `legacy-${half(h2)}${half(h1)}`;
+}
+
 function withId(row, trade) {
   return typeof row.transaction_id === 'string' && row.transaction_id
     ? { id: row.transaction_id, ...trade }
-    : trade;
+    : { id: legacyContentId(row), ...trade };
+}
+
+function zeroQuantity(row) {
+  const quantity = row.quantity ?? '0';
+  return typeof quantity === 'string' && DECIMAL.test(quantity) && !/[1-9]/.test(quantity);
 }
 
 function cashTrade(row, type, fees) {
   if (row.security_id !== null && row.security_id !== undefined) {
     return { error: 'cash rows must not name a security' };
   }
-  if (!DECIMAL.test(row.quantity ?? '0') || /[1-9]/.test(row.quantity ?? '0')) {
+  if (!zeroQuantity(row)) {
     return { error: 'cash rows must have quantity 0' };
   }
   if (Number(fees) > 0) return { error: 'the legacy engine ignored fees on cash rows' };
@@ -85,7 +115,7 @@ function cashTrade(row, type, fees) {
 }
 
 function dividendTrade(row, symbol, fees) {
-  if (!DECIMAL.test(row.quantity ?? '0') || /[1-9]/.test(row.quantity ?? '0')) {
+  if (!zeroQuantity(row)) {
     return { error: 'dividend rows must have quantity 0' };
   }
   if (decimalGreater(fees, row.cash_amount)) return { error: 'fees cannot exceed the dividend' };
@@ -119,7 +149,7 @@ function commonFields(row) {
     return { error: 'currency must be a three-letter code' };
   }
   const fees = row.fees ?? '0';
-  if (!DECIMAL.test(fees)) return { error: 'fees must be a decimal string' };
+  if (typeof fees !== 'string' || !DECIMAL.test(fees)) return { error: 'fees must be a decimal string' };
   return { type, fees };
 }
 
@@ -143,9 +173,13 @@ export function mapLegacyLedger(rows, resolveSymbol) {
   const trades = [];
   const skipped = [];
   rows.forEach((row, index) => {
-    const mapped = mapLegacyRow(row, resolveSymbol);
-    if (mapped.trade) trades.push(mapped.trade);
-    else skipped.push({ row: index + 1, reason: mapped.error });
+    try {
+      const mapped = mapLegacyRow(row, resolveSymbol);
+      if (mapped.trade) trades.push(mapped.trade);
+      else skipped.push({ row: index + 1, reason: mapped.error });
+    } catch {
+      skipped.push({ row: index + 1, reason: 'This old row could not be read.' });
+    }
   });
   return { trades, skipped };
 }
