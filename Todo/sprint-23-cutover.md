@@ -3,7 +3,7 @@ sprint: 23
 name: cutover
 status: not-started
 tier: L
-detail: outline
+detail: full
 depends_on: [15, 16, 17, 18, 19, 20, 21, 22]
 pr: ""
 ---
@@ -12,40 +12,74 @@ pr: ""
 
 ## Goal
 
-The redesign stack lands on `main` bottom-up through user-merged PRs, GitHub Pages serves the redesign from `main` plus `data`, existing users migrate their ledgers forward, and a retained rollback path exists until Sprint 24 closes.
+The redesign stack lands on `main` bottom-up through user-merged PRs, GitHub Pages serves the redesign from `main` plus `data`, existing users migrate their ledgers forward on first visit, legacy publishing is retired, and a retained rollback path exists until Sprint 24 closes.
 
 ## Entry criteria
 
-- [ ] Expanded at entry from all predecessor exits checked on their real artifacts, with the production doctor and journey baselines recorded against the legacy site.
-- [ ] User handoff gate: the user has merged the stack PRs and confirmed production serves the redesign. The agent stops at verified PRs until then and records PR URLs in the Log.
+- [ ] Sprints 15–22 verified on the integrated stack, including the frozen contracts each landing step relies on.
+- [ ] User landing gate recorded: merges and production deploy are user actions under the orchestration permissions. The executing agent prepares, verifies, and records every step, stops at verified PRs, and resumes only after the user confirms each landing stage. No agent merge or manual production change occurs in this sprint.
+- [ ] Production baselines recorded against the legacy site (doctor output, freshness date, core-journey headlines) before any landing merge.
 
 ## Depends on
 
-Sprints 15–22 provide the integrated app, fresh data branch, portfolio migration, interaction and discovery completion, accessibility evidence, and runbooks.
+Sprints 15–22 provide the integrated app, fresh data branch, portfolio migration, interaction and discovery completion, accessibility evidence, tax clarity, and runbooks.
 
 ## Tasks
 
-- [ ] **S23-T1 — Land the stack bottom-up (user action; agent stops after opening PRs and records URLs)** (route: feature)
-- [ ] **S23-T2 — Retire legacy pack/R2/adapter publishing from `main`** (route: refactoring)
-- [ ] **S23-T3 — First-visit legacy ledger migration prompt in production** (route: feature)
-- [ ] **S23-T4 — Rollback tag and restore drill documented and rehearsed** (route: feature)
-- [ ] **S23-T5 — Production verify-skill doctor and core journeys against the live URL** (route: feature)
-- [ ] **S23-T6 — Re-enable Update data and Deploy workflows on the default branch (user-approved repo setting)** (route: feature)
+- [ ] **S23-T1 — Landing sequence preparation and pre-merge verification** (route: feature)
+  - Files: `docs/deployment.md`, `Todo/sprint-23-cutover.md` (Log landing record)
+  - Shape: Exact merge order recorded before any landing: 01→main, 02→01, 03→02 (PR #15), 04→03 (PR #16), integrated→main (PR #17), then sprint PRs 18–24 bottom-up as their bases merge. Interim `main` tips after the integrated merge publish via Deploy and must each build and pass check-data; the runbook states this instead of presenting enable as the gate.
+  - Accept: **Given** every stack PR head, **when** the owner verifies CI, diff scope, and mergeability per PR, **then** a written landing sequence with expected interim publishes and stop points exists, and each PR is confirmed ready for the user to merge in order.
+  - Verify: `gh pr list --state open --json number,headRefName,baseRefName` → stack PRs listed in landing order with expected bases
+  - Evidence: `docs/sprint-evidence/sprint-23/t1.txt`
+- [ ] **S23-T2 — Legacy publishing retirement audit** (route: refactoring)
+  - Files: `.github/workflows/` (landing diff audit only), `docs/deployment.md`
+  - Accept: **Given** the integrated diff against `main`, **when** legacy workflows, pack pipeline, adapter, and LFS/R2 publishing paths are inventoried, **then** the landing diff demonstrably deletes or disables each legacy publisher and the only scheduled publishers remaining are Update data and Deploy on the redesign paths.
+  - Verify: `git diff --stat origin/main...HEAD -- .github/workflows scripts src frontend/data` → legacy publishers shown deleted or retired in evidence
+  - Evidence: `docs/sprint-evidence/sprint-23/t2.txt`
+- [ ] **S23-T3 — First-visit legacy migration prompt with UUID resolver** (route: feature)
+  - Files: `frontend/app/legacy-mapping.js`, `frontend/app/storage.js`, `frontend/app/views/portfolio.js`, `tools/` (map generation if needed), `docs/architecture.md`
+  - Shape: Production resolver maps legacy `security_id` UUIDs to tickers from a bundled/generated legacy catalog map (source: legacy `main` catalog data, recorded provenance). First visit with a populated legacy IndexedDB ledger offers import once, reusing the Sprint 17 mapper and skip reporting; decline is remembered; legacy store stays untouched either way.
+  - Accept: **Given** a seeded legacy-store ledger with UUID rows, **when** the production build is visited first time, **then** the prompt offers import, resolvable rows land in `sg-invest.portfolio.v1` with identical totals, unresolvable rows are reported skips, and declining or importing never modifies the legacy store.
+  - Verify: `npm run e2e` → exit 0, first-visit migration specs pass including UUID-resolver fixtures
+  - Evidence: `docs/sprint-evidence/sprint-23/t3.txt`
+- [ ] **S23-T4 — Rollback drill in a scratch landing simulation** (route: feature)
+  - Files: `docs/deployment.md` (rollback section), scratch clone under `/tmp/opencode/sg-s23-rollback/` (evidence only)
+  - Accept: **Given** a scratch clone with the integrated stack merged to a scratch `main`, **when** code rollback (`git revert -m 1` on the merge, normal push) and data rollback (revert `data` tip, dispatch Deploy equivalent locally) are executed exactly as documented, **then** the reverted main builds green, check-data passes on the reverted data, and no force-push is used.
+  - Verify: `npm run check-data -- site/data` → exit 0 on the reverted scratch build
+  - Evidence: `docs/sprint-evidence/sprint-23/t4.txt`
+- [ ] **S23-T5 — Production verification after landing** (route: feature)
+  - Files: `.claude/skills/verify/features/cutover.md` (new)
+  - Accept: **Given** the user has merged the stack and production serves the redesign, **when** the doctor runs against the live URL and core journeys (What-if once and monthly, Compare, Portfolio migration prompt) are driven, **then** freshness is within five weekdays, headlines match engine goldens on real data, and captures are saved. This task starts only after the user landing gate in Entry criteria is satisfied.
+  - Verify: `./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-23/t5.txt`
+- [ ] **S23-T6 — Workflow registration and re-enable on the default branch** (route: feature)
+  - Files: `.github/workflows/update-data.yml`, `.github/workflows/deploy.yml`, `docs/deployment.md`
+  - Accept: **Given** `deploy.yml` and `update-data.yml` landed on `main`, **when** workflows are listed and enabled by filename (skipping already-active), **then** Update data and Deploy show active, one manual Update data dispatch completes (data commit or recorded no-change skip), and the weekday cron is registered. Repo-setting changes in this task are the user-approved cutover actions recorded under the Entry landing gate; no other settings change.
+  - Verify: `gh workflow list --all` → Update data and Deploy listed active
+  - Evidence: `docs/sprint-evidence/sprint-23/t6.txt`
 
 ## Exit criteria
 
-- [ ] Defined at expansion. Must include production verify evidence, interrogate, swarm live lanes, observed CI, the landed PR records, and a `/bro` Log paragraph.
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- site/data` → pass at the landed head, exact result recorded in `docs/sprint-evidence/sprint-23/checks.txt`.
+- [ ] Real surface driven: production verify journeys against the live URL after landing, captures saved and named in the Log.
+- [ ] Contracts preserved: landed main serves the frozen engine, serving layout, and storage contracts; rollback path rehearsed in T4 before it is needed.
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-23/deslop.txt`.
+- [ ] Interrogate completed, `docs/sprint-evidence/sprint-23/interrogate.md` saved with a verdict.
+- [ ] Swarm live lanes passed at the landed head: production lane, migration lane, and rollback lane each observed green with output in `checks.txt`.
+- [ ] Landing PRs merged by the user in recorded order, URLs recorded here and in `TODO.md`. Agent-verified is never described as user-landed before the merges happen.
 
 ## Out of scope
 
-Deleting the rollback path (Sprint 24 decides after release evidence). Legacy data nomination beyond the migration window.
+Deleting the rollback path (Sprint 24 decides after release evidence). Legacy data nomination beyond the migration window. Post-release roadmap items deferred in `Todo/attention.md`.
 
 ## References
 
-Landing order and permissions: `Todo/orchestration-plan.md`. Legacy deployment: archived `docs/deployment.md` on `main`.
+Landing order and permissions: `Todo/orchestration-plan.md`. Interim-publish warning and rollback commands: `docs/deployment.md`. Legacy deployment baseline: `git show main:docs/deployment.md` until landing replaces it.
 
 ## Log
 
-### 2026-12-11 — Planning
+### 2026-12-12 — Planning
 
-Outline sprint. Expand at entry.
+Outline expanded at entry. Tier L because cutover touches production serving, scheduled publishing, and user data migration. Landing merges and repo-setting changes are user actions under the Entry landing gate.
