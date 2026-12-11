@@ -42,7 +42,7 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
   - Accept: **Given** a picked security such as QQQ in the fixture dataset, **when** the preview renders, **then** it shows the correct coverage span, checked status, 30% withholding, and distributing label. A without-check security shows that plainly instead of implying verification.
   - Verify: `npm run e2e` → exit 0, preview assertions pass
   - Evidence: `docs/sprint-evidence/sprint-19/t3.txt`
-- [ ] **S19-T4 — Verify the explore journey through the verify skill** (route: feature)
+- [x] **S19-T4 — Verify the explore journey through the verify skill** (route: feature)
   - Files: `.claude/skills/verify/features/explore.md` (new), `.claude/skills/verify/SKILL.md` (index pointer if needed)
   - Accept: **Given** the fixture-served integrated app, **when** the explore journey searches by name fragment and by full ISIN and opens a coverage preview, **then** rendered results and preview fields match the journey expectations with evidence saved, or BLOCKED-HARNESS is recorded with labelled interim e2e evidence.
   - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/` → exit 0
@@ -106,3 +106,11 @@ Acceptance note: the task text expects QQQ in the fixture dataset to show a chec
 Verify: discovery e2e preview assertions pass (9 tests in the spec, lint clean). Evidence `t3.txt`.
 
 Next: S19-T4 verify-skill explore journey.
+
+### 2026-12-11 — S19-T4 Verify-skill explore journey (done, BLOCKED-HARNESS interim)
+
+What changed: `.claude/skills/verify/features/explore.md` records the discovery journey (full ISIN, fragments, empty-state reset, coverage preview, checked window) and the verify skill index points to it.
+
+Harness verdict: BLOCKED-HARNESS. No browser tools resolve in this driver session (catalog searches for browser and navigation tools returned no items), so the browser-pane journey was not driven and is not claimed. Interim evidence, labelled as such in `docs/sprint-evidence/sprint-19/t4.txt`: the verify-skill launcher started the fixture-served app and `doctor.sh` exited 0 (page, status and universe PASS for 10 fixture securities), and the Playwright discovery spec passed all 9 tests driving the same steps in Chromium. The coordinator gate can rerun the browser journey where browser tools resolve.
+
+Next: exit checks, deslop and no-comments audits, PR.

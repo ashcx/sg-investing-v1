@@ -1,0 +1,17 @@
+Sprint 19 T4 evidence
+head before commit: 7df13a98
+BLOCKED-HARNESS: no browser tools resolve in this driver session. Code Mode catalog search for 'browser' and for 'navigate page screenshot' both returned items: []. The session tool list contains no mcp browser tools. Per .claude/skills/verify/SKILL.md, the browser-pane explore journey was not driven; evidence below is labelled INTERIM (doctor + Playwright e2e), not a browser journey.
+--- launch
+already running: pid 212633 on port 4173 (see .audit/verify/server.pid)
+launch exit: 0
+--- doctor (T4 Verify command)
+PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-04, published securities 10
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+doctor exit: 0
+--- INTERIM e2e discovery spec
+  ✓  8 [chromium] › tests/e2e/discovery.spec.mjs:75:1 › the preview shows the check window when serving data carries a check (501ms)
+  ✓  9 [chromium] › tests/e2e/discovery.spec.mjs:94:1 › the preview hides after a selection is made (347ms)
+
+  9 passed (2.8s)

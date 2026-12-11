@@ -12,6 +12,7 @@ in the page with the engine in `frontend/engine/`. Verification means serving
 driving the real forms, and asserting the rendered numbers against the engine
 golden for the same inputs. The journey recipe is
 [`features/what-if.md`](features/what-if.md). Read it before driving.
+Discovery journeys live in [`features/explore.md`](features/explore.md).
 
 ## Launch
 
