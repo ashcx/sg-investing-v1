@@ -118,7 +118,14 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
   REIT or Trust is a `reit`. Any other quote type is excluded.
 - `country` is the listing country: `US`, `SG` or `GB`. Symbols with no suffix
   are `US`, `.SI` is `SG` and `.L` is `GB`. Any other suffix (for example
-  `.SW`) is not supported and the symbol is excluded.
+  `.SW`) is not supported and the symbol is excluded. Currency is a
+  separate field and does not decide the listing country. `8U7U.SI` is an
+  SG listing that trades in EUR, and it is published with country `SG`.
+  Russell 2000 membership does not decide publication either. Constituent
+  stocks of that index are not in the curated universe. `IWM`, an ETF
+  that tracks the index, is in the universe and is published as a US
+  listing. The one `.SW` symbol in `config/universe.csv` is excluded at
+  publish with the reason `listing country not supported (.SW)`.
 - `exchange` is `SGX` for `.SI`, `LSE` for `.L`, and Yahoo's exchange name
   (`NasdaqGS`, `NYSE`, ...) for US listings.
 - `withholding` is the dividend withholding rate for a Singapore individual:
@@ -587,12 +594,16 @@ section wins on any conflict. This section adds no new rule.
   source is unknown and make no US-versus-Ireland withholding advantage
   claim (section 1.4). No other tax enters any result.
 - **The universe is curated, on purpose.** `config/universe.csv` lists
-  1,289 symbols. Listing countries are US, SG, and GB only (section 1.4).
-  Russell 2000 membership, EUR currency, and `.SW` listings are excluded
-  by design, not by omission. A security that fails a data check in
-  section 4 leaves the published set and appears in `status.excluded`
-  with a recorded reason. The published count is therefore smaller than
-  the universe count, and the difference is auditable in `status.json`.
+  1,289 symbols. Published listing countries are US, SG, and GB only
+  (section 1.4). Russell 2000 constituent stocks are not in the universe.
+  The IWM Russell 2000 ETF is in the universe and is published. The one
+  `.SW` symbol in the config is excluded at publish because its listing
+  country is not supported. EUR is a currency, not a listing country.
+  `8U7U.SI` has an SG listing and EUR currency, and it is published. A
+  security that fails a data check in section 4 leaves the published
+  set and appears in `status.excluded` with a recorded reason. The
+  published count is therefore smaller than the universe count, and the
+  difference is auditable in `status.json`.
 - **Two funding modes decide what invested means.** A ledger with no
   cash row is trade-funded. Each buy cost is an external flow, and
   `investedSgd` is the sum of buy costs. A ledger with any executed cash
