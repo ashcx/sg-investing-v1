@@ -26,7 +26,19 @@ export function createMonthPicker({ label, which, onChange }) {
     type: 'date', id: `${id}-exact`, 'aria-label': `${label} exact date`, max: latestDate,
   });
 
+  function ensureYear(value) {
+    if (!/^\d{4}$/.test(value ?? '') || [...year.options].some((option) => option.value === value)) return;
+    const option = h('option', { value }, value);
+    const next = [...year.options].find((candidate) => Number(candidate.value) < Number(value));
+    if (next) year.insertBefore(option, next);
+    else year.append(option);
+  }
+
   function read() {
+    if (!/^\d{4}$/.test(year.value) || !/^\d{2}$/.test(month.value)) {
+      sync();
+      return;
+    }
     setMonth(which, `${year.value}-${month.value}`, latest);
     sync();
     onChange();
@@ -45,6 +57,7 @@ export function createMonthPicker({ label, which, onChange }) {
   function sync() {
     const current = inputs[which];
     const [y, m] = current.split('-');
+    ensureYear(y);
     year.value = y;
     month.value = m;
     for (const option of month.options) option.disabled = `${y}-${option.value}` > latest;

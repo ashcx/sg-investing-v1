@@ -122,6 +122,26 @@ test('compare sends a mid-month exact start to the engine for every row', async 
   await expect(row.getByRole('cell').nth(1)).toHaveText(sgd(world.valueSgd));
 });
 
+test('an exact date before the picker years keeps month, year and exact day in sync', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  const shown = page.locator('[data-view="what-if"] .headline');
+  await expect(shown).toContainText('Invesco QQQ Trust');
+
+  await page.getByLabel('From exact date').fill('2017-06-15');
+  await expect(page.getByLabel('From year')).toHaveValue('2017');
+  await expect(page.getByLabel('From month')).toHaveValue('06');
+  await expect(page.getByLabel('From exact date')).toHaveValue('2017-06-15');
+  await expect(slot(page, 'what-if')).toContainText('We only have Nasdaq 100 prices from 2 Jan 2018, so your result starts then.');
+  await expect(shown).toContainText('in 2 Jan 2018');
+
+  await page.getByLabel('From month').selectOption('04');
+  await expect(page.getByLabel('From year')).toHaveValue('2017');
+  await expect(page.getByLabel('From month')).toHaveValue('04');
+  await expect(page.getByLabel('From exact date')).toHaveValue('2017-04-01');
+  await expect(shown).toContainText('in 2 Jan 2018');
+});
+
 test('changing the month after an exact day resets From to day 01 but keeps the month', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByRole('button', { name: 'Nasdaq 100' }).click();
