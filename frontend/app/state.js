@@ -15,6 +15,11 @@ export const inputs = {
   reinvest: true,
 };
 
+/** Immutable copy of the shared inputs, taken when a calculation starts. */
+export function snapshotInputs(source = inputs) {
+  return Object.freeze({ ...source, symbols: Object.freeze([...source.symbols]) });
+}
+
 export function latestMonth(status) {
   return monthOf(status.last_price_date);
 }

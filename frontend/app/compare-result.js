@@ -5,19 +5,19 @@ import { describeFailure, describeNotes } from './messages.js';
 import { shortNameOf } from './names.js';
 import { startDate } from './calc.js';
 import { dayOf } from './dates.js';
-import { amountOf, inputs } from './state.js';
+import { amountOf, snapshotInputs } from './state.js';
 import { noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
 
-function startText(iso) {
-  return dayOf(startDate()) === '01' ? monthLabel(iso) : longDate(iso);
+function startText(iso, snap) {
+  return dayOf(startDate(snap)) === '01' ? monthLabel(iso) : longDate(iso);
 }
 
-function commonStartNote(common) {
+function commonStartNote(common, snap) {
   const everyone = COUNT_WORDS[common.count] ?? `all ${common.count}`;
   return {
-    text: `${shortNameOf(common.symbol)} only has prices from ${startText(common.start)}, so ${everyone} start then.`,
+    text: `${shortNameOf(common.symbol)} only has prices from ${startText(common.start, snap)}, so ${everyone} start then.`,
     action: null,
   };
 }
@@ -34,8 +34,8 @@ function otherNotes(good) {
   return good.flatMap((r) => describeNotes(r.result)).filter((n) => !seen.has(n.text) && seen.add(n.text));
 }
 
-function tableRow({ symbol, result }) {
-  const color = inputs.symbols.indexOf(symbol);
+function tableRow({ symbol, result }, snap) {
+  const color = snap.symbols.indexOf(symbol);
   const cells = [
     ['Worth today', sgd(result.valueSgd)],
     ['Gain', sgd(result.gainSgd, { signed: true })],
@@ -48,20 +48,20 @@ function tableRow({ symbol, result }) {
     cells.map(([label, text]) => h('td', { 'data-label': label }, text)));
 }
 
-function table(good) {
+function table(good, snap) {
   const heads = ['Investment', 'Worth today', 'Gain', 'Per year', 'Worst fall', 'Dividends after tax'];
   return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'Comparison of the chosen investments'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text)))),
-    h('tbody', null, good.map(tableRow))));
+    h('tbody', null, good.map((row) => tableRow(row, snap)))));
 }
 
-function chartFor(good) {
+function chartFor(good, snap) {
   const [first] = good;
   return lineChart({
     series: good.map((r) => ({
       label: shortNameOf(r.symbol),
-      color: inputs.symbols.indexOf(r.symbol),
+      color: snap.symbols.indexOf(r.symbol),
       points: r.result.series.map((p) => ({ date: p.date, value: Number(p.valueSgd) })),
     })),
     baseline: { label: 'Money put in', points: first.result.series.map((p) => ({ date: p.date, value: Number(p.investedSgd) })) },
@@ -69,18 +69,18 @@ function chartFor(good) {
   });
 }
 
-function headline(good) {
-  const amount = sgd(amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount));
-  const how = inputs.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
+function headline(good, snap) {
+  const amount = sgd(amountOf(snap.mode === 'monthly' ? snap.monthlyAmount : snap.onceAmount));
+  const how = snap.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
   const { result } = good[0];
-  return h('h2', { class: 'headline' }, `${how}, from ${startText(result.start)} to ${longDate(result.end)}. `
+  return h('h2', { class: 'headline' }, `${how}, from ${startText(result.start, snap)} to ${longDate(result.end)}. `
     + 'Here is what each would be worth.');
 }
 
 /** The comparison: notes, chart and table. `data` is { runs, common } from simulateMany. */
-export function renderCompare({ runs, common }, onAction) {
+export function renderCompare({ runs, common }, onAction, snap = snapshotInputs()) {
   const good = runs.filter((r) => r.result.ok);
-  const notes = [...(common ? [commonStartNote(common)] : []), ...failureNotes(runs), ...otherNotes(good)];
+  const notes = [...(common ? [commonStartNote(common, snap)] : []), ...failureNotes(runs), ...otherNotes(good)];
   return h('div', { class: 'result' }, noteList(notes, onAction),
-    good.length ? [headline(good), chartFor(good), table(good)] : null);
+    good.length ? [headline(good, snap), chartFor(good, snap), table(good, snap)] : null);
 }

@@ -8,7 +8,7 @@ import { nameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { renderResult } from '../result-card.js';
 import { go } from '../router.js';
-import { amountOf, inputs, validate } from '../state.js';
+import { amountOf, inputs, snapshotInputs, validate } from '../state.js';
 import { catalog } from '../data.js';
 import { button, noteList } from '../ui.js';
 
@@ -39,16 +39,17 @@ export function mount(container) {
       const first = errors.symbols ?? errors.amount ?? errors.startAmount ?? errors.range;
       return first ? h('p', { class: 'idle' }, first) : null;
     },
-    compute: () => simulate(inputs.symbols[0]),
+    snapshot: snapshotInputs,
+    compute: (snap) => simulate(snap.symbols[0], snap),
     isGood: (result) => result.ok,
-    inputsLabel: () => {
-      const symbol = inputs.symbols[0] ? nameOf(inputs.symbols[0]) : 'that investment';
-      const amount = sgd(amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount));
-      const how = inputs.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
-      return `${how} into ${symbol}, ${longDate(startDate())} to ${longDate(endDate())}`;
+    inputsLabel: (snap) => {
+      const symbol = snap.symbols[0] ? nameOf(snap.symbols[0]) : 'that investment';
+      const amount = sgd(amountOf(snap.mode === 'monthly' ? snap.monthlyAmount : snap.onceAmount));
+      const how = snap.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
+      return `${how} into ${symbol}, ${longDate(startDate(snap))} to ${longDate(endDate(snap))}`;
     },
-    render: (result) => (result.ok
-      ? renderResult({ symbol: inputs.symbols[0], result, onAction: applyAction })
+    render: (result, snap) => (result.ok
+      ? renderResult({ symbol: snap.symbols[0], result, onAction: applyAction, snap })
       : failureCard(result, applyAction)),
   });
   picker = createInvestmentPicker({ onPick: slot.run });

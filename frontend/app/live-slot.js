@@ -5,14 +5,16 @@ import { loading, problem } from './ui.js';
 
 /**
  * A region that recomputes and redraws as the inputs change.
- * `compute()` resolves to a value or throws. `render(value)` returns a node.
+ * `compute(snapshot)` resolves to a value or throws. `render(value, snapshot)` returns a node.
+ * `snapshot()` captures the inputs at run start; compute, render and the label all
+ * receive that same snapshot, so an edit during the fetch cannot rewrite a result.
  * `idle()` returns a node to show when the inputs cannot run yet, or null when they can.
- * `inputsLabel()` names the current inputs; `isGood(value)` says whether a resolved
+ * `inputsLabel(snapshot)` names the run's inputs; `isGood(value)` says whether a resolved
  * value may replace the retained previous result (default: anything not `{ ok: false }`).
  * While a recalculation is pending or fails, the last successful node stays visible
  * under a Previous label naming the inputs it was calculated from.
  */
-export function createLiveSlot({ compute, render, idle, wait = 300, inputsLabel = () => '', isGood = (value) => value?.ok !== false }) {
+export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, inputsLabel = () => '', isGood = (value) => value?.ok !== false }) {
   const el = h('section', { class: 'panel slot', 'aria-live': 'polite', 'aria-busy': 'false' });
   let ticket = 0;
   let shown = false;
@@ -37,7 +39,8 @@ export function createLiveSlot({ compute, render, idle, wait = 300, inputsLabel 
       show(blocked);
       return;
     }
-    const label = inputsLabel();
+    const requestInputs = snapshot?.();
+    const label = inputsLabel(requestInputs);
     el.setAttribute('aria-busy', 'true');
     if (previous) {
       showPrevious();
@@ -46,9 +49,9 @@ export function createLiveSlot({ compute, render, idle, wait = 300, inputsLabel 
     } else if (shown) el.classList.add('is-loading');
     else el.replaceChildren(loading('Working it out…'));
     try {
-      const value = await compute();
+      const value = await compute(requestInputs);
       if (mine !== ticket) return;
-      const node = render(value);
+      const node = render(value, requestInputs);
       if (isGood(value)) {
         previous = { node, label };
         show(node);

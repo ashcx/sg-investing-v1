@@ -172,11 +172,12 @@ export function mount(container) {
   const slot = createLiveSlot({
     wait: 0,
     idle: () => (entries.length ? null : emptyState(form, commit)),
+    snapshot: () => entries.map((entry) => ({ ...entry })),
     isGood: (result) => result.ok,
-    inputsLabel: () => entriesLabel(entries),
-    compute: () => evaluatePortfolio(entries),
-    render: (result) => (result.ok
-      ? renderPortfolio(result, { cashFunded: executedCashFunded(entries, result) })
+    inputsLabel: (snap) => entriesLabel(snap),
+    compute: (snap) => evaluatePortfolio(snap),
+    render: (result, snap) => (result.ok
+      ? renderPortfolio(result, { cashFunded: executedCashFunded(snap, result) })
       : h('div', { class: 'result' }, noteList([describeFailure(result)], () => {}))),
   });
 

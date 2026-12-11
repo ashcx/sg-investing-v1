@@ -32,6 +32,34 @@ test('what-if keeps the previous result labelled while a recalculation is pendin
   await page.unroute('**/data/prices/D05.SI.csv');
 });
 
+test('an edit during a pending fetch does not rewrite the inputs its result was calculated from', async ({ page, app, issues }) => {
+  issues.allow(/Failed to load resource/);
+  let releaseDbs = null;
+  const dbsGate = new Promise((resolve) => { releaseDbs = resolve; });
+  await page.route('**/data/prices/D05.SI.csv', async (route) => {
+    await dbsGate;
+    try { await route.fulfill({ status: 200, body: priceBody('D05.SI.csv'), contentType: 'text/csv' }); } catch { /* already handled */ }
+  });
+  await page.route('**/data/prices/ES3.SI.csv', (route) => route.abort());
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  const shown = page.locator('[data-view="what-if"] .headline');
+  await expect(shown).toContainText('Invesco QQQ Trust');
+
+  await page.getByRole('button', { name: 'DBS', exact: true }).click();
+  await page.getByLabel('Amount', { exact: true }).fill('20000');
+  releaseDbs();
+  await page.waitForFunction(() => document.querySelector('[data-view="what-if"] .headline')?.textContent.includes('DBS'));
+  await page.getByRole('button', { name: 'Singapore STI' }).click();
+
+  await expect(slot(page, 'what-if')).toContainText('Previous result — the update did not work');
+  await expect(slot(page, 'what-if')).toContainText('Calculated from S$10,000 once into DBS Group Holdings Ltd');
+  await expect(shown).toContainText('S$10,000 put into DBS Group Holdings Ltd');
+  await expect(shown).not.toContainText('S$20,000 put into DBS');
+  await page.unroute('**/data/prices/ES3.SI.csv');
+  await page.unroute('**/data/prices/D05.SI.csv');
+});
+
 test('what-if keeps the previous result beside a failed load, and Retry replaces it', async ({ page, app, issues }) => {
   issues.allow(/Failed to load resource/);
   await app.open('what-if');
