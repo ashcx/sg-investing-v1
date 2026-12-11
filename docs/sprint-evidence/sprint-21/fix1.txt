@@ -1,0 +1,152 @@
+Sprint 21 gate fix round 1
+Base: 0069c65b on redesign/sprint-21. Code head for checks: 2f0307b1.
+Adversary repros rerun before and after against fixture servers on
+127.0.0.1:4192 (gate21A probes) and 127.0.0.1:4195 (gate21B2 probe).
+New committed tests were also run red before each fix and green after.
+
+1. Announcer storm (gate21A probe1b/probe4)
+Root cause: live-slot show() did el.replaceChildren(announcer, node) on
+every transition, re-inserting the announcer and the retained previous
+subtree (including the aria-live chart readout) as new content, building
+a fresh Previous label each run, and never clearing the announcer.
+Fix (d8e86877, tidied 2f0307b1): the announcer is a persistent first
+child of the slot and a persistent stage div holds the shown node. The
+announcer text is set only when it changes and cleared on pending,
+failure, and blocked transitions. The Previous label element and the
+retained node stay in place; only the label text (when it changes) and
+the extra guidance or error node are touched, so consecutive pending
+runs with identical label text mutate nothing.
+probe1b mutation counts before -> after:
+- A pending DBS: 3 -> 1 (only the new Previous label; announcer now "",
+  no chart-readout re-insertion). A success settle: 5 -> 4 (new chart
+  only, no announcer add-self).
+- B pending->failure abort: 7 -> 2 (Previous label, then the alert;
+  announcer ends "", was stale success headline).
+- C amount=0 blocked: 4 -> 2 (failed Previous label + idle guidance;
+  announcer ends "", was stale success headline). Recovery: 8 -> 4.
+- D first pending DBS: 3 -> 1. D second pending (Apple click while DBS
+  pending, identical Previous text): 3 -> 0.
+probe4 counts before -> after: amount-edit pending+success 9 -> 6;
+slow pending start 3 -> 1 (Previous label only, text now "Previous
+result — inputs changed, updating now. Calculated from S$20,000 once
+into iShares Core S&P 500, 1 Jan 2018 to 4 Dec 2026."); slow settle
+6 -> 5, with the announcer set once via a single add-text of the new
+headline and no add-self re-insertion.
+New tests in tests/e2e/accessibility.spec.mjs (red before, green after):
+"consecutive pending runs do not re-announce the retained result or
+leave a stale headline" (slot-scoped MutationObserver: second pending
+drain is []), "a failed recompute clears the stale success headline
+from the announcer" (announcer textContent ""), "blocked guidance
+clears the stale success headline from the announcer" ("").
+
+2. Pending wording (gate21A F2)
+messages.previousResultLabel pending head was "Previous result —
+inputs changed". It is now "Previous result — inputs changed, updating
+now", so retained pending text reads e.g. "Previous result — inputs
+changed, updating now. Calculated from S$10,000 once into iShares Core
+S&P 500, 1 Jan 2018 to 4 Dec 2026." The failed head is unchanged.
+Initial-load pending still uses loading("Working it out…") unchanged.
+Existing specs asserting the substring "Previous result — inputs
+changed" pass unmodified; the new storm test asserts ", updating".
+
+3. Chart Escape (gate21A F3)
+Fix (7d2f1e7c): the toggle handler was extracted to setTableOpen, and
+Escape keydown on the toggle button or the table region calls
+collapseTable, which hides the table, sets aria-expanded=false and
+"Show data table" text, and focuses the toggle. Pointer click and
+Enter/Space activation paths are unchanged.
+New test in tests/e2e/chart-data.spec.mjs (red before with
+aria-expanded stuck "true", green after): "Escape collapses the chart
+data table from the toggle and from the table region" covers Escape
+from the toggle, Escape from the focused region, focus on the toggle
+after each, and a final pointer click reopening.
+
+4. Import-preview focus loss (gate21-fail P2b)
+Choice (documented): focus returns to the portfolio status line
+(.status-line, role=status, tabindex=-1 added). It already carries the
+outcome announcement, it is visible at confirm time (the preview
+announcement shows it), Cancel says its message before focusing, and
+Tab from it reaches the Undo button or the entry actions next.
+Fix (5bf128a5): createImportPreview now takes a restoreFocus callback;
+confirmPreview focuses synchronously after unmounting the preview
+(before the async import commit, whose say() replaces the status
+children but not the focused status element), and cancelPreview
+focuses after say(). Dismiss (nothing importable) uses the same path.
+Before: gate21B2 probe ANN cases "import confirm success" and "import
+cancel" both focus=BODY; gate21-fail P2b afterCancel/afterConfirm BODY.
+After: both focus="div role=status class=status-line" with texts
+"Imported 1 entry. This replaced your list.Undo" (textContent) and
+"Import cancelled. Your list is unchanged." gate21-fail P2b spec
+copied in temporarily and run against this worktree: 1 passed, then
+the temp spec was removed. Committed test "import preview Cancel and
+Confirm restore focus to the status line" Tab-walks from the skip link
+to each button, presses Enter, and asserts activeElement is not BODY
+and the status line is focused after both actions (red before fix).
+
+5. Literal "null" text (gate21B2 F1)
+Root cause: portfolio say() did status.replaceChildren(text,
+undo ? button : null); native replaceChildren stringifies null.
+Before (new test): status textContent was "Import preview: 1 entry
+ready. Nothing changes until you confirm.null".
+Fix (7d1a4021): say is now createStatusLine(status) building
+conditional children [...(text ? [text] : []), ...(undo ? [button] :
+[])], so no null or empty text node is passed. Extraction also keeps
+mount() under the 80-line lint limit.
+After (exact textContent assertions): preview "Import preview: 1 entry
+ready. Nothing changes until you confirm.", cancel "Import cancelled.
+Your list is unchanged.", confirm "Imported 1 entry. This replaced
+your list.Undo" (button text node, no "null").
+Audit of other replaceChildren sites in frontend/app (grep
+"replaceChildren(": dom.clear, combobox preview/list/empty,
+compare-picker list/quick, chart stage/readout, live-slot stage,
+portfolio hosts): none passes null or a ternary-null child after this
+fix, and a grep for replaceChildren with null returns no matches.
+Other ": null" DOM children (ui.problem/noteList, chart svg area and
+steps, result-card facts, portfolio-results holdings, import-preview
+action row, compare-result rows) all go through dom.js append(),
+which explicitly skips null/undefined/false, so they never render
+"null". portfolio.js commit() still passes undo=null into say(),
+which now handles it conditionally. No other site needed a change.
+
+Audits (labelled author audit)
+Nested comment-sicko spawn was refused ("Subagent depth limit reached
+(1)"), so deslop + no-comments ran as a labelled author audit on
+0069c65b..HEAD, following the deslop/no-comments skill checklists. It
+is not an independent reviewer verdict.
+- No-comments: no application comments added. One test catch comment
+  "/* already handled */" copied from the established pattern in the
+  same file (see deslop.txt). Deletion count 0, HOLD 0.
+- Deslop: two fixes applied in 2f0307b1 — removed an unreachable
+  previous-node append guard in live-slot syncPrevious (the retained
+  node is in the stage by construction on every reachable path) and
+  dropped optional chaining on the chart Escape event (handlers
+  always pass an event). Kept on purpose: the identical-idle-guidance
+  reuse in syncExtra (prevents re-announcing the same blocked guidance
+  on consecutive blocked runs; idle guidance nodes carry no closures),
+  and the stage sole-child guard in show() (the anti-reinsertion
+  invariant itself). Reruns after: lint exit 0; accessibility +
+  chart-data + hybrid specs 66 passed; full gates below at 2f0307b1.
+
+Full checks at code head 2f0307b1 (all exit 0)
+- npm run lint: exit 0.
+- npm test: 123 passed, 0 fail.
+- .venv/bin/python -m pytest -q: exit 0.
+- .venv/bin/ruff check .: All checks passed!
+- .venv/bin/ruff format --check .: 77 files already formatted.
+- npm run check-data -- tests/fixtures/dataset: "check-data: 10
+  securities, 0 total-return checks, 10 without a check, 0 failures".
+- npm run e2e: 165 passed (159 before + 6 new tests).
+- Adversary reruns after: probe1b exit 0 (counts above), probe4 exit
+  0, gate21B2 probe exit 0 with 26 cells and no serious axe violations
+  or page errors, gate21-fail P2b 1 passed (temp copy, removed).
+
+Commits (small, ordered, each verified before the next)
+d8e86877 fix(a11y): keep the live-slot announcer persistent
+7d2f1e7c fix(chart): collapse the data table on Escape
+5bf128a5 fix(portfolio): restore focus after import preview actions
+7d1a4021 fix(portfolio): stop rendering a literal null in the status line
+2f0307b1 refactor(a11y): drop dead guards found in deslop audit
+plus this docs commit (fix1.txt + Todo Log gate fix round 1 entry).
+No contracts/interrogate/swarm/real-surface boxes were ticked and the
+sprint is not marked verified. No existing test or acceptance line
+was weakened; all test changes are additive.
