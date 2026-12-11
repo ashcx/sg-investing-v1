@@ -48,6 +48,16 @@ function submitLabel(state) {
 function readEntry(state, fields) {
   const base = { id: state.editing ?? undefined, type: state.type, date: fields.date.input.value };
   if (state.type === 'buy' || state.type === 'sell') {
+    if (state.gross) {
+      return checkEntry({
+        ...base,
+        symbol: state.symbol,
+        shares: fields.shares.input.value,
+        cashAmount: fields.amount.input.value,
+        currency: fields.currency.input.value,
+        fees: fields.fees.input.value,
+      });
+    }
     return checkEntry({
       ...base,
       symbol: state.symbol,
@@ -99,20 +109,21 @@ function refreshLabels(view) {
   const suffix = securityCurrency ? ` (${securityCurrency})` : '';
   price.labelEl.textContent = `Price per share${suffix}`;
   fees.labelEl.textContent = `Fees${suffix} (optional)`;
-  amount.labelEl.textContent = type === 'dividend' ? 'Dividend received' : 'Amount';
+  amount.labelEl.textContent = type === 'dividend' ? 'Dividend received' : state.gross ? 'Total cash amount' : 'Amount';
   submit.textContent = submitLabel(state);
   view.symbolWrap.hidden = cash;
   view.sharesWrap.hidden = !(type === 'buy' || type === 'sell');
-  view.priceWrap.hidden = !(type === 'buy' || type === 'sell');
+  view.priceWrap.hidden = !(type === 'buy' || type === 'sell') || state.gross;
   view.feesWrap.hidden = cash;
-  view.amountWrap.hidden = !(type === 'dividend' || cash);
-  view.currencyWrap.hidden = !(type === 'dividend' || cash);
+  view.amountWrap.hidden = !(type === 'dividend' || cash || state.gross);
+  view.currencyWrap.hidden = !(type === 'dividend' || cash || state.gross);
   view.dividendWarning.hidden = type !== 'dividend';
 }
 
 function fillForLoad(state, entry, { dom, combo, sideEl }) {
   const type = entry.type ?? entry.side;
   Object.assign(state, { type, symbol: entry.symbol ?? '', editing: entry.id });
+  state.gross = Boolean(entry.cashAmount) && (type === 'buy' || type === 'sell');
   state.priceTouched = Boolean(entry.price);
   dom.date.input.value = entry.date;
   dom.shares.input.value = entry.shares ?? '';
@@ -132,7 +143,7 @@ function fillForLoad(state, entry, { dom, combo, sideEl }) {
  */
 export function createEntryForm({ onSave, onCancel }) {
   const id = uid('entry');
-  const state = { type: 'buy', symbol: '', editing: null, priceTouched: false };
+  const state = { type: 'buy', symbol: '', editing: null, priceTouched: false, gross: false };
   const combo = createCombobox({
     label: 'Investment',
     placeholder: 'Search by name or symbol',
@@ -158,7 +169,7 @@ export function createEntryForm({ onSave, onCancel }) {
   const cancel = h('button', {
     type: 'button', class: 'btn', hidden: true, onClick: () => { reset(); onCancel(); },
   }, 'Cancel');
-  const side = typeChoice(id, (value) => { state.type = value; labels(); });
+  const side = typeChoice(id, (value) => { state.type = value; state.gross = false; labels(); });
   const fields = { symbol: symbolError, date: date.error, shares: shares.error, price: price.error,
     fees: fees.error, cashAmount: amount.error, currency: currency.error };
 
@@ -181,7 +192,7 @@ export function createEntryForm({ onSave, onCancel }) {
   const show = (errors) => showErrors(fields, errors);
 
   function reset() {
-    Object.assign(state, { symbol: '', editing: null, priceTouched: false });
+    Object.assign(state, { symbol: '', editing: null, priceTouched: false, gross: false });
     for (const field of [date, shares, price, fees, amount, currency]) field.input.value = '';
     combo.setText('');
     priceHint.textContent = '';

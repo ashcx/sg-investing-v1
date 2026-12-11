@@ -357,3 +357,20 @@ test('buying beyond the recorded cash warns that the return misses that money in
   await expect(warnings).toContainText('does not count that missing money as money you put in');
   await expect(warnings).toContainText('reworks earlier buys the same way');
 });
+
+test('editing a gross cash-amount purchase keeps its total and updates its fees', async ({ page, app }) => {
+  await app.open('portfolio');
+  await seedEntries(page, [
+    { id: 'seed-gross-buy', type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', currency: 'USD', shares: '3', cashAmount: '450', fees: '5' },
+  ]);
+  await page.getByRole('button', { name: 'Edit bought Apple on 15 Mar 2023' }).click();
+  await expect(page.getByRole('textbox', { name: 'Total cash amount', exact: true })).toHaveValue('450');
+  await page.getByLabel(/Fees/).fill('6');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+
+  const expected = engineLedger([
+    { type: 'buy', side: 'buy', date: '2023-03-15', symbol: 'AAPL', currency: 'USD', shares: '3', cashAmount: '450', fees: '6' },
+  ]);
+  await expect(headline(page)).toContainText(worth(expected));
+  await expect(rows(page).first()).toContainText('6 USD');
+});
