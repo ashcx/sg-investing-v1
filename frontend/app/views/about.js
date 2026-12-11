@@ -57,7 +57,9 @@ export function mount(container) {
             + 'The What if? and Compare pages add no fees of their own, so their figures leave '
             + 'broker fees, platform charges and the gap between buying and selling prices out.'),
           h('li', null, 'Tax is a simple model: 30% taken off US dividends, none for Singapore and London listings, '
-            + 'and no other taxes worked out.'))),
+            + 'and no other taxes worked out. We do not store the country dividend income comes from, '
+            + 'so it is unknown here and we make no claim that a London-listed investment has a '
+            + 'withholding advantage over a US one.'))),
       section('What this cannot tell you',
         h('ul', null,
           h('li', null, 'Past results do not predict the future.'),

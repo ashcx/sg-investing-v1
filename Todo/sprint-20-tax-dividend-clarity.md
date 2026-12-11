@@ -37,7 +37,7 @@ Sprint 15 provides the engine and result surface. Sprint 16 freezes the publishe
   - Accept: **Given** a distributing result with dividends and an accumulating security result, **when** each renders, **then** distributing results name ex-date crediting and accumulating results say no dividends were paid in stored history, with no pay-date claim anywhere.
   - Verify: `npm run e2e` → exit 0, dividend-labelling specs pass
   - Evidence: `docs/sprint-evidence/sprint-20/t2.txt`
-- [ ] **S20-T3 — Irish UCITS source-country honesty** (route: feature)
+- [x] **S20-T3 — Irish UCITS source-country honesty** (route: feature)
   - Files: `config/universe.csv`, `src/sg_investing/provider.py`, `src/sg_investing/canonical.py`, `frontend/app/search.js`, `frontend/app/views/about.js` (only the subset the probe justifies)
   - Shape: If the entry probe proves a reliable income-source-country field, carry it end to end as a nullable schema addition with oracle agreement. If not, document the unknown state in About and preview instead of inventing values.
   - Accept: **Given** the recorded probe, **when** an Irish-domiciled UCITS preview renders, **then** it either states the probed source country with its basis or plainly states unknown. No surface claims a US-versus-Ireland withholding advantage without data behind it.
@@ -85,3 +85,7 @@ New `frontend/app/tax.js` `withholdingText` is the single withholding sentence u
 ### 2026-12-11 — S20-T2 done
 
 Distributing surfaces now state ex-date crediting and that no pay date is stored; accumulating surfaces (preview, facts, assumptions) say inferred because no dividends were paid in the stored history. About no longer claims dividends are counted when paid. Lint exit 0; targeted Playwright (tax, discovery, hybrid) 27 passed. Evidence: `docs/sprint-evidence/sprint-20/t2.txt`. Next: T3.
+
+### 2026-12-11 — S20-T3 done
+
+Probe proved no reliable income-source-country field (0/5 live, 0/1289 config rows), so no schema field was added and config/provider/canonical stay untouched. GB surfaces state the income source country is unknown, About makes no London-over-US withholding advantage claim, and "Irish" no longer appears in `frontend/app`. Lint exit 0; Playwright (tax, hybrid) 20 passed. Evidence: `docs/sprint-evidence/sprint-20/t3.txt`. Next: T4.

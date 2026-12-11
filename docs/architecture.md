@@ -127,7 +127,8 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
   (for example "30% dividend withholding in this simple model, as for a
   Singapore investor in a US listing"). Listing country is not income source
   country: no source-country field is stored, so LSE surfaces state that the
-  country the dividend income comes from is unknown (Sprint 20 probe).
+  country the dividend income comes from is unknown and make no
+  US-versus-Ireland withholding advantage claim (Sprint 20 probe).
 - `distribution` is `accumulating` if the security never paid a dividend in
   its stored history, otherwise `distributing`. Surfaces label the
   accumulating value as inferred (no dividends were paid in the stored

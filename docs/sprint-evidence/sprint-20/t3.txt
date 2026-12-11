@@ -1,0 +1,28 @@
+S20-T3 Irish UCITS source-country honesty
+Date: 2026-12-11
+Probe verdict (docs/sprint-evidence/sprint-20/entry-baseline.txt):
+- Income source country: reliable present 0/5 live samples (VUSA.L, CSPX.L, VWRA.L,
+  QQQ, D05.SI) in get_history_metadata, the field set the pipeline reads; get_info
+  country present 1/5 (D05.SI stock only), absent for all three GB UCITS listings.
+  Config column present 0/1289 rows; serving fixture key present 0/10.
+- Pay date: present 0/5 live samples, events header date,type,value in 10/10 files.
+- ISIN prefix is present for CSPX.L only in fixture data (VUSA.L, VWRA.L null), so
+  it is not a reliable source-country field and was not used.
+Decision: no schema addition. config/universe.csv, provider.py, and canonical.py are
+untouched because the probe justifies no field; unknown stays stated unknown.
+Change (unknown-state branch of the Accept line):
+- Preview/result/compare GB withholding sentence (tax.js, since T1) states
+  "The country the dividend income comes from is not stored, so it is unknown here."
+- About kept-simple tax bullet now states the source country is not stored, is
+  unknown here, and no withholding advantage of a London listing over a US one is
+  claimed. The word Irish no longer appears anywhere in frontend/app.
+- Architecture 1.4 records the same: listing country is not income source country,
+  no US-versus-Ireland advantage claim from stored data.
+
+Verify:
+  grep -rn "Irish|Ireland" frontend/app/ -> no matches
+  npm run lint -> exit 0
+  npx playwright test tests/e2e/tax.spec.mjs tests/e2e/hybrid.spec.mjs -> 20 passed (2.4m)
+  New specs: CSPX.L (IE ISIN) preview states unknown with no Ireland claim; About
+  states unknown source country and no advantage claim.
+Next: T4 verify-skill tax journey file and doctor run.

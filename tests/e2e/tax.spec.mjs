@@ -67,6 +67,23 @@ test('accumulating results are labelled inferred with no dividends in stored his
   );
 });
 
+test('an Irish-domiciled UCITS preview states the income source country as unknown', async ({ page, app }) => {
+  await app.open('what-if');
+  await search(page).fill('cspx');
+  await page.keyboard.press('ArrowDown');
+  await expect(preview(page)).toContainText(GB_TAX);
+  await expect(preview(page)).toContainText('it is unknown here');
+  await expect(preview(page)).not.toContainText('Ireland');
+});
+
+test('about states the source country is unknown and claims no withholding advantage', async ({ page, app }) => {
+  await app.open('about');
+  const body = page.locator('[data-view="about"]');
+  await expect(body).toContainText('We do not store the country dividend income comes from, so it is unknown here');
+  await expect(body).toContainText('we make no claim that a London-listed investment has a withholding advantage over a US one');
+  await expect(body).not.toContainText('Irish');
+});
+
 test('compare shows the withholding basis for each investment', async ({ page, app }) => {
   await app.open('compare');
   await expect(page.getByRole('table')).toContainText(GB_TAX);
