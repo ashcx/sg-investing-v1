@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from './support.mjs';
+import { LATEST, enginePlan, expect, longDate, sgd, test } from './support.mjs';
 
 const priceBody = (file) => readFileSync(join(import.meta.dirname, '..', 'fixtures', 'dataset', 'prices', file), 'utf8');
 const slot = (page, view) => page.locator(`[data-view="${view}"] .slot`);
@@ -66,4 +66,41 @@ test('compare keeps the previous table labelled while a slower investment loads'
   await expect(page.getByRole('row')).toHaveCount(4);
   await expect(slot(page, 'compare')).not.toContainText('Previous result');
   await page.unroute('**/data/prices/ES3.SI.csv');
+});
+
+test('what-if sends a mid-month exact start to the engine and shows that day', async ({ page, app }) => {
+  const expected = enginePlan({ symbol: 'QQQ', start: '2019-03-15', end: LATEST, initialSgd: '10000' });
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  await page.getByLabel('From exact date').fill('2019-03-15');
+
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText(`in ${longDate(expected.start)}`);
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText(`would be worth ${sgd(expected.valueSgd)}`);
+  await expect(page.getByLabel('From month')).toHaveValue('03');
+  await expect(page.getByLabel('From year')).toHaveValue('2019');
+  await expect(page.getByLabel('From exact date')).toHaveValue('2019-03-15');
+});
+
+test('compare sends a mid-month exact start to the engine for every row', async ({ page, app }) => {
+  const start = '2020-03-16';
+  const world = enginePlan({ symbol: 'VWRA.L', start, end: LATEST, initialSgd: '10000' });
+  await app.open('compare');
+  await page.getByLabel('From exact date').fill(start);
+
+  await expect(page.locator('[data-view="compare"] .headline')).toContainText(`from ${longDate(world.start)} to ${longDate(LATEST)}`);
+  await expect(page.getByLabel('From month')).toHaveValue('03');
+  await expect(page.getByLabel('From year')).toHaveValue('2020');
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'World', exact: true }) });
+  await expect(row.getByRole('cell').nth(1)).toHaveText(sgd(world.valueSgd));
+});
+
+test('changing the month after an exact day resets From to day 01 but keeps the month', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  await page.getByLabel('From exact date').fill('2019-03-15');
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText('in 15 Mar 2019');
+
+  await page.getByLabel('From month').selectOption('04');
+  await expect(page.getByLabel('From exact date')).toHaveValue('2019-04-01');
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText('in Apr 2019');
 });

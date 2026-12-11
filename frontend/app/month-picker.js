@@ -1,7 +1,8 @@
 import { catalog } from './data.js';
+import { isIsoDate } from './dates.js';
 import { h, uid } from './dom.js';
 import { monthName } from './format.js';
-import { inputs, latestMonth, setMonth } from './state.js';
+import { inputs, latestMonth, setDate, setMonth } from './state.js';
 
 function yearRange() {
   const first = Math.min(...catalog.universe.map((s) => Number(s.first_date.slice(0, 4))));
@@ -9,14 +10,23 @@ function yearRange() {
   return Array.from({ length: last - first + 1 }, (_, i) => last - i);
 }
 
-/** A month and a year chooser that works on every phone. `which` is "from" or "to". */
+/**
+ * One ISO date state per bound, shown two ways: a month and year chooser that
+ * works on every phone, and an exact-day input. `which` is "from" or "to".
+ * Month selection sets the bound's canonical day (From: 01, To: last day);
+ * the exact input sets any day, and the month selects follow it.
+ */
 export function createMonthPicker({ label, which, onChange }) {
   const id = uid('month');
   const latest = latestMonth(catalog.status);
+  const latestDate = catalog.status.last_price_date;
   const month = h('select', { id: `${id}-m`, 'aria-label': `${label} month` },
     Array.from({ length: 12 }, (_, i) => h('option', { value: String(i + 1).padStart(2, '0') }, monthName(i + 1))));
   const year = h('select', { id: `${id}-y`, 'aria-label': `${label} year` },
     yearRange().map((y) => h('option', { value: String(y) }, String(y))));
+  const exact = h('input', {
+    type: 'date', id: `${id}-exact`, 'aria-label': `${label} exact date`, max: latestDate,
+  });
 
   function read() {
     setMonth(which, `${year.value}-${month.value}`, latest);
@@ -24,17 +34,34 @@ export function createMonthPicker({ label, which, onChange }) {
     onChange();
   }
 
+  function readExact() {
+    if (!isIsoDate(exact.value)) {
+      sync();
+      return;
+    }
+    setDate(which, exact.value, latestDate);
+    sync();
+    onChange();
+  }
+
   function sync() {
-    const [y, m] = inputs[which].split('-');
+    const current = inputs[which];
+    const [y, m] = current.split('-');
     year.value = y;
     month.value = m;
     for (const option of month.options) option.disabled = `${y}-${option.value}` > latest;
+    exact.value = current.length === 7 ? `${current}-01` : current;
   }
 
   month.addEventListener('change', read);
   year.addEventListener('change', read);
+  exact.addEventListener('change', readExact);
   const el = h('div', { class: 'month-picker', role: 'group', 'aria-label': label },
-    h('span', { class: 'field-label', 'aria-hidden': 'true' }, label), h('div', { class: 'month-row' }, month, year));
+    h('span', { class: 'field-label', 'aria-hidden': 'true' }, label),
+    h('div', { class: 'month-row' }, month, year),
+    h('div', { class: 'exact-row' },
+      h('label', { for: `${id}-exact`, class: 'hint-text' }, 'Or pick an exact day'),
+      exact));
   sync();
   return { el, sync };
 }

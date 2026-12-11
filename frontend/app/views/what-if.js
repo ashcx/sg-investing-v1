@@ -8,7 +8,7 @@ import { nameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { renderResult } from '../result-card.js';
 import { go } from '../router.js';
-import { amountOf, inputs, latestMonth, validate } from '../state.js';
+import { amountOf, inputs, validate } from '../state.js';
 import { catalog } from '../data.js';
 import { button, noteList } from '../ui.js';
 
@@ -26,8 +26,8 @@ export function mount(container) {
 
   function applyAction(action) {
     if (action.type === 'set-start') {
-      inputs.from = action.month;
-      if (inputs.to <= inputs.from) inputs.to = latestMonth(catalog.status);
+      inputs.from = `${action.month}-01`;
+      if (inputs.to <= inputs.from) inputs.to = catalog.status.last_price_date;
       form.refresh();
       slot.run();
     } else if (action.type === 'focus-search') picker.focus();

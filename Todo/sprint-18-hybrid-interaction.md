@@ -31,7 +31,7 @@ Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 
   - Accept: **Given** a shown result, **when** an edit triggers a slow or failing recalculation, **then** the previous result remains visible under a Previous label naming its inputs, the error is stated plainly beside it, and on success the label clears with the new figures.
   - Verify: `npm run e2e` → exit 0, new pending/error retention specs pass
   - Evidence: `docs/sprint-evidence/sprint-18/t1.txt`
-- [ ] **S18-T2 — Exact-date entry synced with month pickers** (route: feature)
+- [x] **S18-T2 — Exact-date entry synced with month pickers** (route: feature)
   - Files: `frontend/app/month-picker.js`, `frontend/app/plan-form.js`, `frontend/app/dates.js`, `frontend/app/state.js`, `frontend/app/views/what-if.js`, `frontend/app/views/compare.js`
   - Shape: One date state per bound (ISO `YYYY-MM-DD`) rendered by both a month/year picker and an exact date input. Month selection sets day 01 (current behaviour preserved); exact input sets any trading-range day. Month labels in headlines derive from the resolved ISO date, and requested-versus-resolved dates stay disclosed.
   - Accept: **Given** a mid-month exact start date such as 2019-03-15, **when** the user applies it in What-if and Compare, **then** the engine receives that exact date, the headline/resolved-period text shows it, and the month picker reflects the same month.
@@ -85,3 +85,7 @@ Status set to in-progress; TODO row 18 set to in-progress. Bootstrap: `python3 -
 ### 2026-12-11 — S18-T1 done
 
 Live slot retains the last successful node under a Previous label naming its run-start inputs while pending, and beside the plain error on failure; success replaces it and clears the label. What-if and Compare wire labels and success tests. Evidence: `docs/sprint-evidence/sprint-18/t1.txt` (hybrid spec 3 passed, lint pass, npm test 113 pass). Next: T2.
+
+### 2026-12-11 — S18-T2 done
+
+Exact-day input synced with month pickers over one ISO state per bound in What-if and Compare; month picks keep their previous effective dates (From day 01, To month-end) and headlines show the exact resolved day when a mid-month day was requested. Evidence: `docs/sprint-evidence/sprint-18/t2.txt` (18 e2e passed across hybrid/what-if/compare). Next: T3.

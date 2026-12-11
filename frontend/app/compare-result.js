@@ -3,15 +3,20 @@ import { h } from './dom.js';
 import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeFailure, describeNotes } from './messages.js';
 import { shortNameOf } from './names.js';
+import { startDate } from './calc.js';
 import { amountOf, inputs } from './state.js';
 import { noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
 
+function startText(iso) {
+  return startDate().slice(8, 10) === '01' ? monthLabel(iso) : longDate(iso);
+}
+
 function commonStartNote(common) {
   const everyone = COUNT_WORDS[common.count] ?? `all ${common.count}`;
   return {
-    text: `${shortNameOf(common.symbol)} only has prices from ${monthLabel(common.start)}, so ${everyone} start then.`,
+    text: `${shortNameOf(common.symbol)} only has prices from ${startText(common.start)}, so ${everyone} start then.`,
     action: null,
   };
 }
@@ -67,7 +72,7 @@ function headline(good) {
   const amount = sgd(amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount));
   const how = inputs.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
   const { result } = good[0];
-  return h('h2', { class: 'headline' }, `${how}, from ${monthLabel(result.start)} to ${longDate(result.end)}. `
+  return h('h2', { class: 'headline' }, `${how}, from ${startText(result.start)} to ${longDate(result.end)}. `
     + 'Here is what each would be worth.');
 }
 

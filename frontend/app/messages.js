@@ -63,7 +63,7 @@ export function describeFailure(failure) {
 
 const NOTES = {
   start_adjusted: (n) => (n.requestedStart && monthOf(n.date) === monthOf(n.requestedStart) ? null : {
-    text: `We only have ${shortNameOf(n.symbol)} prices from ${monthLabel(n.date)}, so your result starts then.`,
+    text: `We only have ${shortNameOf(n.symbol)} prices from ${n.requestedStart?.slice(8, 10) === '01' || !n.requestedStart ? monthLabel(n.date) : longDate(n.date)}, so your result starts then.`,
     action: startFrom(n.symbol, n.date, `Use ${monthLabel(n.date)} as the start`),
   }),
   end_adjusted: (n) => {

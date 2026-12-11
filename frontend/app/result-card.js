@@ -8,15 +8,19 @@ import { nameOf } from './names.js';
 import { amountOf, inputs } from './state.js';
 import { hint, noteList } from './ui.js';
 
+function startText(result) {
+  return startDate().slice(8, 10) === '01' ? monthLabel(result.start) : longDate(result.start);
+}
+
 function headline(symbol, result) {
   const name = nameOf(symbol);
   const worth = h('strong', { class: 'big' }, sgd(result.valueSgd));
   if (inputs.mode === 'monthly') {
     const each = sgd(amountOf(inputs.monthlyAmount));
-    return h('h2', { class: 'headline' }, `Putting ${each} into ${name} every month from ${monthLabel(result.start)} `
+    return h('h2', { class: 'headline' }, `Putting ${each} into ${name} every month from ${startText(result)} `
       + 'would have grown to ', worth, ` by ${longDate(result.end)}.`);
   }
-  return h('h2', { class: 'headline' }, `${sgd(result.investedSgd)} put into ${name} in ${monthLabel(result.start)} `
+  return h('h2', { class: 'headline' }, `${sgd(result.investedSgd)} put into ${name} in ${startText(result)} `
     + 'would be worth ', worth, ` on ${longDate(result.end)}.`);
 }
 
