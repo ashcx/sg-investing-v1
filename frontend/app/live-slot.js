@@ -70,9 +70,15 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
     }
   }
 
+  function fail(node) {
+    ticket += 1;
+    if (previous) showPrevious(node, true);
+    else show(node);
+  }
+
   const schedule = debounce(() => {
     ticket += 1;
     run();
   }, wait);
-  return { el, run, schedule, stop: () => { schedule.cancel(); ticket += 1; } };
+  return { el, run, schedule, fail, stop: () => { schedule.cancel(); ticket += 1; } };
 }

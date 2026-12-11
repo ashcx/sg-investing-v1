@@ -224,6 +224,40 @@ test('portfolio keeps previous holdings beside a failing recomputation and leave
   expect(saved[1]).toMatchObject({ shares: '999' });
 });
 
+test('a failing import recomputation keeps the stored list and previous holdings', async ({ page, app }) => {
+  await app.open('portfolio');
+  await page.getByRole('combobox', { name: 'Investment' }).fill('apple');
+  await page.getByRole('option', { name: /Apple/ }).click();
+  await addTrade(page, { date: '2023-03-15', shares: '10' });
+  const shown = page.locator('[data-view="portfolio"] .slot .headline');
+  await expect(shown).toContainText('Your portfolio is worth');
+  const previousHeadline = await shown.innerText();
+  const savedBefore = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+
+  const csv = [
+    'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd',
+    '2023-03-15,buy,buy,AAPL,USD,10,150,,,',
+    '2024-03-15,sell,sell,AAPL,USD,999,150,,,',
+  ].join('\n');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'oversell.csv', mimeType: 'text/csv', buffer: Buffer.from(csv),
+  });
+  await expect(page.locator('.import-preview')).toContainText('Import preview');
+  await page.getByRole('button', { name: 'Import these entries' }).click();
+
+  await expect(slot(page, 'portfolio')).toContainText('Previous result — the update did not work');
+  await expect(slot(page, 'portfolio')).toContainText('You sold more Apple than you owned on 15 Mar 2024');
+  await expect(shown).toHaveText(previousHeadline);
+  const savedAfter = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+  expect(savedAfter, 'stored list unchanged after a failed import').toEqual(savedBefore);
+
+  await page.reload();
+  await app.open('portfolio');
+  await expect(shown).toHaveText(previousHeadline);
+  const savedReloaded = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+  expect(savedReloaded, 'stored list still the previous one after reload').toEqual(savedBefore);
+});
+
 test('about states the kept-simple assumptions plainly', async ({ page, app }) => {
   await app.open('about');
   const body = page.locator('[data-view="about"]');
