@@ -248,3 +248,59 @@ test('import preview lists rows and errors and changes nothing until confirmed',
   ]);
   await expect(headline(page)).toContainText(worth(expected));
 });
+
+test('old ledger migration imports entries, reports skipped rows and leaves the old ledger untouched', async ({ page, app }) => {
+  await app.open('portfolio');
+  const record = {
+    schema: 'sg-invest-ledger',
+    version: 1,
+    saved_at: '2024-01-01T00:00:00.000Z',
+    rows: [
+      { transaction_type: 'CASH_DEPOSIT', security_id: null, transaction_date: '2023-03-01', quantity: '0', cash_amount: '5000', currency: 'SGD', fees: '0' },
+      { transaction_type: 'BUY', security_id: 'AAPL', transaction_date: '2023-03-15', quantity: '10', cash_amount: '1500', currency: 'USD', fees: '0' },
+      { transaction_type: 'BUY', security_id: 'NOPE', transaction_date: '2023-03-16', quantity: '1', cash_amount: '10', currency: 'USD', fees: '0' },
+      { transaction_type: 'CASH_DEPOSIT', security_id: 'AAPL', transaction_date: '2023-03-17', quantity: '0', cash_amount: '100', currency: 'SGD', fees: '0' },
+    ],
+  };
+  await page.evaluate(async (seeded) => {
+    const openDb = () => new Promise((resolve, reject) => {
+      const request = indexedDB.open('sg-invest-cache', 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('ledger')) request.result.createObjectStore('ledger');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const db = await openDb();
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('ledger', 'readwrite');
+      transaction.objectStore('ledger').put(seeded, 'current');
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    db.close();
+  }, record);
+
+  await page.getByRole('button', { name: 'Import old ledger' }).click();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(page.locator('.import-preview')).toContainText('Row 3: unknown security NOPE');
+  await expect(page.locator('.import-preview')).toContainText('Row 4: cash rows must not name a security');
+
+  const expected = engineLedger([
+    { type: 'cash_deposit', date: '2023-03-01', currency: 'SGD', cashAmount: '5000' },
+    { date: '2023-03-15', symbol: 'AAPL', side: 'buy', shares: '10', price: '150', fees: '0' },
+  ]);
+  await expect(headline(page)).toContainText(worth(expected));
+
+  const stored = await page.evaluate(async () => new Promise((resolve, reject) => {
+    const request = indexedDB.open('sg-invest-cache');
+    request.onsuccess = () => {
+      const db = request.result;
+      const get = db.transaction('ledger', 'readonly').objectStore('ledger').get('current');
+      get.onsuccess = () => { db.close(); resolve(get.result); };
+      get.onerror = () => reject(get.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  expect(stored).toEqual(record);
+});

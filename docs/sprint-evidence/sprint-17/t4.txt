@@ -1,0 +1,21 @@
+S17-T4 legacy migration
+--- npm test
+ℹ tests 98
+ℹ suites 22
+ℹ pass 98
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1628.059606
+--- pytest legacy+ledger17+differential
+..........                                                               [100%]
+10 passed in 14.37s
+--- lint/ruff
+> lint
+> eslint .
+
+All checks passed!
+--- e2e portfolio 12 passed incl old-ledger IndexedDB browser migration (seeded sg-invest-cache/ledger/current, skipped Row 3 unknown security and Row 4 cash security, legacy record byte-equal after)
+--- mapper: fixture legacy_transactions (all 5 types) -> expected trades (price normalised trailing zeros); non-terminating 100/3 -> gross cashAmount, terminating 5000/50=100, 3200/1000=3.2
+--- production UUID resolver note: browser default resolves catalog tickers; real legacy UUID->ticker catalog mapping is Sprint 23 first-visit prompt scope, UUID rows are reported skipped with unknown security reason, never silently dropped (documented in storage.js)

@@ -8,7 +8,9 @@ import { describeFailure } from '../messages.js';
 import { createEntryForm } from '../portfolio-form.js';
 import { renderPortfolio } from '../portfolio-results.js';
 import { sampleEntries } from '../sample.js';
-import { loadEntries, saveEntries } from '../storage.js';
+import {
+  legacyIndexedDbSource, loadEntries, localStorageTarget, migrateLegacyLedger, resolveLegacySymbol, saveEntries,
+} from '../storage.js';
 import { button, noteList } from '../ui.js';
 
 export const title = 'My portfolio';
@@ -60,11 +62,54 @@ function createImportPreview(host, countEntries, commitEntries, say) {
   };
 }
 
+function migrationReport(report) {
+  const children = [
+    h('h3', null, 'Old ledger migration'),
+    h('p', null, `Imported ${report.added.length} ${report.added.length === 1 ? 'entry' : 'entries'} from your old ledger.`
+      + (report.duplicates ? ` ${report.duplicates} were already in your list.` : '')),
+  ];
+  if (report.skipped.length) {
+    children.push(h('p', null, 'These old rows were skipped:'));
+    children.push(h('ul', { class: 'import-errors' },
+      report.skipped.map((skip) => h('li', null, `Row ${skip.row}: ${skip.reason}`))));
+  } else {
+    children.push(h('p', null, 'No old rows were skipped.'));
+  }
+  return h('section', { class: 'import-preview panel', 'aria-label': 'Old ledger migration result' }, children);
+}
+
+async function importLegacyLedger(host, { refresh, say }) {
+  let report;
+  try {
+    report = await migrateLegacyLedger({
+      source: legacyIndexedDbSource(),
+      target: localStorageTarget(),
+      resolveSymbol: resolveLegacySymbol,
+    });
+  } catch {
+    say('We could not read your old ledger in this browser.');
+    return;
+  }
+  if (!report.total) {
+    host.replaceChildren();
+    say('No old ledger found in this browser.');
+    return;
+  }
+  host.replaceChildren(migrationReport(report));
+  if (!report.saved) {
+    say('Your browser would not save the migrated entries, so your list is unchanged.');
+    return;
+  }
+  refresh();
+  say(`Imported ${report.added.length} entries from your old ledger.`);
+}
+
 export function mount(container) {
   let entries = loadEntries();
   const status = h('div', { class: 'status-line', role: 'status', hidden: true });
   const listHost = h('div');
   const previewHost = h('div');
+  const migrationHost = h('div');
   const importInput = h('input', { type: 'file', accept: '.csv,text/csv', hidden: true });
   const form = createEntryForm({ onSave: saveOne, onCancel: () => say('') });
 
@@ -131,8 +176,12 @@ export function mount(container) {
         h('div', { class: 'toolbar-group' },
           button('Export CSV', () => downloadCsv(entries)),
           button('Import CSV', () => importInput.click()),
+          button('Import old ledger', () => importLegacyLedger(migrationHost, {
+            refresh: () => { entries = loadEntries(); redraw(); },
+            say,
+          }), 'quiet'),
           button('Clear all', () => commit([], 'Cleared your list.'), 'quiet')), importInput),
-      status, previewHost, listHost));
+      status, previewHost, migrationHost, listHost));
   redraw();
   return slot.stop;
 }
