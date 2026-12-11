@@ -48,11 +48,11 @@ Sprint 16 provides proven update and deploy-build commands. Sprints 17, 20, and 
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-22/checks.txt`.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-22/checks.txt`.
 - [ ] Real surface driven: documented README commands executed from a clean state on the integrated app, captures saved and named in the Log.
 - [ ] Contracts preserved: no code or behaviour change (documentation only), verified by the full check set passing and the diff touching only `README.md` and `docs/`.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-22/deslop.txt`.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-22/deslop.txt`.
 - [ ] Independent diff review completed against the Goal, `docs/sprint-evidence/sprint-22/interrogate.md` saved with a verdict.
 - [ ] PR opened ready stacked on Sprint 21, CI observed green at the head, URL recorded here and in `TODO.md`.
 
@@ -89,3 +89,9 @@ Status: done. Added architecture section 6, a plain-language summary of explicit
 ### 2026-12-11 — S22-T4 accuracy verification (done)
 
 Status: done. The sprint grep for legacy strings returns no matches in README.md, docs/deployment.md, or docs/data-updates.md. A committed checker (`docs/sprint-evidence/sprint-22/check_docs.py`) resolves every relative link and anchor in the four docs, confirms every referenced npm script and sg_investing subcommand exists, and inventories all 40 fenced command lines. Its first run failed on a checker regex that truncated `e2e` to `e`. The checker was fixed, not the docs. The built real site served from `site/data` passes the doctor with 1,156 securities. Every documented command is marked executed here, executed in the exit checks, proven in Sprint 16, or prerequisite on Sprint 23 cutover. Evidence: `docs/sprint-evidence/sprint-22/t4.txt`. Next: exit checks, deslop and no-comments, then the PR.
+
+### 2026-12-11 — Exit checks and audits (done, coordinator gate pending)
+
+Status: checks done. Full set at `f1b22ebd`, then a fix round at `a0e3dc7e`: lint exit 0, npm test 123 pass, pytest exit 0, e2e 165 passed, fixture check-data 0 failures, real check-data 1,156 securities with 0 failures. Ruff failed on the evidence checker (print bans) and passed after the fix. Evidence: `docs/sprint-evidence/sprint-22/checks.txt`. Real surface: the README fixture and built-site commands were executed as written (launch and doctor PASS on the fixture site; doctor PASS with 1,156 securities on the built real site). Evidence: `t1.txt` and `t4.txt`. Contracts and real-surface exit boxes stay unticked for the coordinator gate, as briefed. Deslop and no-comments ran as a labelled author audit because the nested reviewer spawn was refused at the depth limit. Zero deletions. One module docstring retained and disclosed. Evidence: `deslop.txt`. PR follows separately.
+
+In plain words (the `/bro` paragraph): before this sprint, the front page of the project was an eleven-line stub that said the full instructions would arrive later, even though the app itself was finished. Two operator manuals that existed for the old site simply were not in the new one. Now a new person can clone the project, install it, run it with sample data, build it with the real data, and test everything by following one readme. The two manuals explain how the weekday data refresh works, how the site gets published, how to handle securities whose numbers fail checks without throwing away too many, and how to turn the automated publishing on at launch. Nothing about the app itself changed. Only the instructions caught up with it. One honest limit stays printed in several places. The publishing automation is written and tested piece by piece, but it only switches on when the new version replaces the old site, and that switch is the next sprint's job.

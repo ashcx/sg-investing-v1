@@ -1,0 +1,43 @@
+S22 deslop + no-comments audit
+run date (UTC): 2026-12-11T17:05:48Z
+head: a0e3dc7e5cc496e8c153a724ce15a4f2b37ada51
+base: 85ff6d78
+
+no-comments reviewer spawn: REFUSED (Subagent depth limit reached (1))
+Audit mode: labelled author audit (owner self-audit), per sprint brief fallback.
+
+$ git diff 85ff6d78..HEAD --stat
+ README.md                                    | 184 +++++++-
+ TODO.md                                      |   2 +-
+ Todo/sprint-22-docs-runbooks.md              |  32 +-
+ docs/architecture.md                         |  52 ++
+ docs/data-updates.md                         | 235 ++++++++++
+ docs/deployment.md                           | 182 +++++++
+ docs/sprint-evidence/sprint-22/baseline.txt  | 102 ++++
+ docs/sprint-evidence/sprint-22/check_docs.py |  81 ++++
+ docs/sprint-evidence/sprint-22/checks.txt    | 678 +++++++++++++++++++++++++++
+ docs/sprint-evidence/sprint-22/t1.txt        |  31 ++
+ docs/sprint-evidence/sprint-22/t2.txt        |  50 ++
+ docs/sprint-evidence/sprint-22/t3.txt        |  35 ++
+ docs/sprint-evidence/sprint-22/t4.txt        | 134 ++++++
+ 13 files changed, 1784 insertions(+), 14 deletions(-)
+
+$ grep -n "^#\|--\|//" docs/sprint-evidence/sprint-22/check_docs.py (comment lines)
+1:#!/usr/bin/env python3
+2:"""S22-T4 docs accuracy checker.
+9:"""
+
+$ grep -rn "—\|delve\|robust\|seamless\|leverage\|utilize" README.md docs/deployment.md docs/data-updates.md | head
+no filler/em-dash hits
+
+Findings:
+- check_docs.py module docstring retained: states purpose, run command, and exit condition that the filename alone does not carry. Disclosed, same treatment as Sprint 16 retained contract docstring.
+- No inline comments in check_docs.py. No comments exist in Markdown docs.
+- No defensive guards, casts, or nested workaround code added. The only code in the diff is the evidence checker.
+- Prose slop scan: no em dashes, no filler verbs found by grep above. Repeated check-data guidance across README/runbooks is structural (each doc is read standalone), not duplication to merge.
+- Deletions applied: 0. Behaviour unchanged (documentation only).
+
+Rerun after audit (no edits made):
+All checks passed!
+RUFF_EXIT:0
+RESULT: PASS
