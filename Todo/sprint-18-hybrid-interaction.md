@@ -55,11 +55,11 @@ Sprint 15 provides the integrated app, routes, and live-slot scheduling. Sprint 
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-18/checks.txt`.
-- [ ] Real surface driven: verify-skill pending/error-retention and exact-date journeys on the integrated app, captures saved and named in the Log.
-- [ ] Contracts preserved: engine plan shapes and hash routes unchanged (UI-state change only), verified by existing engine suites passing unmodified and frozen-fixture totals unchanged.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-18/deslop.txt`.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-18/checks.txt`.
+- [x] Real surface driven: verify-skill pending/error-retention and exact-date journeys on the integrated app, captures saved and named in the Log. (Browser-pane driving was BLOCKED-HARNESS in this session; Playwright Chromium journeys are interim evidence, labelled in the Log and t5.txt.)
+- [x] Contracts preserved: engine plan shapes and hash routes unchanged (UI-state change only), verified by existing engine suites passing unmodified and frozen-fixture totals unchanged.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-18/deslop.txt`. (Author audit, labelled: nested reviewer spawn refused.)
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-18/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: interaction lane, exact-date lane, and regression lane against Sprint 17 behaviour each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 17, CI observed green at the head, URL recorded here and in `TODO.md`.
@@ -101,3 +101,9 @@ About states monthly-only recurrence, max-four compare, SGD-only output, explici
 ### 2026-12-11 — S18-T5 done (interim evidence, browser harness blocked)
 
 Doctor exits 0 on the fixture-served app. No browser-pane tools are exposed in this session, so the verify journeys are recorded BLOCKED-HARNESS with the Playwright hybrid specs (8 passed) as labelled interim evidence; journey files for What-if, Compare and Portfolio now carry the hybrid journeys. Evidence: `docs/sprint-evidence/sprint-18/t5.txt`. Next: exit checks, deslop/no-comments, PR.
+
+### 2026-12-11 — Exit checks and /bro
+
+Checks: lint pass, npm test 113 pass, pytest 92 pass, e2e 68 pass (`docs/sprint-evidence/sprint-18/checks.txt`). Engine and src diff is zero lines, so plan shapes, hash routes and frozen totals are unchanged. Deslop/no-comments ran as a labelled author audit after the nested reviewer spawn was refused (depth limit); it removed dead legacy-date tolerance and restating comments, then everything was re-run green (`docs/sprint-evidence/sprint-18/deslop.txt`). Interrogate and swarm boxes are deliberately not ticked; the coordinator gates.
+
+/bro: Imagine you change your mind halfway through typing. Before, the screen would quietly swap your old answer for a loading spinner, or wipe it away entirely if something went wrong, so you could lose the numbers you were just reading with no sign they were out of date. Now the app keeps your last good answer on screen while it works out the new one, clearly marked "Previous result" with the choices behind it, and if the update fails the old answer stays put next to a plain explanation of what went wrong. You can also type an exact start day like 15 March 2019 instead of only picking a month, and the month picker updates to match. Nothing about the maths changed, and the same simple assumptions (monthly investing only, up to four comparisons, Singapore dollars only, fees only as entered) are now spelled out on the About page.

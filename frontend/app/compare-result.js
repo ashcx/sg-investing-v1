@@ -4,13 +4,14 @@ import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeFailure, describeNotes } from './messages.js';
 import { shortNameOf } from './names.js';
 import { startDate } from './calc.js';
+import { dayOf } from './dates.js';
 import { amountOf, inputs } from './state.js';
 import { noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
 
 function startText(iso) {
-  return startDate().slice(8, 10) === '01' ? monthLabel(iso) : longDate(iso);
+  return dayOf(startDate()) === '01' ? monthLabel(iso) : longDate(iso);
 }
 
 function commonStartNote(common) {

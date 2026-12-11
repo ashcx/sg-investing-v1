@@ -1,6 +1,5 @@
 import { replay, simulate as runPlan } from '../engine/index.js';
 import { catalog, ensureMarket } from './data.js';
-import { lastDayOfMonth } from './dates.js';
 import { amountOf, inputs } from './state.js';
 
 const BROKEN = { ok: false, code: 'invalid_input', message: 'The calculation could not run.' };
@@ -17,11 +16,10 @@ function safely(run) {
 
 export function endDate() {
   const latest = catalog.status.last_price_date;
-  const to = inputs.to.length === 7 ? lastDayOfMonth(inputs.to) : inputs.to;
-  return to > latest ? latest : to;
+  return inputs.to > latest ? latest : inputs.to;
 }
 
-export const startDate = () => (inputs.from.length === 7 ? `${inputs.from}-01` : inputs.from);
+export const startDate = () => inputs.from;
 
 export function planFor(symbol, start = startDate()) {
   const amount = amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount);

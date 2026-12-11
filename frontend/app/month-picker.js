@@ -11,10 +11,8 @@ function yearRange() {
 }
 
 /**
- * One ISO date state per bound, shown two ways: a month and year chooser that
- * works on every phone, and an exact-day input. `which` is "from" or "to".
- * Month selection sets the bound's canonical day (From: 01, To: last day);
- * the exact input sets any day, and the month selects follow it.
+ * One ISO date state per bound (`which` is "from" or "to"), rendered as a
+ * month/year chooser and an exact-day input that stay in sync both ways.
  */
 export function createMonthPicker({ label, which, onChange }) {
   const id = uid('month');

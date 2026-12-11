@@ -74,7 +74,6 @@ export function setMonth(which, value, latest) {
   inputs[which] = which === 'from' ? `${ym}-01` : lastDayOfMonth(ym);
 }
 
-/** Exact-day entry. Anything after the latest price date settles on that date; unreal dates are refused. */
 export function setDate(which, value, latest) {
   if (!isIsoDate(value)) return false;
   inputs[which] = value > latest ? latest : value;

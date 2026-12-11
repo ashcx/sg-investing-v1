@@ -1,6 +1,7 @@
 import { lineChart } from './chart.js';
 import { catalog } from './data.js';
 import { endDate, startDate } from './calc.js';
+import { dayOf } from './dates.js';
 import { h } from './dom.js';
 import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeNotes } from './messages.js';
@@ -9,7 +10,7 @@ import { amountOf, inputs } from './state.js';
 import { hint, noteList } from './ui.js';
 
 function startText(result) {
-  return startDate().slice(8, 10) === '01' ? monthLabel(result.start) : longDate(result.start);
+  return dayOf(startDate()) === '01' ? monthLabel(result.start) : longDate(result.start);
 }
 
 function headline(symbol, result) {

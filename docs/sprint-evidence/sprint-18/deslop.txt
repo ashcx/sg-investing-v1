@@ -1,0 +1,9 @@
+Deslop + no-comments audit — 2026-12-11 — AUTHOR AUDIT (labelled)
+Nested subagent spawn for pstack:comment-sicko was refused ("Subagent depth limit reached (1)"), so the author audited the diff 5124df85..HEAD directly. This is not an independent review; interrogate/swarm remain the coordinator gate.
+
+No-comments: every comment added in frontend/app/** and tests/e2e/hybrid.spec.mjs was listed and judged.
+Killed (restated the code): JSDoc over dates.isIsoDate, messages.previousResultLabel, state.setDate.
+Kept with reason: live-slot JSDoc additions (new option contracts inputsLabel/isGood for three callers), state.setMonth comment (per-bound month meaning is a rule, not narration), month-picker JSDoc trimmed to the one-state/two-renderings invariant, test catch comment (explains the intentional empty catch).
+Deslop: removed the dead legacy YYYY-MM tolerance in calc.startDate/endDate (every writer now stores full ISO; the branches were unreachable), wired the previously unused dates.dayOf into result-card/compare-result/messages instead of three inline slice(8,10) copies, dropped the now-unused lastDayOfMonth import in calc.js.
+Reruns after cleanup: npm run lint pass; npm test 113 pass; hybrid+what-if+compare+portfolio e2e 40 passed; full exit set re-run green (checks.txt: e2e 68 passed, pytest 92 passed).
+Open: none in scope. Independent comment review still owed by the gate if the coordinator wants it.
