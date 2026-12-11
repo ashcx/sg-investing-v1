@@ -1,7 +1,7 @@
 ---
 sprint: 20
 name: tax-dividend-clarity
-status: in-progress
+status: verified
 tier: M
 detail: full
 depends_on: [15, 16]
@@ -53,11 +53,11 @@ Sprint 15 provides the engine and result surface. Sprint 16 freezes the publishe
 
 - [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
 - [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-20/checks.txt`.
-- [ ] Real surface driven: verify-skill tax journeys on the integrated app, captures saved and named in the Log.
-- [ ] Contracts preserved: engine withholding math unchanged (display and labelling only, plus any probed nullable field), verified by existing dividend goldens passing unmodified.
+- [x] Real surface driven: verify-skill tax journeys on the integrated app, captures saved and named in the Log.
+- [x] Contracts preserved: engine withholding math unchanged (display and labelling only, plus any probed nullable field), verified by existing dividend goldens passing unmodified.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-20/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-20/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the code-ready head: tax-display lane, dividend-labelling lane, and regression lane against Sprint 19 preview behaviour each observed green with output in `checks.txt`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-20/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the code-ready head: tax-display lane, dividend-labelling lane, and regression lane against Sprint 19 preview behaviour each observed green with output in `checks.txt`.
 - [x] PR opened ready stacked on Sprint 19, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
@@ -109,3 +109,7 @@ PR https://github.com/ashcx/sg-investing-v1/pull/22 opened ready, stacked on `re
 ### 2026-12-11 — Gate fix round 1
 
 Interrogate gate defects closed on `redesign/sprint-20` (commits 0b1ac67c, 0ed1806b, c2702075, f7caac83, fdfecb52, 327a4b4a, plus this log and evidence commit). Preview withholding never asserts a rate the engine would reject (invalid rates render unknown wording; GB always states the unknown source country); About withholding sentences derive from the catalog via `tax.js`; payout claims are listed-as in preview and evidence-derived in results, with `check-data` cross-checking distribution against stored dividend events (fixture 10/0 failures, real 1156/0); manual-dividend warnings use ex-date crediting language and modelled totals read "Dividends credited"; compare keeps good rows when one investment fails to load, showing an unavailable card with the validation reason; the verify doctor freshness warning follows the 5-weekday rule. Full gates: lint exit 0, node tests 123 pass, pytest 99 pass exit 0 (1 live deselected), ruff check and format clean, e2e 94 passed. deslop and no-comments ran as a labelled author audit (nested comment-sicko spawn refused at depth limit); zero comments added by the diff. Evidence: `docs/sprint-evidence/sprint-20/fix1.txt`. Contracts, interrogate, swarm, and real-surface boxes remain unticked; status stays in-progress and unverified for the coordinator gate.
+
+### 2026-12-11 — Coordinator gate verdict
+
+Gate ran interrogate (2 adversaries), swarm lanes (gates, journeys, failures with preview/payout probes failing as designed), with arena not triggered (fixes prescribed by repros). Seven verified defects (preview withholding validation, GB unknown-source branch, About derivation, payout-versus-events honesty with check-data cross-check, ex-date wording completion, compare partial-load isolation, doctor weekday rule) were fixed in round 1 and rerun clean by the coordinator: tax repros render unknown wording for invalid rates, distribution mismatch fails check-data named, lint clean, npm test 123, e2e 94 passed. Full record: `docs/sprint-evidence/sprint-20/interrogate.md`. Report: `docs/sprint-evidence/sprint-20/report.md`. Status set to verified by the coordinator.
