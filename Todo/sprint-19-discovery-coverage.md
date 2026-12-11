@@ -124,3 +124,9 @@ Full check set at the code-ready head recorded in `docs/sprint-evidence/sprint-1
 ### 2026-12-11 — PR opened (owner handoff)
 
 PR opened ready, stacked on `redesign/sprint-18`: https://github.com/ashcx/sg-investing-v1/pull/21. Owner work stops here. The contracts, interrogate and swarm exit boxes and the verified status stay with the coordinator gate.
+
+### 2026-12-11 — Gate fix round 1 (empty-state axe defect, done)
+
+What changed: the search no-match state put its message and reset button inside the `role=listbox` element, which axe flags as critical `aria-required-children` because a button is not an allowed listbox child, and left `aria-expanded=true` on an empty list. The empty state is now a sibling panel outside the listbox with the same styling, the listbox stays hidden whenever it has no options, and `aria-expanded` reflects actual listbox visibility. Two axe scans joined `tests/e2e/accessibility.spec.mjs` through the existing `expectNoSeriousViolations` helper, one for the open dropdown and one for the no-match state, so this class cannot regress silently.
+
+Evidence `docs/sprint-evidence/sprint-19/fix1.txt`: adversary script clean on both the fixture and real-data serves after the fix (critical violation on both before), lint exit 0, 114 engine tests pass, pytest 99 passed, ruff check and format clean, check-data fixture 10 securities 0 failures, e2e 84 passed. Deslop and no-comments ran as a labelled author audit (nested spawn refused, depth limit), recorded in `fix1.txt`. No test was weakened. The contracts, interrogate and swarm boxes and the verified status stay unticked for the coordinator gate, and the real-surface T4 browser-journey box stays coordinator-owned: no browser-pane journey was driven here and none is claimed.

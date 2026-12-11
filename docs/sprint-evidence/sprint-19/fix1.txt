@@ -1,0 +1,68 @@
+Sprint 19 gate fix round 1 — empty-state axe defect (aria-required-children)
+Branch: redesign/sprint-19, base head ac1d2c0d
+Defect: search no-match state left a visible role=listbox with zero options and a
+disallowed button inside it (axe critical aria-required-children on #combo-list-2),
+aria-expanded=true while the listbox was empty.
+
+=== Adversary before ===
+node /tmp/opencode/gate19B/attack3-emptystate-a11y.mjs
+(servers: worktree frontend, fixture data on 4196, real data on 4195)
+
+=== fixture site, no-match empty state ===
+aria-required-children [critical] Certain ARIA roles must contain particular children
+  help: https://dequeuniversity.com/rules/axe/4.14/aria-required-children?application=playwright
+  nodes: ["#combo-list-2"]
+  html: <ul id="combo-list-2" class="combo-list" role="listbox" aria-label="Search for an investment">
+  failureSummary: Fix any of the following:
+  Element has children which are not allowed: button
+list state: {"listHidden":false,"listAriaExpanded":"true","optionCount":0,"listChildren":["li.role=presentation"]}
+
+=== real site, no-match empty state ===
+aria-required-children [critical] Certain ARIA roles must contain particular children
+  help: https://dequeuniversity.com/rules/axe/4.14/aria-required-children?application=playwright
+  nodes: ["#combo-list-2"]
+  html: <ul id="combo-list-2" class="combo-list" role="listbox" aria-label="Search for an investment">
+  failureSummary: Fix any of the following:
+  Element has children which are not allowed: button
+list state: {"listHidden":false,"listAriaExpanded":"true","optionCount":0,"listChildren":["li.role=presentation"]}
+
+=== Fix ===
+frontend/app/combobox.js: the no-match empty state is now a sibling div.combo-empty
+outside the listbox; the listbox is hidden whenever it has no options; close() also
+hides the empty state; aria-expanded now reflects actual listbox visibility.
+frontend/styles.css: .combo-empty takes the same absolute panel styling the listbox
+had, so the visual state is unchanged.
+tests/e2e/accessibility.spec.mjs: two new axe states via expectNoSeriousViolations —
+open dropdown (options visible, aria-expanded=true) and no-match (empty visible,
+reset button visible, listbox hidden, aria-expanded=false).
+
+=== Adversary after ===
+=== fixture site, no-match empty state ===
+clean
+list state: {"listHidden":true,"listAriaExpanded":"false","optionCount":0,"listChildren":[]}
+
+=== real site, no-match empty state ===
+clean
+list state: {"listHidden":true,"listAriaExpanded":"false","optionCount":0,"listChildren":[]}
+
+=== Author audit (deslop + no-comments) ===
+Nested subagent spawn refused (depth limit), so this is a labelled author audit of
+the diff, not an independent reviewer verdict. Diff adds no comments, no dead code
+(emptyNode replaced by emptyChildren, no unused symbols), no new abstractions.
+3 files changed, 34 insertions, 7 deletions at audit time.
+
+=== Checks ===
+npm run lint: exit 0 (eslint clean)
+npm test: 114 tests, 114 pass, 0 fail
+.venv/bin/python -m pytest -q: 99 passed, 1 deselected
+.venv/bin/ruff check .: All checks passed
+.venv/bin/ruff format --check .: 71 files already formatted
+npm run check-data -- tests/fixtures/dataset: 10 securities, 0 total-return checks,
+  10 without a check, 0 failures
+npm run e2e: 84 passed (2.9m), including the 2 new axe states in
+  tests/e2e/accessibility.spec.mjs (open dropdown, no-match search state)
+
+No test was weakened. The contracts, interrogate and swarm exit boxes and the
+verified status stay unticked for the coordinator gate. The real-surface (T4
+browser-journey) box stays unticked and coordinator-owned: this fix ran no
+browser-pane journey and does not claim one. Interim e2e evidence stands.
