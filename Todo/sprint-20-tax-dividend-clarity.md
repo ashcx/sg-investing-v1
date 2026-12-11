@@ -1,7 +1,7 @@
 ---
 sprint: 20
 name: tax-dividend-clarity
-status: not-started
+status: in-progress
 tier: M
 detail: full
 depends_on: [15, 16]
@@ -16,8 +16,8 @@ The simple tax model is honest on screen: per-security withholding is visible wi
 
 ## Entry criteria
 
-- [ ] Sprint 15 and Sprint 16 verified on the integrated stack, including the frozen dataset schema and serving layout.
-- [ ] Baseline recorded: current withholding and dividend surfacing evidenced on results, preview, and About, plus a recorded probe of provider/config availability for income source country and pay-date fields (present or absent, with counts).
+- [x] Sprint 15 and Sprint 16 verified on the integrated stack, including the frozen dataset schema and serving layout.
+- [x] Baseline recorded: current withholding and dividend surfacing evidenced on results, preview, and About, plus a recorded probe of provider/config availability for income source country and pay-date fields (present or absent, with counts). Evidence: `docs/sprint-evidence/sprint-20/entry-baseline.txt` (source-country reliable present 0/5 live, pay-date 0/5; config 0/1289).
 
 ## Depends on
 
@@ -73,3 +73,7 @@ User decision record: `Todo/attention.md`. Current model: `docs/architecture.md`
 ### 2026-12-11 — Planning
 
 Outline expanded at entry. Tier M because surfaces change but engine tax math does not.
+
+### 2026-12-11 — Entry baseline
+
+Status set to in-progress. Bootstrap: `.venv` (Python 3.12.3, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0) and `npm ci` (Node v22.23.2, 85 packages). Baseline recorded in `docs/sprint-evidence/sprint-20/entry-baseline.txt`: result assumptions already state a rate with US basis only, preview shows rate without basis, About claims dividends are "counted when they were paid" and calls GB listings Irish with no stored source-country field. Probe verdict: income source country reliable present 0/5 live samples (0/1289 config rows, 0/10 fixture securities), pay date present 0/5. Unknown stays unknown; no schema field will be invented in T3. Next: T1.
