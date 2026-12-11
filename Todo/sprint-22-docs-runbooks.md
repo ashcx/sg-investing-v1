@@ -25,7 +25,7 @@ Sprint 16 provides proven update and deploy-build commands. Sprints 17, 20, and 
 
 ## Tasks
 
-- [ ] **S22-T1 — Real README from proven commands** (route: feature)
+- [x] **S22-T1 — Real README from proven commands** (route: feature)
   - Files: `README.md`, `docs/architecture.md`
   - Accept: **Given** a clean checkout of the integrated stack, **when** a new operator follows the README, **then** install, fixture serve, test, lint, check-data, build-site, and e2e commands all run as written and lead to a working local site, with no legacy pack, R2, adapter, or sprint-system instructions presented as current.
   - Verify: `npm run check-data -- tests/fixtures/dataset` → exit 0
@@ -73,3 +73,7 @@ Outline expanded at entry. Tier S because the change is documentation only.
 ### 2026-12-11 — Entry baseline (done)
 
 Status: done. Bootstrapped `.venv` (`pip install -e ".[dev,market-data]"` exit 0; Python 3.12.3, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0; pyproject defines no `market-data` extra) and `npm ci` exit 0 (Node v22.23.2, npm 10.9.8, 85 packages, 0 vulnerabilities). Recorded the README stub inventory, the missing runbooks, and every stale legacy command/path from `main` before rewriting. Evidence: `docs/sprint-evidence/sprint-22/baseline.txt`. Next: T1.
+
+### 2026-12-11 — S22-T1 real README (done)
+
+Status: done. Replaced the 11-line stub with install, fixture serve, verify-skill launch/doctor, real-site build (data-branch worktree prerequisite stated), check commands, and a short methodology/limitations summary. The stub claim that a scheduled job already keeps data fresh is gone. Links to `docs/deployment.md` and `docs/data-updates.md` resolve at T2. Verify: `npm run check-data -- tests/fixtures/dataset` exit 0 (10 securities, 0 failures); verify launch/doctor PASS on the fixture site; `build-site` from a real data-branch worktree exit 0 and `npm run check-data -- site/data` exit 0 (1,156 securities, 1,156 checks, 0 failures). Evidence: `docs/sprint-evidence/sprint-22/t1.txt`. Decision: document the pip command exactly as bootstrapped, with a note that pyproject has no `market-data` extra. Next: T2.

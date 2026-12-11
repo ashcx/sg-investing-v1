@@ -1,0 +1,31 @@
+S22-T1 README from proven commands
+run date (UTC): 2026-12-11T16:54:37Z
+head: 58d8491e752aa6ae93b8c344b331d3e2c3eb4b07
+$ npm run check-data -- tests/fixtures/dataset
+
+> check-data
+> node tools/check-data.mjs tests/fixtures/dataset
+
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+EXIT:0
+$ ./.claude/skills/verify/launch.sh 4173
+ready: http://127.0.0.1:4173/sg-investing-v1/ (pid 309824)
+LAUNCH_EXIT:0
+$ ./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/
+PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-04, published securities 10
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+DOCTOR_EXIT:0
+$ curl fixture index title
+<title>SG / Invest</title>
+fixture server stopped
+$ .venv/bin/python -m sg_investing build-site --data /tmp/opencode/sg-s22-data --out site  (data-branch worktree prerequisite, run for this proof)
+BUILD_EXIT:0
+$ npm run check-data -- site/data
+
+> check-data
+> node tools/check-data.mjs site/data
+
+check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+EXIT:0
