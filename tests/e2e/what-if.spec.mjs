@@ -22,7 +22,7 @@ test('one-time investment shows the engine own numbers', async ({ page, app }) =
     `a ${gain < 0 ? 'loss' : 'gain'} of ${sgd(Math.abs(gain))}, about ${pct(expected.annualReturn)} per year`,
   );
   const facts = page.locator('.facts');
-  await expect(facts).toContainText(`Dividends received${sgd(expected.dividends.netSgd)}`);
+  await expect(facts).toContainText(`Dividends credited${sgd(expected.dividends.netSgd)}`);
   await expect(facts).toContainText(`after ${sgd(expected.dividends.taxSgd)} tax`);
   await expect(facts).toContainText(pct(expected.maxDrawdown));
   await expect(page.locator('.notes')).toHaveCount(0);
@@ -46,7 +46,7 @@ test('monthly investing with a starting amount matches the engine and counts eve
   await expect(headline(page)).toContainText(`would have grown to ${sgd(expected.valueSgd)} by ${longDate(expected.end)}`);
   await expect(page.locator('.gain-line')).toContainText(`You would have put in ${sgd(expected.investedSgd)}`);
   await expect(page.locator('.facts')).toContainText(`Times you invested${expected.buys}`);
-  await expect(page.locator('.facts')).toContainText(`Dividends received${sgd(expected.dividends.netSgd)}`);
+  await expect(page.locator('.facts')).toContainText(`Dividends credited${sgd(expected.dividends.netSgd)}`);
 });
 
 test('turning dividend reinvestment off changes the answer to the engine own figure', async ({ page, app }) => {

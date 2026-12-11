@@ -63,7 +63,7 @@ function dividendDetail(symbol, result) {
 
 function facts(symbol, result, snap) {
   const items = [
-    fact('Dividends received', sgd(result.dividends.netSgd), dividendDetail(symbol, result)),
+    fact('Dividends credited', sgd(result.dividends.netSgd), dividendDetail(symbol, result)),
     fact('Worst fall along the way', percent(result.maxDrawdown),
       'The biggest drop from a high point. Dips like this are normal.'),
   ];

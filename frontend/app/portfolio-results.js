@@ -55,7 +55,7 @@ function facts(result) {
   const items = [
     ['Realised gain', sgd(result.realisedGainSgd, { signed: true }), 'from sales'],
     ['Unrealised gain', sgd(result.unrealisedGainSgd, { signed: true }), 'on what you still hold'],
-    ['Dividends received', sgd(result.dividends.netSgd), 'after tax and fees'],
+    ['Dividends credited', sgd(result.dividends.netSgd), 'after tax and fees'],
     ...cashFacts(result),
   ];
   return h('dl', { class: 'facts' }, items.map(([label, value, detail]) => h('div', { class: 'fact' },
