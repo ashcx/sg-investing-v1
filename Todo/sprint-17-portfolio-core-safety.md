@@ -1,7 +1,7 @@
 ---
 sprint: 17
 name: portfolio-core-safety
-status: not-started
+status: in-progress
 tier: L
 detail: full
 depends_on: [15]
@@ -88,3 +88,9 @@ Legacy portfolio contract: `git show main:docs/portfolio-static.md` and archived
 ### 2026-12-11 — Planning
 
 Tier L because the ledger schema is a frozen storage contract with migration consequences. User decision applied: core-plus-safety depth, explicit fees only. Interrogation fixes applied: arena-decided field mapping as the first step of T1, fixtures created in T1, engine `book.js`/`summary.js` in scope, migration testable under Node via injected adapters, differential verify under pytest.
+
+### 2026-12-11 — Bootstrap (owner start)
+
+Branch `redesign/sprint-17` off `757f0c72` (Sprint 16 verified head). Arena verdict applied without re-arena: base candidate A dual-funding-mode design; grafts from B listed in T1/T4/T5 tasks below.
+
+Bootstrap recorded: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev,market-data]"` succeeded. Python 3.12.3, pip 24.0, pytest 9.2.0, ruff 0.17.7, sg-investing 2.0.0 (editable). Node v22.23.2, npm 10.9.8 via `npm ci` (85 packages, 0 vulnerabilities). `.venv` and `node_modules` are gitignored and not committed.
