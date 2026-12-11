@@ -222,6 +222,30 @@ test('import preview Cancel and Confirm restore focus to the status line', async
   await expect(statusLine).toBeFocused();
 });
 
+test('the portfolio status line never shows a literal null', async ({ page, app }) => {
+  await app.open('portfolio');
+  const csv = [
+    'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd',
+    '2023-03-15,buy,buy,AAPL,USD,10,150,,,',
+  ].join('\n');
+  const file = { name: 'preview.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) };
+  const statusLine = page.locator('[data-view="portfolio"] .status-line');
+  const statusText = () => statusLine.evaluate((el) => el.textContent);
+
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.locator('.import-preview')).toBeVisible();
+  expect(await statusText()).toBe('Import preview: 1 entry ready. Nothing changes until you confirm.');
+
+  await page.getByRole('button', { name: 'Cancel import' }).click();
+  expect(await statusText()).toBe('Import cancelled. Your list is unchanged.');
+
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.locator('.import-preview')).toBeVisible();
+  await page.getByRole('button', { name: 'Import these entries' }).click();
+  await expect(page.locator('[data-view="portfolio"] tbody tr[data-id]')).toHaveCount(1);
+  expect(await statusText()).toBe('Imported 1 entry. This replaced your list.Undo');
+});
+
 test('blocked what-if guidance is itself the live status', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByLabel('Amount', { exact: true }).fill('0');

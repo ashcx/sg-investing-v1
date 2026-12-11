@@ -186,9 +186,20 @@ function executedCashFunded(entries, result) {
     && !excluded.has(entry.date));
 }
 
+function createStatusLine(status) {
+  return (text, undo) => {
+    status.hidden = !text;
+    status.replaceChildren(...[
+      ...(text ? [text] : []),
+      ...(undo ? [button('Undo', undo, 'quiet')] : []),
+    ]);
+  };
+}
+
 export function mount(container) {
   let entries = loadEntries();
   const status = h('div', { class: 'status-line', role: 'status', tabindex: '-1', hidden: true });
+  const say = createStatusLine(status);
   const listHost = h('div');
   const previewHost = h('div');
   const migrationHost = h('div');
@@ -209,11 +220,6 @@ export function mount(container) {
     compute: (snap) => evaluatePortfolio(snap),
     render: (result, snap) => renderValue(result, snap),
   });
-
-  function say(text, undo) {
-    status.hidden = !text;
-    status.replaceChildren(text, undo ? button('Undo', undo, 'quiet') : null);
-  }
 
   function commit(next, message) {
     const before = entries;
