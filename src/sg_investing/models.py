@@ -28,12 +28,17 @@ class Event(NamedTuple):
 
 @dataclass(frozen=True, slots=True)
 class Meta:
-    """Listing metadata as the provider reports it. `currency` may be a minor unit such as GBp."""
+    """Listing metadata as the provider reports it. `currency` may be a minor unit such as GBp.
+
+    `isin` is a validated ISIN string, or None when the provider supplied no
+    reliable one. It is cleaned at the provider boundary (canonical.clean_isin).
+    """
 
     currency: str
     quote_type: str
     exchange: str
     name: str
+    isin: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +78,7 @@ class Security:
     first_date: date
     last_date: date
     check: Check | None
+    isin: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

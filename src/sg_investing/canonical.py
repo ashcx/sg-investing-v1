@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from bisect import bisect_left
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -19,6 +20,37 @@ RESTATEMENT_TOLERANCE = Decimal("0.005")
 SETTLE_HOURS = 22
 _MINOR_UNITS = {"GBp": "GBP", "GBX": "GBP"}
 _ONE = Decimal(1)
+ISIN_SHAPE = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
+
+
+def _isin_check_digit(first_eleven: str) -> int:
+    digits = "".join(ch if ch.isdigit() else str(ord(ch) - 55) for ch in first_eleven)
+    total = 0
+    for index, ch in enumerate(reversed(digits)):
+        digit = int(ch)
+        if index % 2 == 0:
+            digit *= 2
+            if digit > 9:
+                digit -= 9
+        total += digit
+    return (10 - total % 10) % 10
+
+
+def valid_isin(value: object) -> bool:
+    """True when `value` is an ISIN string with valid shape and check digit."""
+    return (
+        isinstance(value, str)
+        and ISIN_SHAPE.match(value) is not None
+        and _isin_check_digit(value[:11]) == int(value[11])
+    )
+
+
+def clean_isin(value: object) -> str | None:
+    """Normalise a provider-supplied ISIN, or None when it is not a reliable one."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip().upper()
+    return text if valid_isin(text) else None
 
 
 def quantize(value: Decimal, places: int) -> Decimal:

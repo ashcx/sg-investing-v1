@@ -113,6 +113,15 @@ def test_published_security_carries_the_derived_metadata(tmp_path):
     assert found["D.L"]["currency"] == "USD"
 
 
+def test_isin_from_provider_metadata_reaches_universe_json(tmp_path):
+    meta = Meta("USD", "EQUITY", "NasdaqGS", "Test Corp", isin="US46090E1038")
+    fake = provider(AAA=truth(meta=meta), ZZZ=truth())
+    dataset, _ = boot(tmp_path, fake, "AAA", "ZZZ")
+    found = universe(dataset.root)
+    assert found["AAA"]["isin"] == "US46090E1038"
+    assert found["ZZZ"]["isin"] is None
+
+
 def test_sgx_trusts_are_reits_and_unsupported_listings_are_excluded(tmp_path):
     reit = Meta("SGD", "EQUITY", "SES", "Test Commercial Trust")
     fake = provider(**{"T.SI": truth(meta=reit), "V.SW": truth()})

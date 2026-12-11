@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import yfinance as yf
 
+from sg_investing.canonical import clean_isin
 from sg_investing.models import FetchFailure, Meta, Point, RawHistory
 
 if TYPE_CHECKING:
@@ -198,7 +199,9 @@ class YahooProvider:
             return FetchFailure("no metadata from provider")
         name = raw.get("longName") or raw.get("shortName") or ""
         exchange = raw.get("fullExchangeName") or raw.get("exchangeName") or ""
-        return Meta(str(currency), str(quote_type), str(exchange), str(name))
+        return Meta(
+            str(currency), str(quote_type), str(exchange), str(name), clean_isin(raw.get("isin"))
+        )
 
     def history(
         self, symbols: Sequence[str], start: date, meta_for: Collection[str] = ()

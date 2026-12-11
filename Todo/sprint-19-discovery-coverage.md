@@ -25,7 +25,7 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
 
 ## Tasks
 
-- [ ] **S19-T1 — ISIN end to end where the provider supplies it** (route: feature)
+- [x] **S19-T1 — ISIN end to end where the provider supplies it** (route: feature)
   - Files: `config/universe.csv`, `src/sg_investing/provider.py`, `src/sg_investing/canonical.py`, `src/sg_investing/models.py`, `src/sg_investing/dataset.py`, `src/sg_investing/site.py`, `frontend/engine/csv.js`, `docs/architecture.md`
   - Shape: `Security.isin` is a nullable plain string in the canonical and serving schemas. Pipeline records ISIN only from a probed reliable provider field; absent stays null, never invented. Engine universe parsing validates shape when present and ignores absence. Architecture §1.4 updated in the same change.
   - Accept: **Given** the recorded provider probe, **when** the dataset rebuilds and the engine parses the serving universe, **then** probed symbols carry their ISIN through pipeline, serving JSON, and engine with oracle agreement, and symbols without one carry null with all existing totals unchanged.
@@ -80,3 +80,11 @@ Owner bootstrap: `.venv` from `python3 -m venv .venv` plus `pip install -e ".[de
 Provider probe across 38 sampled securities (fixture 10 plus first 10 per listing class), evidence `probe.txt`, script `probe_isin.py`: history metadata ISIN present 0, absent 38, reliable 0. Ticker info ISIN present 0, absent 38, reliable 0. `get_isin()` present 0, absent 38, reliable 0 (it returns `-`; its Business Insider suggest endpoint answered 404 when checked directly). Reliable means ISIN shape plus a valid Luhn check digit. Reverse probe of three issuer-sourced candidates returned reliable matches for QQQ (US46090E1038, Yahoo search top symbol QQQ) and AAPL (US0378331005, top symbol AAPL), and CSPX.L (IE00B5BMR087, Yahoo top quote CSSPX.MI with the same fund name, another listing of the same share class).
 
 Decisions from the probe. The pipeline records an ISIN only when the provider metadata field is present and valid, so today's Yahoo responses yield null everywhere and no value is invented. The fixture dataset will carry only the three reverse-probed ISINs above, with totals unchanged. Search and preview state plainly where no ISIN is on file. Fixture `check` values stay null per architecture section 1.4, so a fixture preview shows without-a-check plainly and the checked-with-window case is proved with intercepted serving data in e2e.
+
+### 2026-12-11 — S19-T1 ISIN end to end (done)
+
+What changed: `Security.isin` and `Meta.isin` are nullable strings. The provider boundary keeps a metadata ISIN only when shape and Luhn check digit are valid (`canonical.clean_isin`), so current Yahoo responses record null everywhere. `build_security` carries it, `dataset` writes it and reads old files without the key as null (a present invalid value raises), serving JSON carries it unchanged through `universe_text`, and the engine parser validates shape and check digit when present and ignores absence. The oracle reader carries `isin` too. The fixture dataset gained the three reverse-probed values (QQQ, AAPL, CSPX.L) and nulls elsewhere, 10 inserted lines with price totals untouched. Architecture section 1.4 documents the additive field. `config/universe.csv` was not changed: the probe found no provider value to record there, and a hand-filled column would be invented data.
+
+Verify: `.venv/bin/python -m pytest -q && npm test` exit 0 (114 engine tests pass). `ruff check` and `ruff format --check` clean, eslint clean, `check-data` on the fixture reports 10 securities and 0 failures. Python and engine reads of the fixture agree on every ISIN in `docs/sprint-evidence/sprint-19/t1.txt`.
+
+Next: S19-T2 search.
