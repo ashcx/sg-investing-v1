@@ -1,7 +1,7 @@
 ---
 sprint: 22
 name: docs-runbooks
-status: in-progress
+status: verified
 tier: S
 detail: full
 depends_on: [16, 17, 20, 21]
@@ -50,11 +50,11 @@ Sprint 16 provides proven update and deploy-build commands. Sprints 17, 20, and 
 
 - [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
 - [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-22/checks.txt`.
-- [ ] Real surface driven: documented README commands executed from a clean state on the integrated app, captures saved and named in the Log.
-- [ ] Contracts preserved: no code or behaviour change (documentation only), verified by the full check set passing and the diff touching only `README.md` and `docs/`.
+- [x] Real surface driven: documented README commands executed from a clean state on the integrated app, captures saved and named in the Log.
+- [x] Contracts preserved: no code or behaviour change (documentation only), verified by the full check set passing and the diff touching only `README.md` and `docs/`.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-22/deslop.txt`.
-- [ ] Independent diff review completed against the Goal, `docs/sprint-evidence/sprint-22/interrogate.md` saved with a verdict.
-- [ ] PR opened ready stacked on Sprint 21, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] Independent diff review completed against the Goal, `docs/sprint-evidence/sprint-22/interrogate.md` saved with a verdict.
+- [x] PR opened ready stacked on Sprint 21, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -101,3 +101,7 @@ PR opened ready, stacked on `redesign/sprint-21`: https://github.com/ashcx/sg-in
 ### 2026-12-12 — Gate fix round 1
 
 Status: done. Closed the ten verified gate defects in documentation and the evidence checker only, with no product code change. The checker now scans all four docs with historical-marker-only exemptions, validates sg_investing subcommands and flags derived from the `cli.py` parser definitions, referenced npm scripts, and inline, reference-style, and HTML links. The pre-fix checker passed every mutation case. The strengthened checker fails each one and passes the pristine docs. A scratch clone with a deliberately stale local `data` ref built 1,158 securities through the old worktree form and 1,156 through the documented detached `origin/data` form. The runbooks now state the interim-publish landing risk, revert-via-PR rollback, the baseline-first exclusion cap with its floor formula, fetch-and-compare publish guards with a no-change skip, and the token and permission prerequisites. Full gates pass at the fixed head. Evidence: `docs/sprint-evidence/sprint-22/fix1.txt`. Contracts, interrogate, swarm, real-surface, and PR boxes stay unticked for the coordinator gate. Status stays `in-progress`, not verified.
+
+### 2026-12-12 — Coordinator gate verdict
+
+Gate ran interrogate (A muse BLOCK on stale-data build, universe truth, checker holes; B muse replacement on runbook operability), swarm lanes (gates 8/8, journeys e2e 165, failures checker mutations FAIL pre-fix), with arena not triggered (fixes prescribed by repros). Ten verified defects (stale detached form, universe contradictions, checker legacy/flag/anchor holes, enable-by-name, interim-publish warning, rollback commands, cap baseline and rounding, precedent correction, publish guards, prerequisites, weekday wording) were fixed in round 1 and rerun clean by the coordinator: mutation corpus fails named on wrong flag, R2 instruction, architecture packs path, and reference anchor while pristine docs pass; stale-local scratch build via documented detached form yields 1156 securities with DU4 absent. Full record: `docs/sprint-evidence/sprint-22/interrogate.md`. Report: `docs/sprint-evidence/sprint-22/report.md`. Status set to verified by the coordinator.
