@@ -1,7 +1,7 @@
 ---
 sprint: 15
 name: integrate-redesign-lanes
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: []
@@ -79,9 +79,9 @@ Nothing. Provides the integrated branch, frozen engine API and provider-check to
 - [x] Real surface driven: verify-skill What-if journey on the fixture-served integrated app, captures saved under the evidence directory named in the Log.
 - [x] Contracts preserved: serving layout, engine shapes, hash routes, and storage key match the frozen table in `Todo/orchestration-plan.md`, verified by the fixture dataset remaining unmodified (`git status` clean for `tests/fixtures/dataset`).
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-15/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-15/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the code-ready head: lint, unit, differential, e2e, check-data, and pytest lanes each observed green with output in `checks.txt`.
-- [ ] PRs opened ready (03→02, 04→03, integrated→main), CI observed green at the integrated head and python green at lane heads (lane javascript reds accepted as stack intermediates by recorded coordinator override on PRs 15/16), URLs recorded here and in `TODO.md`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-15/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the code-ready head: lint, unit, differential, e2e, check-data, and pytest lanes each observed green with output in `checks.txt`.
+- [x] PRs opened ready (03→02, 04→03, integrated→main), CI observed green at the integrated head and python green at lane heads (lane javascript reds accepted as stack intermediates by recorded coordinator override on PRs 15/16), URLs recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -132,3 +132,7 @@ In plain words, the app you had on the side branches is now one working app you 
 
 ### 2026-12-11 — Gate fix round 1 (arena B withholding, check-data/doctor/launch hardening)
 Status: done, awaiting coordinator gate (exit boxes for interrogate, swarm and PR-green stay unticked; verified not set). Arena verdict applied: candidate B (scratch /tmp/opencode/arena-f3-b) is the base for the withholding fix, candidate A rejected for whole-catalog blast radius, no grafts; pre-check confirmed the scratch differs from integrated frontend in exactly the 3 named files. Commits on redesign/integrated: d1565fe port arena B (parseSecurity export, isIsoDate re-export, loadSecurity via parsed(parseSecurity(...)), usable() requires a real ISO last_price_date, no catalog-wide validation); 86a9a72 parseMarket() with no argument returns typed invalid_data; 619de6c check-data one-line named failures for unreadable/malformed/missing universe.json/status.json and CSVs (never a stack), status date/generated_at/count/non-empty-universe validation, per-entry withholding as plain decimal 0..1 mirroring the engine, architecture section 4 minimum 20 trading days, and the isolated-spike mirror from validate.py (3x jump undone within 15%, no split, 0.10 floor; any spike row in published data fails because the pipeline drops up to three before publishing); 0862162 doctor FAILs on missing/invalid last_price_date, missing/non-numeric/mismatched published count and missing generated_at, unparseable freshness age is FAIL while parseable-old stays WARN; b6666e9 launch confirms the recorded pid is alive (kill -0 and not a zombie) before ready, and on child death prints FAIL with the log path, clears the pidfile and exits 1. Repros before/after: bad withholding x3 (abc, missing, '2') now typed DataLoadError instead of DecimalError or silently wrong tax, garbage status date rejected at catalog load, ds-good simulate byte-identical (valueSgd 18571.39), gateA short-history/bad-status/bad-universe/bad-tick/count-mismatch/bad-withholding each exit 1 with one named failure, empty-dir check-data clean exit 1, doctor correct on good/stale/bad live servers, launch fails on a foreign-occupied port and readies on a free port. Full gates at b6666e9: lint exit 0, npm test 74 pass, pytest 74 passed 1 deselected, ruff check and format clean (54 files), e2e 49 passed, check-data fixture 10 securities 0 failures. Deslop and no-comments audit output saved in the evidence file (nested comment-sicko spawn refused by runtime depth limit, labelled author audit; the one retained arena JSDoc line disclosed there). Evidence: docs/sprint-evidence/sprint-15/fix1.txt. Next: coordinator re-gates the sprint.
+
+### 2026-12-11 — Coordinator gate verdict
+
+Gate ran interrogate (2 adversaries), swarm lanes (gates, journeys, failure modes), and arena on the withholding fix shape (candidates muse/qwen, judge deepseek; verdict B, no graft). Verified findings G1–G7 (check-data crash and silent-pass holes, missing 20-day minimum, withholding bypass, doctor overclaim, launch dead-PID, parseMarket throw) were fixed in round 1 (`d1565fe`…`a846ef5`) and rerun clean by the coordinator (repros typed, lint/test/check-data/e2e 49 green at `a846ef5`). Lane PR javascript reds dispositioned by recorded override on PRs 15/16 (stack intermediates; integrated head green is the landing gate). Full record: `docs/sprint-evidence/sprint-15/interrogate.md`. Report: `docs/sprint-evidence/sprint-15/report.md`. Status set to verified by the coordinator.
