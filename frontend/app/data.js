@@ -1,4 +1,4 @@
-import { parseEvents, parseFx, parsePrices } from '../engine/index.js';
+import { isIsoDate, parseFx, parseSecurity } from '../engine/index.js';
 
 const DATA_URL = new URL('../data/', import.meta.url);
 
@@ -70,7 +70,7 @@ function usable(universe, status) {
   const text = (value) => typeof value === 'string' && value !== '';
   return Array.isArray(universe) && universe.length > 0
     && universe.every((s) => s && text(s.symbol) && text(s.name) && text(s.currency) && text(s.first_date))
-    && status && text(status.last_price_date) && text(status.generated_at);
+    && status && isIsoDate(status.last_price_date) && text(status.generated_at);
 }
 
 /** Load the list of investments and the status. Call again after a failure to retry. */
@@ -106,11 +106,7 @@ function loadSecurity(security) {
       fetchText(`prices/${symbol}.csv`, symbol),
       fetchText(`events/${symbol}.csv`, symbol),
     ]);
-    market.securities.set(symbol, {
-      security,
-      prices: parsed(parsePrices(prices, symbol), symbol),
-      events: parsed(parseEvents(events, symbol), symbol),
-    });
+    market.securities.set(symbol, parsed(parseSecurity(security, prices, events), symbol));
   });
 }
 

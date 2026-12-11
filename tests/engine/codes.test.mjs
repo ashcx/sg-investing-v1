@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FAILURE_CODES, NOTE_CODES, parseMarket, replay, simulate } from '../../frontend/engine/index.js';
+import { FAILURE_CODES, NOTE_CODES, parseMarket, parseSecurity, replay, simulate } from '../../frontend/engine/index.js';
 import { assertFailure, assertOk, buildMarket, buy, noteCodes, sell, usdMarket } from './support.mjs';
 
 const END = { end: '2024-01-08' };
@@ -92,6 +92,20 @@ describe('failure codes', () => {
     ]) {
       assertFailure(result, 'invalid_data');
     }
+  });
+
+  it('invalid_data for a security with missing or out-of-range withholding', () => {
+    const prices = 'date,close\n2024-01-02,10\n';
+    const events = 'date,type,value\n';
+    for (const withholding of [undefined, 'abc', '2', '-0.3', '1e-1', 0.3]) {
+      assertFailure(
+        parseSecurity({ symbol: 'AAA', currency: 'USD', withholding }, prices, events),
+        'invalid_data',
+        { symbol: 'AAA' },
+      );
+    }
+    assert.equal(parseSecurity({ symbol: 'AAA', currency: 'USD', withholding: '0.30' }, prices, events).ok, true);
+    assert.equal(parseSecurity({ symbol: 'AAA', currency: 'USD', withholding: '1' }, prices, events).ok, true);
   });
 });
 

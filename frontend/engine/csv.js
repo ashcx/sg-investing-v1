@@ -86,7 +86,8 @@ function securityError(security) {
   return null;
 }
 
-function parseSecurity(security, prices, events) {
+/** One universe entry plus its file texts to a validated market entry, or a Failure. */
+export function parseSecurity(security, prices, events) {
   const error = securityError(security);
   if (error) return failure('invalid_data', `universe.json: ${error}`, { symbol: security?.symbol });
   const parsedPrices = parsePrices(prices, security.symbol);
