@@ -5,7 +5,7 @@ status: in-progress
 tier: L
 detail: full
 depends_on: [15, 16]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/21"
 ---
 
 # Sprint 19 — Discovery: ISIN search and per-security coverage preview
@@ -54,7 +54,7 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
 - [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass, exact result recorded in `docs/sprint-evidence/sprint-19/checks.txt`.
 - [ ] Real surface driven: verify-skill explore journey on the integrated app, captures saved and named in the Log.
 - [ ] Contracts preserved: serving-layout change is additive (`isin` nullable), verified by fixture totals unchanged, old serving files without `isin` still parsing, and differential suites green.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-19/deslop.txt`.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-19/deslop.txt`. (Author audit, labelled: nested reviewer spawn refused.)
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-19/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the code-ready head: search lane, preview lane, and regression lane against Sprint 18 behaviour each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 18, CI observed green at the head, URL recorded here and in `TODO.md`.
@@ -65,7 +65,7 @@ Universe breadth restoration (user decision: curated universe). Facet filters be
 
 ## References
 
-Legacy discovery contract: archived `Todo/sprint-10-workspace-and-discovery.md`. Current schema gap: no ISIN field in `docs/architecture.md` §1.4. Provider probe requirement is S19 entry criterion 2.
+Legacy discovery contract: archived `Todo/sprint-10-workspace-and-discovery.md`. Current schema gap: no ISIN field in `docs/architecture.md` §1.4. Provider probe requirement is S19 entry criterion 2. PR (stacked on Sprint 18): https://github.com/ashcx/sg-investing-v1/pull/21
 
 ## Log
 
@@ -120,3 +120,7 @@ Next: exit checks, deslop and no-comments audits, PR.
 Full check set at the code-ready head recorded in `docs/sprint-evidence/sprint-19/checks.txt`: lint, 114 engine tests, pytest, ruff check, ruff format check, 82 e2e tests, and check-data on the fixture dataset (10 securities, 0 failures) all exit 0. Deslop and no-comments ran as a labelled author audit because the nested reviewer spawn was refused (depth limit); record in `deslop.txt`, 0 deletions, 0 code edits. The contracts, interrogate and swarm exit boxes stay unticked for the coordinator gate, as does the verified status. The real-surface box stays unticked at owner level: the explore journey is proved by doctor exit 0 plus Chromium e2e as labelled interim evidence under BLOCKED-HARNESS (T4), pending a browser-pane run where browser tools resolve.
 
 /bro: You can now find an investment by typing its ISIN, not just its ticker or name, on the investments our data actually carries an ISIN for. I checked our data provider carefully first and it does not hand us ISINs at all today, so I only recorded the three ISINs I could verify against the provider itself (QQQ, Apple and the S&P 500 ETF in the test data) and left everything else blank rather than guessing codes. When you search, results now show the ISIN when we have one, and if nothing matches the page tells you plainly that some investments have no ISIN on file and offers a one-click reset back to the popular picks. While you browse results, before you commit to a choice, a small preview shows how far back the price history goes, whether our total-return check is on file for it, how much dividend tax is taken, and whether it pays dividends out or rolls them up. Older data files without ISINs still work exactly as before.
+
+### 2026-12-11 — PR opened (owner handoff)
+
+PR opened ready, stacked on `redesign/sprint-18`: https://github.com/ashcx/sg-investing-v1/pull/21. Owner work stops here. The contracts, interrogate and swarm exit boxes and the verified status stay with the coordinator gate.
