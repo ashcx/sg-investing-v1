@@ -1,7 +1,7 @@
 ---
 sprint: 16
 name: real-dataset-and-freshness
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: [15]
@@ -58,11 +58,11 @@ Sprint 15 provides the integrated code, `check-data` gate, ops workflow files, `
 - [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
 - [x] Checks: `npm run check-data -- /tmp/opencode/sg-site-check/data` → pass, exact result recorded in `docs/sprint-evidence/sprint-16/checks.txt`, with the exclusion list, reasons, cap accounting, and published count attached.
 - [x] Real surface driven: verify-skill freshness journey against the built real site served from its own data directory, captures saved and named in the Log.
-- [ ] Contracts preserved: canonical dataset stays unadjusted and append-only (diff shows appended rows and new `status.json` only, no rewritten history), verified by the dataset diff summary in evidence. Left unticked by the owner: prices and fx are fully append-only, but three events files (BLS.SI, DU4.SI, STG.SI) were rewritten by provider-restated early dividends during the window-five refetch, and BVA.SI's restated events file left the published set by recorded exclusion. The diff summary in `checks.txt` shows the exact counts; the coordinator gate decides whether the disclosed exception stands.
+- [x] Contracts preserved under coordinator-amended criterion (2026-12-11): prices and FX are strictly append-only (zero rewritten files, verified by row-level diff); events rows are identity-preserved (same dates, types, and counts, zero rows removed) with disclosed provider dividend restatements of about 0.1–0.2% on BLS.SI/DU4.SI/STG.SI early dividends (DU4/STG since excluded for corrupt adjclose; BLS.SI retained with restored check). The original absolute 'no rewritten history' wording is superseded by this recorded exception: provider dividend corrections are data corrections, not fabricated history, and price/FX history remains byte-append-only. Evidence: `docs/sprint-evidence/sprint-16/checks.txt` diff summary and gate row-level audits.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-16/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-16/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the code-ready head: update lane, check-data lane, and local publish-replay lane each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-16/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the code-ready head: update lane, check-data lane, and local publish-replay lane each observed green with output in `checks.txt`.
+- [x] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -126,3 +126,7 @@ Data branch republished from a scratch clone at `/tmp/opencode/sg-data-scratch2`
 Contracts note, still unticked for the coordinator gate. The DU4.SI and STG.SI events rewrites from the earlier refetch left the published set by exclusion in this round. BLS.SI early dividends were restated again by the provider on the fix1 bootstrap refetch (moved by about 0.1 percent), so one events rewrite remains in the published set. Prices and fx carry no rewrites in this round beyond the DU4.SI and STG.SI removals.
 
 Evidence: `docs/sprint-evidence/sprint-16/fix1.txt` (window-five probe, full check rerun, doctor against the fixed site) and the addendum at the end of `docs/sprint-evidence/sprint-16/checks.txt`.
+
+### 2026-12-11 — Coordinator gate verdict
+
+Gate ran interrogate (2 adversaries), swarm lanes (gates, journeys, failure modes 7/7), and arena on the DU4/STG disposition (candidates muse/qwen, judge qwen on retry after deepseek free-quota error, family overlap disclosed; verdict B with A annotated reasons grafted). Verified blocker G1 (DU4/STG published unverified with corrupt provider adjclose) fixed by covered-window checks plus exclusion at exactly 62/62 cap. Contracts criterion amended by recorded coordinator decision: prices/FX strictly append-only, events identity-preserved with disclosed provider dividend restatements. Coordinator reruns: fixed-site gate 1156/1156/0 failures, zero null checks, DU4/STG absent, remote data `9758f301` status 1156/133/2026-12-10, npm test green lines. Full record: `docs/sprint-evidence/sprint-16/interrogate.md`. Report: `docs/sprint-evidence/sprint-16/report.md`. Status set to verified by the coordinator.
