@@ -14,20 +14,20 @@ const raw = readFileSync(inputPath, 'utf8');
 const catalog = JSON.parse(raw);
 if (!Array.isArray(catalog.securities)) throw new Error('legacy catalog has no securities array');
 
-const tickerBySecurityId = {};
+const tickerBySecurityId = new Map();
 let duplicateRows = 0;
 for (const entry of catalog.securities) {
   const { security_id: securityId, ticker } = entry?.security ?? {};
   if (typeof securityId !== 'string' || !securityId || typeof ticker !== 'string' || !ticker) {
     throw new Error(`legacy catalog row lacks security_id or ticker: ${JSON.stringify(entry).slice(0, 120)}`);
   }
-  if (Object.hasOwn(tickerBySecurityId, securityId)) {
-    if (tickerBySecurityId[securityId] !== ticker) {
+  if (tickerBySecurityId.has(securityId)) {
+    if (tickerBySecurityId.get(securityId) !== ticker) {
       throw new Error(`security_id ${securityId} names two tickers`);
     }
     duplicateRows += 1;
   } else {
-    tickerBySecurityId[securityId] = ticker;
+    tickerBySecurityId.set(securityId, ticker);
   }
 }
 
@@ -40,11 +40,11 @@ const source = {
   catalog_rows: catalog.securities.length,
   duplicate_rows: duplicateRows,
   excluded_security_ids: excluded,
-  mapped_security_ids: Object.keys(tickerBySecurityId).length,
+  mapped_security_ids: tickerBySecurityId.size,
 };
 
-const sorted = Object.keys(tickerBySecurityId).sort();
-const lines = sorted.map((id) => `    ${JSON.stringify(id)}: ${JSON.stringify(tickerBySecurityId[id])}`);
+const sorted = [...tickerBySecurityId.keys()].sort();
+const lines = sorted.map((id) => `    ${JSON.stringify(id)}: ${JSON.stringify(tickerBySecurityId.get(id))}`);
 const body = `{\n  "source": ${JSON.stringify(source, null, 2).replaceAll('\n', '\n  ')},\n  "ticker_by_security_id": {\n${lines.join(',\n')}\n  }\n}\n`;
 writeFileSync(outputPath, body);
 console.log(`wrote ${outputPath}: ${sorted.length} security_ids, ${duplicateRows} duplicate rows, `

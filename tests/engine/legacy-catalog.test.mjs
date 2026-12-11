@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { promisify } from 'node:util';
 import legacyCatalog from '../../frontend/app/legacy-catalog.json' with { type: 'json' };
+
+const run = promisify(execFile);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -24,6 +31,28 @@ describe('bundled legacy catalog map', () => {
     assert.equal(map['033fb1d2-3fd4-56d2-a8c3-a83ec4b7e1ee'], 'AAPL');
     assert.equal(map['57080242-2ee5-59f8-8a46-5a3537a2f233'], 'NVDA');
     assert.equal(map['6cfd001d-07dc-44d9-aff8-d6c99b0ee80b'], 'QQQ');
+  });
+
+  it('generator refuses a __proto__ security_id that names two tickers, writing nothing', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'legacy-map-'));
+    const input = join(dir, 'catalog.json');
+    const output = join(dir, 'out.json');
+    writeFileSync(input, JSON.stringify({
+      securities: [
+        { security: { security_id: '__proto__', ticker: 'AAA' } },
+        { security: { security_id: '__proto__', ticker: 'BBB' } },
+      ],
+      excluded_security_ids: [],
+    }));
+    await assert.rejects(
+      run(process.execPath, ['tools/generate-legacy-map.mjs', input, output, 'deadbeef'], { cwd: process.cwd() }),
+      (error) => {
+        assert.equal(error.code, 1);
+        assert.match(error.stderr, /security_id __proto__ names two tickers/);
+        return true;
+      },
+    );
+    assert.equal(existsSync(output), false);
   });
 
   it('keys are UUIDs, values are tickers, and excluded ids stay unmapped', () => {
