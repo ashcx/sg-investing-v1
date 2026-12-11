@@ -7,6 +7,7 @@ import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeNotes } from './messages.js';
 import { nameOf } from './names.js';
 import { amountOf, snapshotInputs } from './state.js';
+import { withholdingText } from './tax.js';
 import { hint, noteList } from './ui.js';
 
 function startText(result, snap) {
@@ -63,10 +64,7 @@ function facts(symbol, result, snap) {
 
 function assumptions(symbol, snap) {
   const security = catalog.bySymbol.get(symbol);
-  const rate = Number(security?.withholding ?? 0);
-  const tax = rate > 0
-    ? `${percent(rate).replace('.0', '')} tax is taken off dividends, as it would be for a Singapore investor in this ${security.country} listing.`
-    : 'No tax is taken off dividends for this listing.';
+  const tax = withholdingText(security);
   const money = security && security.currency !== 'SGD'
     ? `Prices are in ${security.currency}. We convert them to Singapore dollars using each day's exchange rate.`
     : 'Prices are already in Singapore dollars.';

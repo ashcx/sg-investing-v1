@@ -37,7 +37,7 @@ export function mount(container) {
       section('How we work it out',
         h('ul', null,
           h('li', null, 'We replay what would have happened: you buy on the day you choose, at that day’s closing price.'),
-          h('li', null, 'Dividends are counted when they were paid. US-listed investments lose 30% of each dividend to tax. Singapore and Irish-listed ones do not.'),
+          h('li', null, 'Dividends are counted when they were paid. US-listed investments lose 30% of each dividend to tax in this simple model, as for a Singapore investor. Singapore-listed ones lose none. London-listed ones lose none in this simple model.'),
           h('li', null, 'Everything is converted to Singapore dollars using each day’s exchange rate.'),
           h('li', null, 'The same calculation runs for every page, right here in your browser.'))),
       section('Finding an investment',
@@ -53,7 +53,7 @@ export function mount(container) {
           h('li', null, 'Costs count only the fees you enter. In My portfolio, a trade carries the fee you type in, if any. '
             + 'The What if? and Compare pages add no fees of their own, so their figures leave '
             + 'broker fees, platform charges and the gap between buying and selling prices out.'),
-          h('li', null, 'Tax is a simple model: 30% taken off US dividends, none for Singapore and Irish listings, '
+          h('li', null, 'Tax is a simple model: 30% taken off US dividends, none for Singapore and London listings, '
             + 'and no other taxes worked out.'))),
       section('What this cannot tell you',
         h('ul', null,

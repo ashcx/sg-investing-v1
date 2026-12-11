@@ -1,9 +1,12 @@
 import { LATEST, enginePlan, expect, longDate, monthLabel, pct, signedSgd, sgd, test } from './support.mjs';
 
+const GB_WITHHOLDING = '0% dividend withholding in this simple model for a London listing. '
+  + 'The country the dividend income comes from is not stored, so it is unknown here.';
+
 function expectedRow(symbol, start) {
   const result = enginePlan({ symbol, start, end: LATEST, initialSgd: '10000' });
   return [sgd(result.valueSgd), signedSgd(result.gainSgd), pct(result.annualReturn), pct(result.maxDrawdown),
-    sgd(result.dividends.netSgd)];
+    sgd(result.dividends.netSgd), GB_WITHHOLDING];
 }
 
 async function rowCells(page, name) {

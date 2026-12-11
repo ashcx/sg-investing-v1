@@ -25,7 +25,7 @@ Sprint 15 provides the engine and result surface. Sprint 16 freezes the publishe
 
 ## Tasks
 
-- [ ] **S20-T1 — Surface withholding rate and basis** (route: feature)
+- [x] **S20-T1 — Surface withholding rate and basis** (route: feature)
   - Files: `frontend/app/views/about.js`, `frontend/app/result-card.js`, `frontend/app/compare-result.js`, `frontend/app/search.js`, `docs/architecture.md`
   - Shape: Withholding display derives from the serving security record (`withholding` rate) plus stated basis text (for example US dividends 30% for a Singapore investor; SG and GB listings 0% in the simple model). No new engine fields unless the probe proves a reliable source field.
   - Accept: **Given** QQQ, D05.SI, and VUSA.L in results, preview, and About, **when** each surface renders, **then** withholding shows 30%, 0%, and 0% with the basis stated in plain words and identical across surfaces.
@@ -77,3 +77,7 @@ Outline expanded at entry. Tier M because surfaces change but engine tax math do
 ### 2026-12-11 — Entry baseline
 
 Status set to in-progress. Bootstrap: `.venv` (Python 3.12.3, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0) and `npm ci` (Node v22.23.2, 85 packages). Baseline recorded in `docs/sprint-evidence/sprint-20/entry-baseline.txt`: result assumptions already state a rate with US basis only, preview shows rate without basis, About claims dividends are "counted when they were paid" and calls GB listings Irish with no stored source-country field. Probe verdict: income source country reliable present 0/5 live samples (0/1289 config rows, 0/10 fixture securities), pay date present 0/5. Unknown stays unknown; no schema field will be invented in T3. Next: T1.
+
+### 2026-12-11 — S20-T1 done
+
+New `frontend/app/tax.js` `withholdingText` is the single withholding sentence used in preview, result assumptions, and compare. QQQ shows 30% US basis, D05.SI 0% Singapore basis, VUSA.L 0% London basis with source country unknown. Lint exit 0; targeted Playwright (tax, discovery, compare, hybrid) 29 passed. Evidence: `docs/sprint-evidence/sprint-20/t1.txt`. Next: T2.

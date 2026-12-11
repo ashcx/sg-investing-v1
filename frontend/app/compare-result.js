@@ -1,4 +1,5 @@
 import { lineChart } from './chart.js';
+import { catalog } from './data.js';
 import { h } from './dom.js';
 import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeFailure, describeNotes } from './messages.js';
@@ -6,6 +7,7 @@ import { shortNameOf } from './names.js';
 import { startDate } from './calc.js';
 import { dayOf } from './dates.js';
 import { amountOf, snapshotInputs } from './state.js';
+import { withholdingText } from './tax.js';
 import { noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
@@ -42,6 +44,7 @@ function tableRow({ symbol, result }, snap) {
     ['Per year', percent(result.annualReturn)],
     ['Worst fall', percent(result.maxDrawdown)],
     ['Dividends', sgd(result.dividends.netSgd)],
+    ['Dividend withholding', withholdingText(catalog.bySymbol.get(symbol))],
   ];
   return h('tr', null,
     h('td', { class: 'name' }, h('span', { class: `swatch s${color}`, 'aria-hidden': 'true' }), shortNameOf(symbol)),
@@ -49,7 +52,7 @@ function tableRow({ symbol, result }, snap) {
 }
 
 function table(good, snap) {
-  const heads = ['Investment', 'Worth today', 'Gain', 'Per year', 'Worst fall', 'Dividends after tax'];
+  const heads = ['Investment', 'Worth today', 'Gain', 'Per year', 'Worst fall', 'Dividends after tax', 'Dividend withholding'];
   return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'Comparison of the chosen investments'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text)))),
