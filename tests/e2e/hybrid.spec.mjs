@@ -133,6 +133,24 @@ test('changing the month after an exact day resets From to day 01 but keeps the 
   await expect(page.locator('[data-view="what-if"] .headline')).toContainText('in Apr 2019');
 });
 
+test('what-if keeps the previous result labelled beside the guidance when the range cannot run', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  const shown = page.locator('[data-view="what-if"] .headline');
+  await expect(shown).toContainText('Invesco QQQ Trust');
+  const before = await shown.innerText();
+
+  await page.getByLabel('From exact date').fill(LATEST);
+  await expect(slot(page, 'what-if')).toContainText('Pick a start date that comes before the end date.');
+  await expect(slot(page, 'what-if')).toContainText('Previous result');
+  await expect(slot(page, 'what-if')).toContainText('Calculated from S$10,000 once into Invesco QQQ Trust');
+  await expect(shown).toHaveText(before);
+
+  await page.getByLabel('From exact date').fill('2019-03-15');
+  await expect(shown).toContainText('in 15 Mar 2019');
+  await expect(slot(page, 'what-if')).not.toContainText('Previous result');
+});
+
 const STORAGE_KEY = 'sg-invest.portfolio.v1';
 
 async function addTrade(page, { sale = false, date, shares }) {

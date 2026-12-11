@@ -11,8 +11,8 @@ import { loading, problem } from './ui.js';
  * `idle()` returns a node to show when the inputs cannot run yet, or null when they can.
  * `inputsLabel(snapshot)` names the run's inputs; `isGood(value)` says whether a resolved
  * value may replace the retained previous result (default: anything not `{ ok: false }`).
- * While a recalculation is pending or fails, the last successful node stays visible
- * under a Previous label naming the inputs it was calculated from.
+ * While a recalculation is pending, fails, or cannot run yet, the last successful
+ * node stays visible under a Previous label naming its original inputs.
  */
 export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, inputsLabel = () => '', isGood = (value) => value?.ok !== false }) {
   const el = h('section', { class: 'panel slot', 'aria-live': 'polite', 'aria-busy': 'false' });
@@ -36,7 +36,8 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
     const mine = ++ticket;
     const blocked = idle();
     if (blocked) {
-      show(blocked);
+      if (previous) showPrevious(blocked, true);
+      else show(blocked);
       return;
     }
     const requestInputs = snapshot?.();

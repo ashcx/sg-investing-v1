@@ -50,7 +50,9 @@ test('up to four investments can be added, and removing one down to a single one
     await page.getByRole('button', { name: `Remove ${name}` }).click();
   }
   await expect(page.getByText('Add at least two investments to compare.')).toBeVisible();
-  await expect(page.getByRole('table')).toHaveCount(0);
+  await expect(page.locator('[data-view="compare"] .slot')).toContainText('Previous result');
+  await expect(page.getByRole('table')).toHaveCount(1);
+  await expect(page.getByRole('row').first()).toBeVisible();
 });
 
 test('an investment with no prices for the dates is explained and can be removed, the rest still compare', async ({ page, app }) => {
