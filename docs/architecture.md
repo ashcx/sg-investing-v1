@@ -116,11 +116,14 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
 - `distribution` is `accumulating` if the security never paid a dividend in
   its stored history, otherwise `distributing`.
 - `check` records the provider's own dividend-and-split-adjusted total return
-  over `[from, to]`, as `adjclose(to) / adjclose(from) - 1`. The data check
-  compares the engine against it (section 4). In the trimmed test fixtures
-  (`fixture` command) `check` is `null`, because the provider return for the
-  shorter window cannot be recomputed offline. The data check skips a null
-  `check`.
+  over `[from, to]`, as `adjclose(to) / adjclose(from) - 1`. `[from, to]` is
+  the part of the published window the provider's adjclose series actually
+  covers: when the provider's adjclose starts or ends inside the published
+  window, the check covers exactly that intersection (section 4). The data
+  check compares the engine against it (section 4). In the trimmed test
+  fixtures (`fixture` command) `check` is `null`, because the provider return
+  for the shorter window cannot be recomputed offline. The data check skips a
+  null `check`.
 
 ### 1.5 `Status`
 
@@ -433,9 +436,10 @@ For every published security:
   `[check.from, check.to]` and must match `check.provider_total_return`
   within 0.5% of (1 + return). This proves the prices, splits, dividends and
   unadjustment together, on the provider's own reinvestment convention.
-  `check.from` and `check.to` must equal `first_date` and `last_date`, so the
-  check covers exactly the published window. Securities whose `check` is null
-  are skipped.
+  `check.from` and `check.to` must lie inside `first_date` and `last_date` and
+  cover exactly the part of the published window the provider's adjclose
+  history spans, so the check proves precisely what it covers. Securities
+  whose `check` is null are skipped.
 - `last_date` within 5 weekdays of `status.last_price_date` for active
   securities.
 - At least 20 trading days of history, and an FX series for its currency.

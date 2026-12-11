@@ -167,18 +167,17 @@ def trim_after(points: Iterable[Point], cutoff: date) -> list[Point]:
 
 
 def total_return(adjcloses: Sequence[Point], first: date, last: date) -> Check | None:
-    """The provider's own total return over [first, last], or None when adjcloses do not span it.
+    """The provider's own total return over the covered window, or None when there is none.
 
-    The data checks require the check window to equal the published window, so a
-    partial window (the provider's adjclose series starts or ends inside it) can
-    never pass and is recorded as no check instead.
+    The check window is the part of [first, last] the adjcloses actually cover: the
+    provider's adjclose series sometimes starts or ends inside the published window,
+    and a check over exactly that covered window is honest about what it proves
+    (architecture section 4).
     """
     inside = [p for p in adjcloses if first <= p.date <= last and p.value > 0]
     if len(inside) < 2:
         return None
     start, end = min(inside, key=lambda p: p.date), max(inside, key=lambda p: p.date)
-    if start.date != first or end.date != last:
-        return None
     return Check(start.date, end.date, quantize(end.value / start.value - _ONE, PRICE_PLACES))
 
 
