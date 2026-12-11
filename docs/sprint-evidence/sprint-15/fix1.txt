@@ -1,0 +1,296 @@
+Sprint 15 gate fix round 1 — 2026-12-11
+Base 889317e (redesign/integrated). Code head b6666e9; this evidence file lands in the following docs commit.
+Arena verdict applied: candidate B (scratch /tmp/opencode/arena-f3-b) is the base for item 1; candidate A rejected for whole-catalog blast radius. No grafts.
+Focused-fix exception recorded: coordinator gate repros established every cause below (before outputs); each fix preserves existing interfaces and exit contracts except the tightened FAIL conditions the batch specifies; cheap local regression tests cover each item. No architect round taken because the batch prescribes the exact shapes.
+Principles applied: fix-root-causes (validate at the load/check boundary, not in simulate), boundary-discipline (check-data guards at the file boundary, engine stays pure), prove-it-works (repros on the real app loader, real servers), sequence-verifiable-units (one commit per item, each verified before the next).
+
+## Item 1 — Withholding via arena B (commit d1565fe)
+Pre-check: diff -ru integrated/frontend arena-f3-b/frontend showed exactly 3 differing files and nothing else outside .venv/node_modules/test-results. Copied those 3 files byte-for-byte; post-copy diff -ru arena frontend vs integrated frontend is empty.
+- frontend/engine/csv.js: export parseSecurity (was private).
+- frontend/engine/index.js: re-export parseSecurity and isIsoDate.
+- frontend/app/data.js: usable() requires isIsoDate(status.last_price_date); loadSecurity loads via parsed(parseSecurity(...)) so invalid withholding fails as DataLoadError wrapping invalid_data, never a DecimalError inside simulate.
+- tests/engine/codes.test.mjs: parseSecurity typed-fails missing/abc/2/-0.3/1e-1/numeric withholding; accepts 0.30 and 1.
+No catalog-wide validation added: only securities actually loaded are validated, exactly candidate B.
+
+## Item 5 in batch order — parseMarket() with no argument (commit 86a9a72)
+frontend/engine/csv.js: default parameter `= {}` on parseMarket options. parseMarket() now returns {ok:false, code:'invalid_data', message:'universe.json must be an array'} instead of throwing TypeError. Test added to the invalid_data case list in codes.test.mjs.
+
+## Item 2 — check-data hardening (commit 619de6c)
+tools/check-data.mjs:
+- readJson wraps universe.json/status.json reads; missing, unreadable or malformed files become one-line named failures, exit 1, never a stack trace. A top-level catch prints any residual error as one line the same way. readText also swallows read errors to the existing missing-file problem path.
+- status.json validated: last_price_date must satisfy engine isIsoDate (real YYYY-MM-DD calendar date), generated_at must be a non-empty string, securities count must equal universe length. universe.json must be a non-empty array; non-object entries fail named instead of throwing.
+- Each universe entry withholding must match the engine rule: plain decimal string (regex ^\d+(\.\d+)?$, no exponent, no sign) numerically <= 1. A security failing withholding skips its total-return check (the engine would throw DecimalError there) and reports only the named withholding failure.
+- Architecture section 4 minimum: fewer than 20 trading days fails named (`3 trading days, fewer than the minimum 20 trading days of history`).
+- Stale check only runs when status.last_price_date is a real date.
+tests/engine/check-data.test.mjs (9 tests): short history, garbage status date, count mismatch, missing generated_at, missing and out-of-range withholding, malformed JSON, empty universe, missing files in an empty dir, isolated spike. Each bad case asserts exit 1, the named line, and empty stderr where relevant.
+
+Spike decision: implemented, mirrored from src/sg_investing/validate.py (_is_isolated_spike, without_spikes) and pipeline _spike_problem. Rule: a close whose jump from the previous close is >= 3x or <= 1/3, that the next close undoes to within 15%, with no split between previous and current, skipped when both closes are below 0.10. Threshold choice: the pipeline drops up to 3 such rows before publishing, so a serving file that still contains any spike row is data the pipeline would never publish; check-data therefore fails on the first spike (message: `isolated price spike on <date>`, or `<n> isolated price spikes, the first on <date>`). This mirrors validate_prices running on the already-cleaned series. gateA bad-tick (1 spike, QQQ 2022-06-15) now fails named; synthetic and fixture datasets contain none and still pass.
+
+## Item 3 — Doctor tightening (commit 0862162)
+.claude/skills/verify/doctor.sh:
+- FAIL when last_price_date is missing or not a real YYYY-MM-DD calendar date (shape plus strptime round-trip, so 2026-02-30 fails).
+- FAIL when published count (status.json securities) is missing or non-numeric, FAIL when it mismatches universe.json count, FAIL when generated_at is missing or not a string.
+- Freshness age computed with the same strict parse: unparseable age prints FAIL freshness and exits 1 (never PASS); a parseable-but-old date still prints WARN and exits 0.
+Verified against nine live servers (section Doctor/launch below): good fixture PASS exit 0; gateA bad-status (soon) FAIL; gateA stale-status (2026-11-30, 11 days) WARN exit 0; missing generated_at FAIL; text count FAIL; missing count FAIL; missing date FAIL; 2026-02-30 FAIL; gateA count-mismatch FAIL count.
+
+## Item 4 — Launch hardening (commit b6666e9)
+.claude/skills/verify/launch.sh: captures SERVER_PID, and an alive() helper requires kill -0 success and a non-zombie state (ps stat first letter != Z). Aliveness is checked every loop iteration and again immediately before printing ready. If the child died, prints `FAIL server pid <pid> died; see .audit/verify/server.log`, removes the pidfile, exits 1. Verified: with port 4211 occupied by a foreign good server (doctor passes against it), launch exits 1 with the FAIL line, the log path, and no pidfile; on a free port it prints ready with a live recorded pid and doctor passes.
+
+## Repro table (before at 889317e -> after at b6666e9)
+| Case | Before | After |
+| ds-qqq-bad-withholding (abc) | catalog OK, simulate THREW DecimalError Invalid argument: abc | DataLoadError Could not load data for QQQ (invalid_data cause) |
+| ds-qqq-no-withholding | THREW DecimalError Invalid argument: undefined | DataLoadError Could not load data for QQQ |
+| ds-qqq-withholding-2 ('2') | simulate ok:true, taxSgd 951.24 on gross 475.62 (nonsense accepted) | DataLoadError Could not load data for QQQ |
+| ds-status-garbage-date (garbage) | catalog OK, simulate invalid_input on end=garbage | loadCatalog THREW DataLoadError (list of investments) |
+| ds-good | simulate ok, valueSgd 18571.39 | simulate ok, valueSgd 18571.39 (byte-identical headline figures: invested 5000.00, gain 13571.39, totalReturn 2.714277) |
+| parseMarket() | THREW TypeError destructure undefined | {ok:false, code:invalid_data} |
+| gateA short-history | exit 0, 0 failures | exit 1, QQQ 3 trading days fewer than minimum 20 |
+| gateA bad-status (soon) | exit 0, 0 failures | exit 1, status.json last_price_date "soon" is not a real YYYY-MM-DD date |
+| gateA bad-universe (QQQ withholding missing) | exit 0, 0 failures | exit 1, QQQ invalid withholding undefined |
+| gateA bad-tick (1 spike) | exit 0, 0 failures | exit 1, QQQ isolated price spike on 2022-06-15 |
+| gateA count-mismatch (9 vs 10) | exit 0, 0 failures | exit 1, status.json securities 9 does not equal universe.json count 10 |
+| gateA bad-withholding (-0.3) | exit 0, 0 failures | exit 1, QQQ invalid withholding "-0.3" |
+| empty dir check-data | stack trace ENOENT at main (tools/check-data.mjs:97) | exit 1, two one-line ENOENT failures, no stack |
+| doctor vs bad-status server | PASS status/freshness (not run in this round before-state; code read: non-empty last passed, age '?' fell into PASS branch) | FAIL status + FAIL freshness, exit 1 |
+| launch on occupied port | ready printed for dead pid when foreign doctor passes (code read: no aliveness check) | FAIL pid died + log path, pidfile cleared, exit 1 |
+
+## Full gates at b6666e9
+- npm run lint: exit 0
+- npm test: 74 tests, 74 pass, 0 fail (68 at 889317e; +1 codes test, +5 check-data tests; codes file now 12 tests, check-data file now 9 tests)
+- .venv/bin/python -m pytest: 74 passed, 1 deselected, exit 0 (run plain; addopts already carries -q, an extra -q hides the summary line)
+- .venv/bin/ruff check .: All checks passed
+- .venv/bin/ruff format --check .: 54 files already formatted
+- npm run e2e: 49 passed, exit 0
+- npm run check-data -- tests/fixtures/dataset: 10 securities, 0 failures, exit 0; synthetic: 6 securities, 5 checks, 0 failures, exit 0
+
+## Commits
+d1565fe fix(app): validate withholding at load through parseSecurity
+86a9a72 fix(engine): parseMarket with no argument fails typed
+619de6c fix(check-data): one-line named failures for bad status, universe and history
+0862162 fix(verify): doctor fails on missing or invalid status fields
+b6666e9 fix(verify): launch fails when its server child dies
+Plus this evidence/docs commit.
+
+## Before outputs (889317e, /tmp/opencode/sg15-gate/app-sim.mjs + engine-test.mjs + gateA check-data)
+== BEFORE withholding app-sim (integrated HEAD 889317e)
+-- ds-qqq-bad-withholding
+catalog OK, QQQ withholding= "abc" currency= USD last_price_date= 2026-12-04
+plan {
+  symbol: 'QQQ',
+  start: '2019-03-01',
+  end: '2026-12-04',
+  initialSgd: '5000'
+}
+THREW Error | [DecimalError] Invalid argument: abc
+exit:0
+-- ds-qqq-no-withholding
+catalog OK, QQQ withholding= undefined currency= USD last_price_date= 2026-12-04
+plan {
+  symbol: 'QQQ',
+  start: '2019-03-01',
+  end: '2026-12-04',
+  initialSgd: '5000'
+}
+THREW Error | [DecimalError] Invalid argument: undefined
+exit:0
+-- ds-qqq-withholding-2
+catalog OK, QQQ withholding= "2" currency= USD last_price_date= 2026-12-04
+plan {
+  symbol: 'QQQ',
+  start: '2019-03-01',
+  end: '2026-12-04',
+  initialSgd: '5000'
+}
+simulate => {"ok":true,"start":"2019-03-01","end":"2026-12-04","buys":1,"investedSgd":"5000.00","valueSgd":"17140.15","gainSgd":"12140.15","totalReturn":"2.428030","annualReturn":0.17188720872963942,"maxDrawdown":"-0.365874","dividends":{"grossSgd":"475.62","taxSgd":"951.24","netSgd":"-475.62"},"realisedGainSgd":"0.00","cashSgd":"0.00","holdings":[{"symbol":"QQQ","shares":"20.239363","close":"654.41","valueSgd":"17140.15","costSgd":"5000.00","gainSgd":"12140.15"}],"series":[{"date":"2019-03-01","valueSgd":"
+exit:0
+-- ds-status-garbage-date
+catalog OK, QQQ withholding= "0.30" currency= USD last_price_date= garbage
+plan {
+  symbol: 'QQQ',
+  start: '2019-03-01',
+  end: 'garbage',
+  initialSgd: '5000'
+}
+simulate => {"ok":false,"code":"invalid_input","message":"start and end must be YYYY-MM-DD dates"}
+exit:0
+-- ds-good
+catalog OK, QQQ withholding= "0.30" currency= USD last_price_date= 2026-12-04
+plan {
+  symbol: 'QQQ',
+  start: '2019-03-01',
+  end: '2026-12-04',
+  initialSgd: '5000'
+}
+simulate => {"ok":true,"start":"2019-03-01","end":"2026-12-04","buys":1,"investedSgd":"5000.00","valueSgd":"18571.39","gainSgd":"13571.39","totalReturn":"2.714277","annualReturn":0.18405005612990805,"maxDrawdown":"-0.356857","dividends":{"grossSgd":"498.53","taxSgd":"149.56","netSgd":"348.97"},"realisedGainSgd":"0.00","cashSgd":"0.00","holdings":[{"symbol":"QQQ","shares":"21.929391","close":"654.41","valueSgd":"18571.39","costSgd":"5000.00","gainSgd":"13571.39"}],"series":[{"date":"2019-03-01","valueSgd":"5
+exit:0
+== BEFORE parseMarket()
+parseMarket bad withholding >1 => {"ok":false,"code":"invalid_data","message":"universe.json: invalid withholding","symbol":"QQQ"}
+parseMarket missing withholding => {"ok":false,"code":"invalid_data","message":"universe.json: invalid withholding","symbol":"QQQ"}
+parseMarket universe undefined arg => {"ok":false,"code":"invalid_data","message":"universe.json must be an array"}
+parseMarket no args => THREW TypeError Cannot destructure property 'universe' of 'undefined' as it is undefined.
+== BEFORE check-data gateA
+-- short-history
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+exit:0
+-- bad-status
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+exit:0
+-- bad-universe
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+exit:0
+-- empty dir
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/opencode/sg15-empty/universe.json'
+    at readFileSync (node:fs:440:20)
+    at main (file:///tmp/opencode/sg-redesign-integrated/tools/check-data.mjs:97:31)
+    at file:///tmp/opencode/sg-redesign-integrated/tools/check-data.mjs:119:14
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  errno: -2,
+exit:1
+
+## After outputs: app-sim + parseMarket + check-data (b6666e9)
+== AFTER app-sim withholding/date (head b6666e9)
+-- ds-qqq-bad-withholding
+catalog OK, QQQ withholding= "abc" currency= USD last_price_date= 2026-12-04
+THREW DataLoadError | Could not load data for QQQ
+-- ds-qqq-no-withholding
+catalog OK, QQQ withholding= undefined currency= USD last_price_date= 2026-12-04
+THREW DataLoadError | Could not load data for QQQ
+-- ds-qqq-withholding-2
+catalog OK, QQQ withholding= "2" currency= USD last_price_date= 2026-12-04
+THREW DataLoadError | Could not load data for QQQ
+-- ds-status-garbage-date
+THREW DataLoadError | Could not load data for the list of investments
+-- ds-good
+catalog OK, QQQ withholding= "0.30" currency= USD last_price_date= 2026-12-04
+simulate => {"ok":true,"start":"2019-03-01","end":"2026-12-04","buys":1,"investedSgd":"5000.00","valueSgd":"18571.39","gainSgd":"13571.39","totalReturn":"2.714277","annualReturn":0.18405005612990805,"
+== AFTER parseMarket
+parseMarket universe undefined arg => {"ok":false,"code":"invalid_data","message":"universe.json must be an array"}
+parseMarket no args => {"ok":false,"code":"invalid_data","message":"universe.json must be an array"}
+== AFTER check-data
+-- gateA/short-history
+check-data: 10 securities, 0 total-return checks, 10 without a check, 1 failures
+  QQQ: 3 trading days, fewer than the minimum 20 trading days of history
+exit:1
+-- gateA/bad-status
+check-data: 10 securities, 0 total-return checks, 10 without a check, 1 failures
+  status.json: last_price_date "soon" is not a real YYYY-MM-DD date
+exit:1
+-- gateA/bad-universe
+check-data: 10 securities, 0 total-return checks, 9 without a check, 1 failures
+  QQQ: invalid withholding undefined (want a plain decimal string from 0 to 1)
+exit:1
+-- gateA/bad-tick
+check-data: 10 securities, 0 total-return checks, 10 without a check, 1 failures
+  QQQ: isolated price spike on 2022-06-15
+exit:1
+-- gateA/count-mismatch
+check-data: 10 securities, 0 total-return checks, 10 without a check, 1 failures
+  status.json: securities 9 does not equal universe.json count 10
+exit:1
+-- gateA/bad-withholding
+check-data: 10 securities, 0 total-return checks, 9 without a check, 1 failures
+  QQQ: invalid withholding "-0.3" (want a plain decimal string from 0 to 1)
+exit:1
+-- empty dir
+check-data: 0 securities, 0 total-return checks, 0 without a check, 2 failures
+  universe.json: ENOENT: no such file or directory, open '/tmp/opencode/sg15-empty/universe.json'
+  status.json: ENOENT: no such file or directory, open '/tmp/opencode/sg15-empty/status.json'
+exit:1
+-- synthetic
+check-data: 6 securities, 5 total-return checks, 1 without a check, 0 failures
+exit:0
+-- fixture
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+exit:0
+
+## After outputs: doctor + launch live servers (b6666e9)
+-- doctor good-fixture
+PASS page: http://127.0.0.1:4211/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-04, published securities 10
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+doctor-exit:0
+-- doctor bad-status
+PASS page: http://127.0.0.1:4212/sg-investing-v1/ serves SG / Invest
+FAIL status: data/status.json status 200, last_price_date 'soon', published securities '10', generated_at '2026-12-06T16:27:37Z'
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+FAIL freshness: last_price_date 'soon' is not a parseable YYYY-MM-DD date
+doctor-exit:1
+-- doctor stale-status
+PASS page: http://127.0.0.1:4213/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-11-30, published securities 10
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+WARN freshness: prices up to 2026-11-30 (11 days ago). Drivable; report the age in the proof.
+doctor-exit:0
+-- doctor no-generated_at
+PASS page: http://127.0.0.1:4214/sg-investing-v1/ serves SG / Invest
+FAIL status: data/status.json status 200, last_price_date '2026-12-04', published securities '10', generated_at 'missing'
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+doctor-exit:1
+-- doctor count-text
+PASS page: http://127.0.0.1:4215/sg-investing-v1/ serves SG / Invest
+FAIL status: data/status.json status 200, last_price_date '2026-12-04', published securities 'ten', generated_at '2026-12-06T16:27:37Z'
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+doctor-exit:1
+-- doctor count-missing
+PASS page: http://127.0.0.1:4216/sg-investing-v1/ serves SG / Invest
+FAIL status: data/status.json status 200, last_price_date '2026-12-04', published securities 'unknown', generated_at '2026-12-06T16:27:37Z'
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+doctor-exit:1
+-- doctor no-date
+PASS page: http://127.0.0.1:4217/sg-investing-v1/ serves SG / Invest
+FAIL status: data/status.json status 200, last_price_date 'unknown', published securities '10', generated_at '2026-12-06T16:27:37Z'
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+doctor-exit:1
+-- doctor bad-calendar-date
+PASS page: http://127.0.0.1:4218/sg-investing-v1/ serves SG / Invest
+FAIL status: data/status.json status 200, last_price_date '2026-02-30', published securities '10', generated_at '2026-12-06T16:27:37Z'
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+FAIL freshness: last_price_date '2026-02-30' is not a parseable YYYY-MM-DD date
+doctor-exit:1
+-- doctor count-mismatch
+PASS page: http://127.0.0.1:4219/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-04, published securities 9
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+FAIL count: status.json publishes 9 but universe.json holds 10
+PASS freshness: prices up to 2026-12-04
+doctor-exit:1
+== launch foreign-server port collision (4211 occupied by good server)
+FAIL server pid 97160 died; see .audit/verify/server.log
+launch-exit:1
+pidfile present: no
+== launch normal (4221)
+ready: http://127.0.0.1:4221/sg-investing-v1/ (pid 97205)
+launch-exit:0
+recorded pid 97205 alive: yes
+PASS page: http://127.0.0.1:4221/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-04, published securities 10
+PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-04
+doctor-exit:0
+
+## Deslop / no-comments audit on diff 889317e..b6666e9
+scope: git diff 889317e..b6666e9 (8 files, +272/-37)
+--- added comment lines in diff (grep '^+' for //, /*, #)
++    echo "ready: http://127.0.0.1:$PORT/sg-investing-v1/ (pid $SERVER_PID)"
++/** One universe entry plus its file texts to a validated market entry, or a Failure. */
+--- slop markers in added lines (TODO|FIXME|XXX|console.log|debugger)
++  console.log(`check-data: ${count} securities, ${checked} total-return checks, ` +
++  for (const failure of failures) console.log(`  ${failure}`);
++  console.log(`check-data: 1 failure\n  ${oneLine(error)}`);
+--- suppression comments added
+(none)
+--- git diff --check 889317e..b6666e9
+exit:0
+
+Verdict: deslop pass. No TODO/FIXME/debugger, no added suppressions, diff --check clean, lint+tests green at head. The three added console.log lines are check-data's own CLI output contract (same lines as before, lifted into report()); eslint allows console in tools. The top-level catch and readText catch are the CLI file boundary the batch requires (one-line failures, never a stack), not symptom guards in trusted code.
+No-comments: pass with one disclosed retain. A nested comment-sicko spawn was attempted and refused by the runtime (subagent depth limit 1; this agent is already a delegate), so the audit above is the author's own pass and is labelled as such, not an independent review. Added comments in the diff: exactly one, the arena B JSDoc line on the newly exported parseSecurity in frontend/engine/csv.js, kept because the batch requires porting candidate B's delta and every sibling export in that file carries the same one-line doc shape. The grep hit in launch.sh is the ready echo URL, not a comment. Doctor/launch/developer headers are pre-existing and untouched. No other comments added; propagation of existing header comments unchanged.
