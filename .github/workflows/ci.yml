@@ -48,7 +48,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - if: ${{ hashFiles('tests/e2e/*.spec.mjs', 'tests/e2e/**/*.spec.mjs') != '' }}
+        run: npm run e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
