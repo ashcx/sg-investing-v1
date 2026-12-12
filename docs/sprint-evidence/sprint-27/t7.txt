@@ -1,0 +1,14 @@
+S27-T7 program closeout gate (measured 2026-12-13 at stacked head, /tmp/opencode/sg-s27)
+- npm run lint -> exit 0; npm test -> pass (unit tax-text migrated to taxRegimeBullets);
+  .venv/bin/python -m pytest -q -> pass; ruff check -> All checks passed; ruff format --check -> 96 files formatted.
+- npm run check-data -- tests/fixtures/dataset -> 10 securities, 0 failures.
+- npm run e2e -> 200 passed (chromium).
+- PLAYWRIGHT_MATRIX=1 on sprint25+26+27 specs -> 145 passed across chromium/firefox/webkit/mobile-chromium/mobile-webkit.
+- Real data: detached origin/data (0a346eaa, through 2026-12-11) built with build-site, check-data on the built site -> 1156 securities, 1156 checks, 0 failures.
+- Live doctor against production (still pre-Sprint-25 code, baseline health only): PASS page/status/universe/freshness.
+- docs checker -> RESULT: PASS.
+- Release-notes addendum appended (Sprints 25-27 section, marked pending landing, human gates not claimed).
+- Sprint 24 human gates rechecked: usability kit (docs/sprint-evidence/sprint-24/usability-kit.md) still awaits
+  user sessions; product acceptance unsigned. Reported honestly, never simulated.
+- Swarm lanes + interrogate over combined diff 75de39f7..bcad59a7: launched at this head; verdicts in interrogate.md.
+Full numbers in checks.txt.
