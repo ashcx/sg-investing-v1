@@ -65,7 +65,9 @@ figures as current.
 - **Pending retention.** Show a result (for example Nasdaq 100). Start an edit
   whose data is slow (in the e2e harness, a delayed price file). The slot keeps
   the previous headline and body under `Previous result — inputs changed.
-  Calculated from <amount, investment, dates>.` with `aria-busy=true`. When the
+  Calculated from <amount, investment, dates>.`, undimmed and never
+  `aria-busy` (announcements use the label's `role="status"`; see
+  [`accessibility.md`](accessibility.md)). When the
   new result lands, the label is gone and the new figures stand alone.
 - **Failed-edit retention.** With a result shown, make the next load fail (in
   e2e, abort the next price file). The previous result stays under `Previous

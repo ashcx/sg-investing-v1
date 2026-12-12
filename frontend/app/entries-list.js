@@ -64,7 +64,7 @@ function row(entry, { onEdit, onDelete }) {
 export function renderEntries(entries, handlers) {
   const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
   const heads = ['What', 'Date', 'Detail', 'Amount', 'Fees', ''];
-  return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
+  return h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'Your entries table', tabindex: '0' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'Your purchases, sales, dividends and cash movements'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text || h('span', { class: 'sr-only' }, 'Actions'))))),
     h('tbody', null, sorted.map((entry) => row(entry, handlers)))));

@@ -57,6 +57,48 @@ test('a search with no match says so and Enter does nothing harmful', async ({ p
   await expect(page.locator('.headline')).toContainText('put into');
 });
 
+async function tabUntil(page, locator, maxPresses = 90) {
+  for (let presses = 0; presses < maxPresses; presses += 1) {
+    await page.keyboard.press('Tab');
+    if (await locator.evaluate((el) => el === document.activeElement).catch(() => false)) return;
+  }
+  throw new Error('tabbing never reached the target control');
+}
+
+const outlineWidth = (locator) => locator.evaluate((el) => getComputedStyle(el).outlineWidth);
+
+test('the skip link is the first focus stop and becomes visible', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.keyboard.press('Tab');
+  const skip = page.locator('.skip-link');
+  await expect(skip).toBeFocused();
+  const box = await skip.boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(0);
+});
+
+test('money field, mode choice, chart stage and data-table region show a visible focus outline', async ({ page, app }) => {
+  await app.open('what-if');
+  await expect(page.locator('.headline')).toBeVisible();
+
+  const amount = page.getByLabel('Amount', { exact: true });
+  await tabUntil(page, amount);
+  expect(await outlineWidth(amount.locator('..'))).not.toBe('0px');
+
+  const onceRadio = page.getByRole('radio', { name: 'Once' });
+  await tabUntil(page, onceRadio);
+  const onceLabel = onceRadio.locator('..').locator('span');
+  expect(await outlineWidth(onceLabel)).not.toBe('0px');
+
+  const stage = page.locator('.chart-stage');
+  await tabUntil(page, stage);
+  expect(await outlineWidth(stage)).not.toBe('0px');
+
+  await page.getByRole('button', { name: 'Show data table' }).click();
+  const region = page.getByRole('region', { name: 'Chart data table' });
+  await tabUntil(page, region);
+  expect(await outlineWidth(region)).not.toBe('0px');
+});
+
 test('a whole what-if can be filled in with the keyboard alone', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByLabel('Amount', { exact: true }).focus();

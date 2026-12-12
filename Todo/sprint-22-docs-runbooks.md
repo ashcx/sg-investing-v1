@@ -3,7 +3,7 @@ sprint: 22
 name: docs-runbooks
 status: not-started
 tier: S
-detail: outline
+detail: full
 depends_on: [16, 17, 20, 21]
 pr: ""
 ---
@@ -12,37 +12,60 @@ pr: ""
 
 ## Goal
 
-A new operator can run, test, build, deploy, and refresh the redesign from the README alone, and every user-facing limitation (explicit-fees-only costs, simple tax model, curated universe, warm-cache offline) is documented where users and maintainers will find it.
+A new operator can run, test, build, deploy, and refresh the redesign from the README alone, following only commands proven in earlier sprint evidence. Every user-facing limitation (explicit-fees-only costs, simple tax model, curated universe, warm-cache offline) is documented where users and maintainers will find it.
 
 ## Entry criteria
 
-- [ ] Expanded at entry from the Sprint 16 exit, with the proven workflow commands copied from evidence, not re-derived.
+- [ ] Sprints 16, 17, 20, and 21 verified on the integrated stack, including proven pipeline, portfolio, tax, and accessibility commands.
+- [ ] Baseline recorded: current README stub and missing runbooks inventoried, with every stale legacy command or path named before rewriting.
 
 ## Depends on
 
-Sprints 16, 17, 20, and 21 provide the proven commands and final surfaces to document.
+Sprint 16 provides proven update and deploy-build commands. Sprints 17, 20, and 21 provide the final surfaces and behaviours to document.
 
 ## Tasks
 
-- [ ] **S22-T1 — Real README: run, test, build, deploy, update** (route: feature)
+- [ ] **S22-T1 — Real README from proven commands** (route: feature)
+  - Files: `README.md`, `docs/architecture.md`
+  - Accept: **Given** a clean checkout of the integrated stack, **when** a new operator follows the README, **then** install, fixture serve, test, lint, check-data, build-site, and e2e commands all run as written and lead to a working local site, with no legacy pack, R2, adapter, or sprint-system instructions presented as current.
+  - Verify: `npm run check-data -- tests/fixtures/dataset` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-22/t1.txt`
 - [ ] **S22-T2 — Deployment and data-update runbooks** (route: feature)
-- [ ] **S22-T3 — Methodology and limitations note (costs, tax, universe, offline)** (route: feature)
-- [ ] **S22-T4 — Documentation links and code references verified by lint and grep pass** (route: feature)
+  - Files: `docs/deployment.md` (new), `docs/data-updates.md` (new)
+  - Accept: **Given** the ops workflows on the integrated stack, **when** an operator follows the runbooks, **then** weekday update, `data` branch publishing, exclusion-cap operating procedure, manual dispatch, workflow re-enable at cutover, and rollback pointer are each documented with the exact commands proven in Sprint 16 evidence.
+  - Verify: `grep -c "check-data" docs/deployment.md docs/data-updates.md` → at least 1 match per file
+  - Evidence: `docs/sprint-evidence/sprint-22/t2.txt`
+- [ ] **S22-T3 — Methodology and limitations note** (route: feature)
+  - Files: `docs/architecture.md`, `README.md`
+  - Accept: **Given** a reader checking assumptions, **when** they open the methodology and limitations sections, **then** explicit-fees-only costs, the simple tax model (30% US withholding, ex-date crediting, inferred accumulating, unknown income source), the curated universe rationale, dual funding mode semantics, and the warm-cache offline limitation are each stated plainly with pointers to the governing architecture sections.
+  - Verify: `grep -n "ex-date" docs/architecture.md README.md` → at least 1 match per file
+  - Evidence: `docs/sprint-evidence/sprint-22/t3.txt`
+- [ ] **S22-T4 — Documentation accuracy verification** (route: feature)
+  - Files: `README.md`, `docs/deployment.md`, `docs/data-updates.md`, `docs/architecture.md`
+  - Accept: **Given** the rewritten docs, **when** every command block and code reference is checked against the integrated tree, **then** each command exists and runs or is marked with its prerequisite, links resolve, and no unlabelled legacy path (`build_data_packs`, `check_static_site`, `sg-invest-pack-base`, `frontend/data/packs`) is presented as current.
+  - Verify: `grep -rn "build_data_packs\|check_static_site\|sg-invest-pack-base" README.md docs/deployment.md docs/data-updates.md || true` → no matches except lines explicitly labelled legacy
+  - Evidence: `docs/sprint-evidence/sprint-22/t4.txt`
 
 ## Exit criteria
 
-- [ ] Defined at expansion. Must include an independent diff review, observed CI, an opened PR, and a `/bro` Log paragraph.
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-22/checks.txt`.
+- [ ] Real surface driven: documented README commands executed from a clean state on the integrated app, captures saved and named in the Log.
+- [ ] Contracts preserved: no code or behaviour change (documentation only), verified by the full check set passing and the diff touching only `README.md` and `docs/`.
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-22/deslop.txt`.
+- [ ] Independent diff review completed against the Goal, `docs/sprint-evidence/sprint-22/interrogate.md` saved with a verdict.
+- [ ] PR opened ready stacked on Sprint 21, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
-New architecture decisions (recorded in `docs/architecture.md` by the producing sprint). Legacy document migration beyond runbook successors.
+New architecture decisions (recorded in `docs/architecture.md` by the producing sprint). Legacy document migration beyond runbook successors. Sprint 23 cutover execution and workflow re-enabling.
 
 ## References
 
-Stale stub: redesign `README.md` ("mid-redesign"). Legacy successors: archived `docs/deployment.md` and `docs/data-updates.md` on `main`.
+Proven commands: Sprint 15 checks, Sprint 16 pipeline evidence (`docs/sprint-evidence/sprint-16/`). Stale stub: redesign `README.md` ("mid-redesign"). Legacy successors on `main`: `docs/deployment.md`, `docs/data-updates.md` via `git show main:<path>` until cutover moves them.
 
 ## Log
 
 ### 2026-12-11 — Planning
 
-Outline sprint. Expand at entry.
+Outline expanded at entry. Tier S because the change is documentation only.

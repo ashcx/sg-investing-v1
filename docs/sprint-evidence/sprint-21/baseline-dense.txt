@@ -1,0 +1,57 @@
+DENSE2 pending-retention@320 axeAll=1 serious=1
+  AXE pending-retention@320 impact=serious id=color-contrast :: .previous-label | .big | .chart-readout > span:nth-child(2) | span:nth-child(3) | .legend > li:nth-child(1) | .legend > li:nth-child(2) | .fact:nth-child(1) > dt | .fact:nth-child(1) > dd > strong | .fact:nth-child(1) > dd > span | .fact:nth-child(2) > dt | .fact:nth-child(2) > dd > strong | .fact:nth-child(2) > dd > span :: Elements must meet minimum color contrast ratio thresholds
+  overflow=false scroll=320 client=320
+  slot live=polite busy=true text=Previous result — inputs changed. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.S$10,000 put into Invesco QQQ Trust in Jan 2018 would be worth S$41
+CONSOLE Failed to load resource: net::ERR_FAILED
+DENSE2 failed-recompute@320 axeAll=0 serious=0
+  overflow=false scroll=320 client=320
+  slot live=polite busy=false text=Previous result — the update did not work. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.We couldn't load data for D05.SIPlease check your connecti
+DENSE2 import-preview@320 axeAll=0 serious=0
+  overflow=false scroll=320 client=320
+  slot live=polite busy=false text=Nothing here yetAdd what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.Add a purchaseTry a sample portfolio
+  import previewHostLive=null active=BODY. statusText=Prices up to 4 Dec 2026
+DENSE2 pending-retention@390 axeAll=0 serious=0
+  overflow=false scroll=390 client=390
+  slot live=polite busy=true text=Previous result — inputs changed. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.S$10,000 put into Invesco QQQ Trust in Jan 2018 would be worth S$41
+CONSOLE Failed to load resource: net::ERR_FAILED
+DENSE2 failed-recompute@390 axeAll=0 serious=0
+  overflow=false scroll=390 client=390
+  slot live=polite busy=false text=Previous result — the update did not work. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.We couldn't load data for D05.SIPlease check your connecti
+DENSE2 import-preview@390 axeAll=0 serious=0
+  overflow=false scroll=390 client=390
+  slot live=polite busy=false text=Nothing here yetAdd what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.Add a purchaseTry a sample portfolio
+  import previewHostLive=null active=BODY. statusText=Prices up to 4 Dec 2026
+DENSE2 pending-retention@768 axeAll=1 serious=1
+  AXE pending-retention@768 impact=serious id=color-contrast :: .chart-readout > span:nth-child(2) | span:nth-child(3) | .legend > li:nth-child(1) | .legend > li:nth-child(2) | .fact:nth-child(1) > dt | .fact:nth-child(1) > dd > span | .fact:nth-child(2) > dt | .fact:nth-child(2) > dd > span :: Elements must meet minimum color contrast ratio thresholds
+  overflow=false scroll=768 client=768
+  slot live=polite busy=true text=Previous result — inputs changed. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.S$10,000 put into Invesco QQQ Trust in Jan 2018 would be worth S$41
+CONSOLE Failed to load resource: net::ERR_FAILED
+DENSE2 failed-recompute@768 axeAll=0 serious=0
+  overflow=false scroll=768 client=768
+  slot live=polite busy=false text=Previous result — the update did not work. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.We couldn't load data for D05.SIPlease check your connecti
+DENSE2 import-preview@768 axeAll=0 serious=0
+  overflow=false scroll=768 client=768
+  slot live=polite busy=false text=Nothing here yetAdd what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.Add a purchaseTry a sample portfolio
+  import previewHostLive=null active=BODY. statusText=Prices up to 4 Dec 2026
+DENSE2 pending-retention@1280 axeAll=0 serious=0
+  overflow=false scroll=1280 client=1280
+  slot live=polite busy=true text=Previous result — inputs changed. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.S$10,000 put into Invesco QQQ Trust in Jan 2018 would be worth S$41
+CONSOLE Failed to load resource: net::ERR_FAILED
+DENSE2 failed-recompute@1280 axeAll=0 serious=0
+  overflow=false scroll=1280 client=1280
+  slot live=polite busy=false text=Previous result — the update did not work. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.We couldn't load data for D05.SIPlease check your connecti
+DENSE2 import-preview@1280 axeAll=0 serious=0
+  overflow=false scroll=1280 client=1280
+  slot live=polite busy=false text=Nothing here yetAdd what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.Add a purchaseTry a sample portfolio
+  import previewHostLive=null active=BODY. statusText=Prices up to 4 Dec 2026
+DENSE2 pending-retention@1440 axeAll=0 serious=0
+  overflow=false scroll=1440 client=1440
+  slot live=polite busy=true text=Previous result — inputs changed. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.S$10,000 put into Invesco QQQ Trust in Jan 2018 would be worth S$41
+CONSOLE Failed to load resource: net::ERR_FAILED
+DENSE2 failed-recompute@1440 axeAll=0 serious=0
+  overflow=false scroll=1440 client=1440
+  slot live=polite busy=false text=Previous result — the update did not work. Calculated from S$10,000 once into Invesco QQQ Trust, 1 Jan 2018 to 4 Dec 2026.We couldn't load data for D05.SIPlease check your connecti
+DENSE2 import-preview@1440 axeAll=0 serious=0
+  overflow=false scroll=1440 client=1440
+  slot live=polite busy=false text=Nothing here yetAdd what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.Add a purchaseTry a sample portfolio
+  import previewHostLive=null active=BODY. statusText=Prices up to 4 Dec 2026

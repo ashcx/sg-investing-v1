@@ -1,0 +1,68 @@
+Sprint 21 entry baseline (before fixes), base 6e1a53d6
+
+Bootstrap
+- Python 3.12.3, pip 24.0; `.venv/bin/pip install -e ".[dev,market-data]"` exit 0.
+  pytest 9.2.0, ruff 0.17.7, pandas 3.1.2, yfinance 1.8.0, sg-investing 2.0.0 (editable).
+- Node v22.23.2, npm 10.9.8; `npm ci` exit 0 (85 packages, 0 vulnerabilities).
+  @playwright/test 1.65.2, @axe-core/playwright 4.14.1, eslint 10.16.0, chromium-1255.
+- No symlink fallback needed; registry reachable.
+
+Method
+- Scratch audit script (removed after capture; committed e2e specs are the rerunnable lever)
+  driving the fixture server on http://127.0.0.1:4173/sg-investing-v1/.
+- Layout+axe at widths 320, 390, 768, 1280, 1440 for views what-if, compare, portfolio,
+  about in empty and result states (about: result only) = 35 cells per zoom level.
+- 200% zoom simulated as halved CSS viewport width (160, 195, 384, 640, 720), which is how
+  browser zoom affects media queries and layout. A first run that also set CSS `zoom: 2`
+  double-counted and was discarded, not reported.
+- Dense states probed at all five widths: pending retention (delayed DBS price), failed
+  recompute with retained previous result (aborted DBS price), import preview (CSV upload).
+- Raw output: baseline-raw.txt (layout/axe/keyboard/live inventory), baseline-dense.txt.
+
+Results at 100% (320/390/768/1280/1440)
+- Page overflow: 0 of 35 cells. Axe violations (all impacts): 0 of 35 cells.
+- Dense open dropdown and no-match at 390 and 1280: axe 0, no overflow.
+- Unnamed interactive controls in result views (heuristic scan): none found.
+- Keyboard trail on what-if at 390/1280: skip target, brand, tabs, combobox, chips, amount,
+  mode radios, month/year/exact controls all reached; focus outlines solid except the money
+  input, whose wrapper carries the :focus-within outline (verify in T3).
+- Chart keyboard: stage focusable, ArrowLeft moved the readout date/value. No data-table
+  toggle and no chart table exist (count 0) — T2 gap named.
+- Reduced motion emulation: slot transition 0s under prefers-reduced-motion; loading dots
+  absent in result state, rule present in styles.css. No animation-name leak found.
+
+Results at 200% zoom (effective CSS widths 160/195/384/640/720)
+- 384, 640, 720: no overflow, axe 0 in all 21 cells.
+- 160 (from 320) and 195 (from 390): horizontal page overflow in all 14 cells
+  (what-if empty/result, compare empty/result, portfolio empty/result, about result).
+  Widest offenders named in baseline-raw.txt, including: a.skip-link (173px at 160 viewport),
+  header tabs row links, .intro/.lede/h1 blocks, panel content (h2.step, .combo-input,
+  .segment-row and its labels, .month-row controls), .about-grid/.fact minmax(200px,1fr),
+  .facts minmax(190px,1fr), chart figure/svg. Root causes: grid tracks with fixed
+  minmax(190-200px, ...) minimums, grid/flex items with default min-width:auto,
+  absolutely positioned skip link wider than the viewport. Axe still 0 at these widths.
+
+Dense-state violations named (baseline-dense.txt)
+1. serious color-contrast in pending retention at 320 and 768 (axe flagged the dimmed
+   retained result). Cause: `.slot.is-loading { opacity: 0.55 }` in frontend/styles.css
+   dims retained text including .previous-label, .big, .chart-readout, .legend, .fact
+   dt/dd/span/strong. At 390/1280/1440 axe returned 0 for the same state; the dimming is
+   the root cause at every width. T3 fix: stop dimming retained outcomes.
+2. Pending slot carries aria-busy="true" on an aria-live="polite" section that contains the
+   retained result and interactive controls (live-slot.js). Outcome announcements can be
+   suppressed while busy. Failed state shows aria-busy="false". T3 fix: remove aria-busy
+   suppression and stop making the whole result subtree a live region; announce the
+   retention/error label through a focused live region instead.
+3. Import preview: host has no live region and focus stays on BODY after the preview
+   appears (dense audit: previewHostLive=null, active=BODY). A screen-reader user gets no
+   announcement that a preview is waiting. T3 fix: announce via the existing status line.
+4. Tables: .table-wrap is a plain 100%-width div with no overflow scrolling and no label
+   (styles.css); stacked tables under 720px hide thead with display:none, removing column
+   headers from the accessibility tree and leaving meaning to the visual data-label
+   pseudo-element only. T1 fix: labelled scroll container at wide widths, visually-hidden
+   (not display:none) headers when stacked.
+5. Chart readout is an aria-live="polite" element nested inside the aria-live slot, so
+   cursor moves can double-announce (T2/T3: chart summary without live-region chatter).
+
+Not measured at baseline: pending/failed/import dense states at 200% zoom; physical
+devices and real screen readers (agent evidence only, per sprint scope).

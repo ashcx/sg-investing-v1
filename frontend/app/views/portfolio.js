@@ -64,13 +64,14 @@ function importPreview(result, currentCount, warnings, { onConfirm, onCancel }) 
   return h('section', { class: 'import-preview panel', 'aria-label': 'Import preview' }, children);
 }
 
-function createImportPreview(host, countEntries, commitImport, say) {
+function createImportPreview({ host, countEntries, commitImport, say, restoreFocus }) {
   let pending = null;
   function confirmPreview() {
     if (!pending) return;
     const { entries: found, errors } = pending;
     pending = null;
     host.replaceChildren();
+    restoreFocus();
     const skipped = errors.length ? ` Skipped ${errors.length} ${errors.length === 1 ? 'row' : 'rows'} with problems.` : '';
     commitImport(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.${skipped}`);
   }
@@ -78,11 +79,14 @@ function createImportPreview(host, countEntries, commitImport, say) {
     pending = null;
     host.replaceChildren();
     say('Import cancelled. Your list is unchanged.');
+    restoreFocus();
   }
   return {
     show(result) {
       pending = result.entries.length ? result : null;
-      say('');
+      say(result.entries.length
+        ? `Import preview: ${result.entries.length} ${result.entries.length === 1 ? 'entry' : 'entries'} ready. Nothing changes until you confirm.`
+        : 'Import preview: nothing in that file can be imported. Your current list is unchanged.');
       host.replaceChildren(importPreview(result, countEntries(), doubleCountLines(result.entries),
         { onConfirm: confirmPreview, onCancel: cancelPreview }));
     },
@@ -182,9 +186,20 @@ function executedCashFunded(entries, result) {
     && !excluded.has(entry.date));
 }
 
+function createStatusLine(status) {
+  return (text, undo) => {
+    status.hidden = !text;
+    status.replaceChildren(...[
+      ...(text ? [text] : []),
+      ...(undo ? [button('Undo', undo, 'quiet')] : []),
+    ]);
+  };
+}
+
 export function mount(container) {
   let entries = loadEntries();
-  const status = h('div', { class: 'status-line', role: 'status', hidden: true });
+  const status = h('div', { class: 'status-line', role: 'status', tabindex: '-1', hidden: true });
+  const say = createStatusLine(status);
   const listHost = h('div');
   const previewHost = h('div');
   const migrationHost = h('div');
@@ -205,11 +220,6 @@ export function mount(container) {
     compute: (snap) => evaluatePortfolio(snap),
     render: (result, snap) => renderValue(result, snap),
   });
-
-  function say(text, undo) {
-    status.hidden = !text;
-    status.replaceChildren(text, undo ? button('Undo', undo, 'quiet') : null);
-  }
 
   function commit(next, message) {
     const before = entries;
@@ -233,8 +243,13 @@ export function mount(container) {
     slot.run();
   }
 
-  const preview = createImportPreview(previewHost, () => entries.length,
-    (candidate, message) => tryImport(candidate, message, { slot, commit, say }), say);
+  const preview = createImportPreview({
+    host: previewHost,
+    countEntries: () => entries.length,
+    commitImport: (candidate, message) => tryImport(candidate, message, { slot, commit, say }),
+    say,
+    restoreFocus: () => status.focus(),
+  });
 
   async function importFile() {
     const [file] = importInput.files;

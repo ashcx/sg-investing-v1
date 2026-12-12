@@ -1,0 +1,368 @@
+RESULT what-if/empty@320 effW=320 scroll=320 client=320 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@320 effW=320 scroll=320 client=320 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@320 effW=320 scroll=320 client=320 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@320 effW=320 scroll=320 client=320 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@320 effW=320 scroll=320 client=320 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@320 effW=320 scroll=320 client=320 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@320 effW=320 scroll=320 client=320 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/empty@390 effW=390 scroll=390 client=390 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@390 effW=390 scroll=390 client=390 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@390 effW=390 scroll=390 client=390 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@390 effW=390 scroll=390 client=390 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@390 effW=390 scroll=390 client=390 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@390 effW=390 scroll=390 client=390 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@390 effW=390 scroll=390 client=390 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/empty@768 effW=768 scroll=768 client=768 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@768 effW=768 scroll=768 client=768 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@768 effW=768 scroll=768 client=768 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@768 effW=768 scroll=768 client=768 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@768 effW=768 scroll=768 client=768 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@768 effW=768 scroll=768 client=768 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@768 effW=768 scroll=768 client=768 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/empty@1280 effW=1280 scroll=1280 client=1280 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@1280 effW=1280 scroll=1280 client=1280 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@1280 effW=1280 scroll=1280 client=1280 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@1280 effW=1280 scroll=1280 client=1280 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@1280 effW=1280 scroll=1280 client=1280 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@1280 effW=1280 scroll=1280 client=1280 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@1280 effW=1280 scroll=1280 client=1280 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/empty@1440 effW=1440 scroll=1440 client=1440 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@1440 effW=1440 scroll=1440 client=1440 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@1440 effW=1440 scroll=1440 client=1440 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@1440 effW=1440 scroll=1440 client=1440 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@1440 effW=1440 scroll=1440 client=1440 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@1440 effW=1440 scroll=1440 client=1440 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@1440 effW=1440 scroll=1440 client=1440 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/empty@320/200% effW=160 scroll=227 client=160 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: a right=189 left=102 w=87 ; a right=189 left=102 w=87 ; h2.step right=189 left=37 w=152 ; div.picker right=189 left=37 w=152 ; div.combo right=189 left=37 w=152 ; label right=189 left=37 w=152 ; div.combo-box right=189 left=37 w=152 ; input.combo-input right=189 left=37 w=152
+RESULT what-if/result@320/200% effW=160 scroll=227 client=160 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: a right=189 left=102 w=87 ; a right=189 left=102 w=87 ; h2.step right=189 left=37 w=152 ; div.picker right=189 left=37 w=152 ; div.combo right=189 left=37 w=152 ; label right=189 left=37 w=152 ; div.combo-box right=189 left=37 w=152 ; input.combo-input right=189 left=37 w=152
+RESULT compare/empty@320/200% effW=160 scroll=245 client=160 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: html right=131 left=-29 w=160 ; body right=131 left=-29 w=160 ; a.skip-link right=131 left=-21 w=152 ; header.site-header right=131 left=-29 w=160 ; div.wrap.header-row right=131 left=-29 w=160 ; a.brand right=122 left=-13 w=135 ; span.brand-mark right=9 left=-13 w=22 ; p.freshness right=115 left=-13 w=128
+RESULT compare/result@320/200% effW=160 scroll=245 client=160 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: html right=131 left=-29 w=160 ; body right=131 left=-29 w=160 ; a.skip-link right=131 left=-21 w=152 ; header.site-header right=131 left=-29 w=160 ; div.wrap.header-row right=131 left=-29 w=160 ; a.brand right=122 left=-13 w=135 ; span.brand-mark right=9 left=-13 w=22 ; p.freshness right=115 left=-13 w=128
+RESULT portfolio/empty@320/200% effW=160 scroll=207 client=160 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: a right=189 left=102 w=87 ; a right=189 left=102 w=87 ; h2.step right=207 left=37 w=170 ; fieldset.segmented right=207 left=37 w=170 ; legend right=168 left=37 w=131 ; div.segment-row right=207 left=37 w=170 ; label.segment right=203 left=126 w=77 ; input right=203 left=126 w=77
+RESULT portfolio/result@320/200% effW=160 scroll=257 client=160 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: a right=189 left=102 w=87 ; a right=189 left=102 w=87 ; h2.step right=207 left=37 w=170 ; fieldset.segmented right=207 left=37 w=170 ; legend right=168 left=37 w=131 ; div.segment-row right=207 left=37 w=170 ; label.segment right=203 left=126 w=77 ; input right=203 left=126 w=77
+RESULT about/result@320/200% effW=160 scroll=216 client=160 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: a right=189 left=102 w=87 ; a right=189 left=102 w=87 ; div.intro right=216 left=16 w=200 ; h1 right=216 left=16 w=200 ; p.lede right=216 left=16 w=200 ; dl.about-grid right=216 left=16 w=200 ; div.fact right=216 left=16 w=200 ; dt right=200 left=32 w=168
+RESULT what-if/empty@390/200% effW=195 scroll=227 client=195 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: p.previous-label right=227 left=37 w=190 ; p.idle right=227 left=37 w=190 ; div.result right=227 left=37 w=190 ; h2.headline right=227 left=37 w=190 ; p.gain-line right=227 left=37 w=190 ; figure.chart right=227 left=37 w=190 ; p.chart-readout right=227 left=37 w=190 ; div.chart-stage right=227 left=37 w=190
+RESULT what-if/result@390/200% effW=195 scroll=227 client=195 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: h2.headline right=227 left=37 w=190 ; p.gain-line right=227 left=37 w=190 ; figure.chart right=227 left=37 w=190 ; p.chart-readout right=227 left=37 w=190 ; div.chart-stage right=227 left=37 w=190 ; svg right=227 left=37 w=190 ; g right=213 left=61 w=152 ; line right=213 left=91 w=122
+RESULT compare/empty@390/200% effW=195 scroll=245 client=195 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: p.previous-label right=245 left=37 w=208 ; p.idle right=245 left=37 w=208 ; div.result right=245 left=37 w=208 ; ul.notes right=245 left=37 w=208 ; li right=245 left=37 w=208 ; span right=231 left=55 w=176 ; h2.headline right=245 left=37 w=208 ; figure.chart right=245 left=37 w=208
+RESULT compare/result@390/200% effW=195 scroll=245 client=195 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: ul.notes right=245 left=37 w=208 ; li right=245 left=37 w=208 ; span right=231 left=55 w=176 ; h2.headline right=245 left=37 w=208 ; figure.chart right=245 left=37 w=208 ; p.chart-readout right=245 left=37 w=208 ; div.chart-stage right=245 left=37 w=208 ; svg right=245 left=37 w=208
+RESULT portfolio/empty@390/200% effW=195 scroll=207 client=195 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: h2.step right=207 left=37 w=170 ; fieldset.segmented right=207 left=37 w=170 ; div.segment-row right=207 left=37 w=170 ; label.segment right=203 left=126 w=77 ; input right=203 left=126 w=77 ; span right=203 left=126 w=77 ; label.segment right=203 left=126 w=77 ; input right=203 left=126 w=77
+RESULT portfolio/result@390/200% effW=195 scroll=257 client=195 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: h2.step right=207 left=37 w=170 ; fieldset.segmented right=207 left=37 w=170 ; div.segment-row right=207 left=37 w=170 ; label.segment right=203 left=126 w=77 ; input right=203 left=126 w=77 ; span right=203 left=126 w=77 ; label.segment right=203 left=126 w=77 ; input right=203 left=126 w=77
+RESULT about/result@390/200% effW=195 scroll=216 client=195 overflow=true axeAll=0 axeSerious=0
+  OVERFLOW wide: div.intro right=216 left=16 w=200 ; h1 right=216 left=16 w=200 ; p.lede right=216 left=16 w=200 ; dl.about-grid right=216 left=16 w=200 ; div.fact right=216 left=16 w=200 ; dt right=200 left=32 w=168 ; dd right=200 left=32 w=168 ; strong right=200 left=32 w=168
+RESULT what-if/empty@768/200% effW=384 scroll=384 client=384 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@768/200% effW=384 scroll=384 client=384 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@768/200% effW=384 scroll=384 client=384 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@768/200% effW=384 scroll=384 client=384 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@768/200% effW=384 scroll=384 client=384 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@768/200% effW=384 scroll=384 client=384 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@768/200% effW=384 scroll=384 client=384 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/empty@1280/200% effW=640 scroll=640 client=640 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@1280/200% effW=640 scroll=640 client=640 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@1280/200% effW=640 scroll=640 client=640 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@1280/200% effW=640 scroll=640 client=640 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@1280/200% effW=640 scroll=640 client=640 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@1280/200% effW=640 scroll=640 client=640 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@1280/200% effW=640 scroll=640 client=640 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/empty@1440/200% effW=720 scroll=720 client=720 overflow=false axeAll=0 axeSerious=0
+RESULT what-if/result@1440/200% effW=720 scroll=720 client=720 overflow=false axeAll=0 axeSerious=0
+RESULT compare/empty@1440/200% effW=720 scroll=720 client=720 overflow=false axeAll=0 axeSerious=0
+RESULT compare/result@1440/200% effW=720 scroll=720 client=720 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/empty@1440/200% effW=720 scroll=720 client=720 overflow=false axeAll=0 axeSerious=0
+RESULT portfolio/result@1440/200% effW=720 scroll=720 client=720 overflow=false axeAll=0 axeSerious=0
+RESULT about/result@1440/200% effW=720 scroll=720 client=720 overflow=false axeAll=0 axeSerious=0
+DENSE open-dropdown@390 axeAll=0 serious=0
+  overflow=false scroll=390 client=390 wide=
+DENSE no-match@390 axeAll=0 serious=0
+KEYBOARD what-if@390 trail:
+  1. a#.brand name="SG / Invest, home" outline=solid/3px visible=true
+  2. a#. name="What if?" outline=solid/3px visible=true
+  3. a#. name="Compare" outline=solid/3px visible=true
+  4. a#. name="My portfolio" outline=solid/3px visible=true
+  5. a#. name="About the data" outline=solid/3px visible=true
+  6. input#combo-input-1.combo-input name="" outline=solid/3px visible=true
+  7. button#.chip name="S&P 500" outline=solid/3px visible=true
+  8. button#.chip name="World" outline=solid/3px visible=true
+  9. button#.chip name="Singapore STI" outline=solid/3px visible=true
+  10. button#.chip name="Nasdaq 100" outline=solid/3px visible=true
+  11. button#.chip name="DBS" outline=solid/3px visible=true
+  12. button#.chip name="Apple" outline=solid/3px visible=true
+  13. input#. name="" outline=solid/3px visible=true
+  14. input#plan-3-amount. name="" outline=none/3px visible=true
+  15. select#month-4-m. name="From month" outline=solid/3px visible=true
+  16. select#month-4-y. name="From year" outline=solid/3px visible=true
+  17. input#month-4-exact. name="From exact date" outline=solid/3px visible=true
+  18. input#month-4-exact. name="From exact date" outline=solid/3px visible=true
+  19. input#month-4-exact. name="From exact date" outline=solid/3px visible=true
+  20. input#month-4-exact. name="From exact date" outline=none/3px visible=true
+  21. select#month-5-m. name="To month" outline=solid/3px visible=true
+  22. select#month-5-y. name="To year" outline=solid/3px visible=true
+  23. input#month-5-exact. name="To exact date" outline=solid/3px visible=true
+  24. input#month-5-exact. name="To exact date" outline=solid/3px visible=true
+  25. input#month-5-exact. name="To exact date" outline=solid/3px visible=true
+CHART keyboard focus readoutBefore="4 Dec 2026Worth S$29,601Money put in S$10,000" afterLeft="23 Nov 2026Worth S$29,212Money put in S$10,000" stageLabel="Chart of what iShares Core S&P 500 would be worth, from S$10,000 put in to S$29,601 on 4 Dec 2026. Use the left and right arrow keys to explore."
+CHART table-toggle present=0 chartTable=0
+REDUCED-MOTION@390 {"slotTransition":"0s","dotAnim":"no-dot","matches":true}
+DENSE open-dropdown@1280 axeAll=0 serious=0
+  overflow=false scroll=1280 client=1280 wide=
+DENSE no-match@1280 axeAll=0 serious=0
+KEYBOARD what-if@1280 trail:
+  1. a#.brand name="SG / Invest, home" outline=solid/3px visible=true
+  2. a#. name="What if?" outline=solid/3px visible=true
+  3. a#. name="Compare" outline=solid/3px visible=true
+  4. a#. name="My portfolio" outline=solid/3px visible=true
+  5. a#. name="About the data" outline=solid/3px visible=true
+  6. input#combo-input-1.combo-input name="" outline=solid/3px visible=true
+  7. button#.chip name="S&P 500" outline=solid/3px visible=true
+  8. button#.chip name="World" outline=solid/3px visible=true
+  9. button#.chip name="Singapore STI" outline=solid/3px visible=true
+  10. button#.chip name="Nasdaq 100" outline=solid/3px visible=true
+  11. button#.chip name="DBS" outline=solid/3px visible=true
+  12. button#.chip name="Apple" outline=solid/3px visible=true
+  13. input#. name="" outline=solid/3px visible=true
+  14. input#plan-3-amount. name="" outline=none/3px visible=true
+  15. select#month-4-m. name="From month" outline=solid/3px visible=true
+  16. select#month-4-y. name="From year" outline=solid/3px visible=true
+  17. input#month-4-exact. name="From exact date" outline=solid/3px visible=true
+  18. input#month-4-exact. name="From exact date" outline=solid/3px visible=true
+  19. input#month-4-exact. name="From exact date" outline=solid/3px visible=true
+  20. input#month-4-exact. name="From exact date" outline=none/3px visible=true
+  21. select#month-5-m. name="To month" outline=solid/3px visible=true
+  22. select#month-5-y. name="To year" outline=solid/3px visible=true
+  23. input#month-5-exact. name="To exact date" outline=solid/3px visible=true
+  24. input#month-5-exact. name="To exact date" outline=solid/3px visible=true
+  25. input#month-5-exact. name="To exact date" outline=solid/3px visible=true
+CHART keyboard focus readoutBefore="4 Dec 2026Worth S$29,601Money put in S$10,000" afterLeft="23 Nov 2026Worth S$29,212Money put in S$10,000" stageLabel="Chart of what iShares Core S&P 500 would be worth, from S$10,000 put in to S$29,601 on 4 Dec 2026. Use the left and right arrow keys to explore."
+CHART table-toggle present=0 chartTable=0
+REDUCED-MOTION@1280 {"slotTransition":"0s","dotAnim":"no-dot","matches":true}
+LIVE what-if: ["p.freshness live=null role=status busy=null text=Prices up to 4 Dec 2026","div.combo-preview live=polite role=null busy=null text=","p.sr-only live=null role=status busy=null text=","section.panel slot live=polite role=null busy=false text=S$10,000 put into iShares Core S&P 500 in Jan 2018 would be worth S$29,601 on 4 Dec 2026.That is a g","p.chart-readout live=polite role=null busy=null text=4 Dec 2026Worth S$29,601Money put in S$10,000"]
+UNNAMED what-if/result: []
+LIVE compare: ["p.freshness live=null role=status busy=null text=Prices up to 4 Dec 2026","div.combo-preview live=polite role=null busy=null text=","p.sr-only live=null role=status busy=null text=","section.panel slot live=polite role=null busy=false text=World only has prices from Jul 2019, so both start then.S$10,000 once, from Jul 2019 to 4 Dec 2026. ","p.chart-readout live=polite role=null busy=null text=4 Dec 2026S&P 500 S$25,501World S$21,752Money put in S$10,000"]
+UNNAMED compare/result: []
+LIVE portfolio: ["p.freshness live=null role=status busy=null text=Prices up to 4 Dec 2026","div.combo-preview live=polite role=null busy=null text=","p.sr-only live=null role=status busy=null text=","p.price-hint live=polite role=null busy=null text=","section.panel slot live=polite role=null busy=false text=Your portfolio is worth S$34,921 today.You put in S$20,791, a gain of S$14,129, about 13.2% per year","div.status-line live=null role=status busy=null text=Added an example portfolio. Clear it any time.Undo"]
+UNNAMED portfolio/result: []
+LIVE about: ["p.freshness live=null role=status busy=null text=Prices up to 4 Dec 2026"]
+UNNAMED about/result: []
+TOTALS {
+ "what-if/empty@320 overflow": 0,
+ "what-if/empty@320 seriousIds": 0,
+ "what-if/empty@320 allIds": 0,
+ "what-if/result@320 overflow": 0,
+ "what-if/result@320 seriousIds": 0,
+ "what-if/result@320 allIds": 0,
+ "compare/empty@320 overflow": 0,
+ "compare/empty@320 seriousIds": 0,
+ "compare/empty@320 allIds": 0,
+ "compare/result@320 overflow": 0,
+ "compare/result@320 seriousIds": 0,
+ "compare/result@320 allIds": 0,
+ "portfolio/empty@320 overflow": 0,
+ "portfolio/empty@320 seriousIds": 0,
+ "portfolio/empty@320 allIds": 0,
+ "portfolio/result@320 overflow": 0,
+ "portfolio/result@320 seriousIds": 0,
+ "portfolio/result@320 allIds": 0,
+ "about/result@320 overflow": 0,
+ "about/result@320 seriousIds": 0,
+ "about/result@320 allIds": 0,
+ "what-if/empty@390 overflow": 0,
+ "what-if/empty@390 seriousIds": 0,
+ "what-if/empty@390 allIds": 0,
+ "what-if/result@390 overflow": 0,
+ "what-if/result@390 seriousIds": 0,
+ "what-if/result@390 allIds": 0,
+ "compare/empty@390 overflow": 0,
+ "compare/empty@390 seriousIds": 0,
+ "compare/empty@390 allIds": 0,
+ "compare/result@390 overflow": 0,
+ "compare/result@390 seriousIds": 0,
+ "compare/result@390 allIds": 0,
+ "portfolio/empty@390 overflow": 0,
+ "portfolio/empty@390 seriousIds": 0,
+ "portfolio/empty@390 allIds": 0,
+ "portfolio/result@390 overflow": 0,
+ "portfolio/result@390 seriousIds": 0,
+ "portfolio/result@390 allIds": 0,
+ "about/result@390 overflow": 0,
+ "about/result@390 seriousIds": 0,
+ "about/result@390 allIds": 0,
+ "what-if/empty@768 overflow": 0,
+ "what-if/empty@768 seriousIds": 0,
+ "what-if/empty@768 allIds": 0,
+ "what-if/result@768 overflow": 0,
+ "what-if/result@768 seriousIds": 0,
+ "what-if/result@768 allIds": 0,
+ "compare/empty@768 overflow": 0,
+ "compare/empty@768 seriousIds": 0,
+ "compare/empty@768 allIds": 0,
+ "compare/result@768 overflow": 0,
+ "compare/result@768 seriousIds": 0,
+ "compare/result@768 allIds": 0,
+ "portfolio/empty@768 overflow": 0,
+ "portfolio/empty@768 seriousIds": 0,
+ "portfolio/empty@768 allIds": 0,
+ "portfolio/result@768 overflow": 0,
+ "portfolio/result@768 seriousIds": 0,
+ "portfolio/result@768 allIds": 0,
+ "about/result@768 overflow": 0,
+ "about/result@768 seriousIds": 0,
+ "about/result@768 allIds": 0,
+ "what-if/empty@1280 overflow": 0,
+ "what-if/empty@1280 seriousIds": 0,
+ "what-if/empty@1280 allIds": 0,
+ "what-if/result@1280 overflow": 0,
+ "what-if/result@1280 seriousIds": 0,
+ "what-if/result@1280 allIds": 0,
+ "compare/empty@1280 overflow": 0,
+ "compare/empty@1280 seriousIds": 0,
+ "compare/empty@1280 allIds": 0,
+ "compare/result@1280 overflow": 0,
+ "compare/result@1280 seriousIds": 0,
+ "compare/result@1280 allIds": 0,
+ "portfolio/empty@1280 overflow": 0,
+ "portfolio/empty@1280 seriousIds": 0,
+ "portfolio/empty@1280 allIds": 0,
+ "portfolio/result@1280 overflow": 0,
+ "portfolio/result@1280 seriousIds": 0,
+ "portfolio/result@1280 allIds": 0,
+ "about/result@1280 overflow": 0,
+ "about/result@1280 seriousIds": 0,
+ "about/result@1280 allIds": 0,
+ "what-if/empty@1440 overflow": 0,
+ "what-if/empty@1440 seriousIds": 0,
+ "what-if/empty@1440 allIds": 0,
+ "what-if/result@1440 overflow": 0,
+ "what-if/result@1440 seriousIds": 0,
+ "what-if/result@1440 allIds": 0,
+ "compare/empty@1440 overflow": 0,
+ "compare/empty@1440 seriousIds": 0,
+ "compare/empty@1440 allIds": 0,
+ "compare/result@1440 overflow": 0,
+ "compare/result@1440 seriousIds": 0,
+ "compare/result@1440 allIds": 0,
+ "portfolio/empty@1440 overflow": 0,
+ "portfolio/empty@1440 seriousIds": 0,
+ "portfolio/empty@1440 allIds": 0,
+ "portfolio/result@1440 overflow": 0,
+ "portfolio/result@1440 seriousIds": 0,
+ "portfolio/result@1440 allIds": 0,
+ "about/result@1440 overflow": 0,
+ "about/result@1440 seriousIds": 0,
+ "about/result@1440 allIds": 0,
+ "what-if/empty@320/200% overflow": 1,
+ "what-if/empty@320/200% seriousIds": 0,
+ "what-if/empty@320/200% allIds": 0,
+ "what-if/result@320/200% overflow": 1,
+ "what-if/result@320/200% seriousIds": 0,
+ "what-if/result@320/200% allIds": 0,
+ "compare/empty@320/200% overflow": 1,
+ "compare/empty@320/200% seriousIds": 0,
+ "compare/empty@320/200% allIds": 0,
+ "compare/result@320/200% overflow": 1,
+ "compare/result@320/200% seriousIds": 0,
+ "compare/result@320/200% allIds": 0,
+ "portfolio/empty@320/200% overflow": 1,
+ "portfolio/empty@320/200% seriousIds": 0,
+ "portfolio/empty@320/200% allIds": 0,
+ "portfolio/result@320/200% overflow": 1,
+ "portfolio/result@320/200% seriousIds": 0,
+ "portfolio/result@320/200% allIds": 0,
+ "about/result@320/200% overflow": 1,
+ "about/result@320/200% seriousIds": 0,
+ "about/result@320/200% allIds": 0,
+ "what-if/empty@390/200% overflow": 1,
+ "what-if/empty@390/200% seriousIds": 0,
+ "what-if/empty@390/200% allIds": 0,
+ "what-if/result@390/200% overflow": 1,
+ "what-if/result@390/200% seriousIds": 0,
+ "what-if/result@390/200% allIds": 0,
+ "compare/empty@390/200% overflow": 1,
+ "compare/empty@390/200% seriousIds": 0,
+ "compare/empty@390/200% allIds": 0,
+ "compare/result@390/200% overflow": 1,
+ "compare/result@390/200% seriousIds": 0,
+ "compare/result@390/200% allIds": 0,
+ "portfolio/empty@390/200% overflow": 1,
+ "portfolio/empty@390/200% seriousIds": 0,
+ "portfolio/empty@390/200% allIds": 0,
+ "portfolio/result@390/200% overflow": 1,
+ "portfolio/result@390/200% seriousIds": 0,
+ "portfolio/result@390/200% allIds": 0,
+ "about/result@390/200% overflow": 1,
+ "about/result@390/200% seriousIds": 0,
+ "about/result@390/200% allIds": 0,
+ "what-if/empty@768/200% overflow": 0,
+ "what-if/empty@768/200% seriousIds": 0,
+ "what-if/empty@768/200% allIds": 0,
+ "what-if/result@768/200% overflow": 0,
+ "what-if/result@768/200% seriousIds": 0,
+ "what-if/result@768/200% allIds": 0,
+ "compare/empty@768/200% overflow": 0,
+ "compare/empty@768/200% seriousIds": 0,
+ "compare/empty@768/200% allIds": 0,
+ "compare/result@768/200% overflow": 0,
+ "compare/result@768/200% seriousIds": 0,
+ "compare/result@768/200% allIds": 0,
+ "portfolio/empty@768/200% overflow": 0,
+ "portfolio/empty@768/200% seriousIds": 0,
+ "portfolio/empty@768/200% allIds": 0,
+ "portfolio/result@768/200% overflow": 0,
+ "portfolio/result@768/200% seriousIds": 0,
+ "portfolio/result@768/200% allIds": 0,
+ "about/result@768/200% overflow": 0,
+ "about/result@768/200% seriousIds": 0,
+ "about/result@768/200% allIds": 0,
+ "what-if/empty@1280/200% overflow": 0,
+ "what-if/empty@1280/200% seriousIds": 0,
+ "what-if/empty@1280/200% allIds": 0,
+ "what-if/result@1280/200% overflow": 0,
+ "what-if/result@1280/200% seriousIds": 0,
+ "what-if/result@1280/200% allIds": 0,
+ "compare/empty@1280/200% overflow": 0,
+ "compare/empty@1280/200% seriousIds": 0,
+ "compare/empty@1280/200% allIds": 0,
+ "compare/result@1280/200% overflow": 0,
+ "compare/result@1280/200% seriousIds": 0,
+ "compare/result@1280/200% allIds": 0,
+ "portfolio/empty@1280/200% overflow": 0,
+ "portfolio/empty@1280/200% seriousIds": 0,
+ "portfolio/empty@1280/200% allIds": 0,
+ "portfolio/result@1280/200% overflow": 0,
+ "portfolio/result@1280/200% seriousIds": 0,
+ "portfolio/result@1280/200% allIds": 0,
+ "about/result@1280/200% overflow": 0,
+ "about/result@1280/200% seriousIds": 0,
+ "about/result@1280/200% allIds": 0,
+ "what-if/empty@1440/200% overflow": 0,
+ "what-if/empty@1440/200% seriousIds": 0,
+ "what-if/empty@1440/200% allIds": 0,
+ "what-if/result@1440/200% overflow": 0,
+ "what-if/result@1440/200% seriousIds": 0,
+ "what-if/result@1440/200% allIds": 0,
+ "compare/empty@1440/200% overflow": 0,
+ "compare/empty@1440/200% seriousIds": 0,
+ "compare/empty@1440/200% allIds": 0,
+ "compare/result@1440/200% overflow": 0,
+ "compare/result@1440/200% seriousIds": 0,
+ "compare/result@1440/200% allIds": 0,
+ "portfolio/empty@1440/200% overflow": 0,
+ "portfolio/empty@1440/200% seriousIds": 0,
+ "portfolio/empty@1440/200% allIds": 0,
+ "portfolio/result@1440/200% overflow": 0,
+ "portfolio/result@1440/200% seriousIds": 0,
+ "portfolio/result@1440/200% allIds": 0,
+ "about/result@1440/200% overflow": 0,
+ "about/result@1440/200% seriousIds": 0,
+ "about/result@1440/200% allIds": 0
+}

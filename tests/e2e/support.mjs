@@ -54,7 +54,7 @@ export const monthLabel = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso
 export const longDate = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 
 export const VIEWS = ['what-if', 'compare', 'portfolio', 'about'];
-export const WIDTHS = { phone: 360, desktop: 1280 };
+export const WIDTHS = { phone320: 320, phone390: 390, tablet: 768, desktop: 1280, wide: 1440 };
 
 /**
  * `test` with a page that records every console error and page error. Any record left over at the end

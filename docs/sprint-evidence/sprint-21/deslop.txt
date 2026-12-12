@@ -1,0 +1,37 @@
+Sprint 21 deslop + no-comments audit
+Date: 2026-12-11
+Diff audited: 6e1a53d6..HEAD (frontend/, tests/e2e/, .claude/skills/verify/)
+
+Labelled author audit: nested subagent spawn was refused with
+"Subagent depth limit reached (1)", so the comment-sicko review could not
+run as an independent reviewer. This audit was done by the sprint owner
+against the same diff and is labelled author audit, not an independent
+verdict. The coordinator gate (interrogate/swarm) remains the independent
+review.
+
+Deslop findings
+- No defensive checks, casts, try/catch additions, or deep nesting found
+  beyond the patterns already used in neighbouring files. New code follows
+  local style: h() builders, route-delay helpers copied from hybrid.spec.mjs,
+  explicit per-width test loops.
+- One fix applied: removed a 3-line JSDoc addition in frontend/app/live-slot.js
+  explaining the no-aria-live/no-aria-busy slot design. The invariant is
+  encoded by tests (accessibility.spec asserts slot aria-live and aria-busy
+  are null in pending and failed states), so the comment is deleted rather
+  than restated. Original JSDoc contract text kept.
+- Rerun after the fix: `npm run lint` exit 0; pending-retention accessibility
+  test 1 passed. Full exit checks had already passed before this
+  comment-only deletion (see checks.txt); no behaviour changed.
+
+No-comments findings
+- Added comments in code: the live-slot JSDoc above (deleted, count 1).
+- Two `/* already handled */` empty-catch comments in
+  tests/e2e/accessibility.spec.mjs, copied verbatim from the established
+  pattern in tests/e2e/hybrid.spec.mjs for route.fulfill after unroute.
+  Kept: they match local style exactly and mark a deliberate no-op catch.
+- No other new comments in frontend/ or tests/. Documentation and evidence
+  prose under docs/ and Todo/ is out of no-comments scope.
+
+Deletion count: 1 comment block (3 lines). Restored: 0. HOLD: 0.
+Encoding offers: none needed; the deleted constraint is already encoded
+in tests.
