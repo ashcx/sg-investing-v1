@@ -95,7 +95,10 @@ export function renderPortfolio(result, { cashFunded = false } = {}) {
   const holdings = result.holdings.filter((item) => Number(item.shares) > 0);
   return h('div', { class: 'result' },
     noteList(describeNotes(result), () => {}),
-    h('h2', { class: 'headline' }, 'Your portfolio is worth ', h('strong', { class: 'big' }, sgd(result.valueSgd)), ' today.'),
+    h('h2', { class: 'headline' },
+      h('span', { class: 'hl-subject' }, 'Your portfolio is worth'), ' ',
+      h('strong', { class: 'big hl-value' }, sgd(result.valueSgd)), ' ',
+      h('span', { class: 'hl-date' }, 'today.')),
     summary(result), warnings(result, cashFunded), allocation(holdings), facts(result),
     holdings.length ? holdingsTable(holdings) : null);
 }

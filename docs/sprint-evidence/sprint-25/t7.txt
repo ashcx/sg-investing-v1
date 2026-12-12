@@ -1,0 +1,11 @@
+S25-T7 header, tablet widths, dropdown viewport, loading state
+Header: <=480px compact brand/tabs/freshness treatment. Measured sprint25-hierarchy test 5: .site-header
+height <=125px at 320px (was ~173px).
+Tablet: two-column layout from 720px with the form column capped at 420px (was 694px inputs at 768px
+until a cliff at 920px).
+Combobox: placeholder shortened to "Name, symbol or ISIN"; open() caps list maxHeight to the remaining
+viewport (min 140px) and CSS caps at min(20rem, 55dvh).
+Loading: skeleton blocks reserve result-shaped height (min-height min(70vh,560px)), main carries
+aria-busy during boot only.
+160px zoom emulation: layout.spec zoom cases (width/2 for every width incl 160css px) pass with zero
+horizontal overflow; <=239px rules stack table cells label-above-value and keep the brand on one line.

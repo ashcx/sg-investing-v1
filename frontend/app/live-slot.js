@@ -52,6 +52,7 @@ function syncPrevious({ stage, retention, previous, extra, kind }) {
   if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status' });
   if (retention.label.textContent !== labelText) retention.label.textContent = labelText;
   if (stage.className !== 'previous-result') stage.className = 'previous-result';
+  if (previous.node instanceof HTMLElement) previous.node.inert = true;
   if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
   retention.extra = syncExtra(stage, retention.extra, previous.node, extra);
 }
@@ -67,6 +68,7 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
 
   function show(node, announcement = null) {
     retention.extra = null;
+    if (node instanceof HTMLElement) node.inert = false;
     if (stage.className !== '') stage.className = '';
     if (!(stage.childNodes.length === 1 && stage.firstChild === node)) stage.replaceChildren(node);
     shown = true;

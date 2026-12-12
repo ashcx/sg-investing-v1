@@ -24,6 +24,8 @@ export function mount(container) {
   seedSymbols();
   let picker = null;
   let form = null;
+  const preset = h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
+  const dismissPreset = () => preset.remove();
 
   function applyAction(action) {
     if (action.type !== 'remove') return;
@@ -50,15 +52,15 @@ export function mount(container) {
     },
     render: (data, snap) => renderCompare(data, applyAction, snap),
   });
-  picker = createComparePicker({ onChange: slot.schedule });
-  form = createPlanForm({ onChange: slot.schedule, minSymbols: 2 });
+  picker = createComparePicker({ onChange: () => { dismissPreset(); slot.schedule(); } });
+  form = createPlanForm({ onChange: () => { dismissPreset(); slot.schedule(); }, minSymbols: 2 });
 
   container.append(
     h('div', { class: 'intro' }, h('h1', null, 'How do they compare?'),
       h('p', { class: 'lede' }, 'Put the same amount into up to four investments, over the same dates, and see which would have done better.')),
     h('div', { class: 'two-col' },
       h('form', { class: 'panel form', onSubmit: (event) => event.preventDefault(), 'aria-label': 'Investments to compare' },
-        picker.el, form.el),
+        preset, picker.el, form.el),
       slot.el));
   slot.run();
   return slot.stop;

@@ -16,14 +16,21 @@ function startText(result, snap) {
 
 function headline(symbol, result, snap) {
   const name = nameOf(symbol);
-  const worth = h('strong', { class: 'big' }, sgd(result.valueSgd));
+  const worth = h('strong', { class: 'big hl-value' }, sgd(result.valueSgd));
   if (snap.mode === 'monthly') {
     const each = sgd(amountOf(snap.monthlyAmount));
-    return h('h2', { class: 'headline' }, `Putting ${each} into ${name} every month from ${startText(result, snap)} `
-      + 'would have grown to ', worth, ` by ${longDate(result.end)}.`);
+    const lump = amountOf(snap.startAmount);
+    const subject = lump
+      ? `${sgd(lump)} as a starting lump, plus ${each} every month into ${name} from ${startText(result, snap)} would be worth`
+      : `Putting ${each} into ${name} every month from ${startText(result, snap)} would have grown to`;
+    const dateWord = lump ? 'on' : 'by';
+    return h('h2', { class: 'headline' },
+      h('span', { class: 'hl-subject' }, subject), ' ', worth, ' ',
+      h('span', { class: 'hl-date' }, `${dateWord} ${longDate(result.end)}.`));
   }
-  return h('h2', { class: 'headline' }, `${sgd(result.investedSgd)} put into ${name} in ${startText(result, snap)} `
-    + 'would be worth ', worth, ` on ${longDate(result.end)}.`);
+  return h('h2', { class: 'headline' },
+    h('span', { class: 'hl-subject' }, `${sgd(result.investedSgd)} put into ${name} in ${startText(result, snap)} would be worth`), ' ',
+    worth, ' ', h('span', { class: 'hl-date' }, `on ${longDate(result.end)}.`));
 }
 
 function gainLine(result, snap) {

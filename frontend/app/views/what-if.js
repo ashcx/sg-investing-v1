@@ -23,6 +23,8 @@ function failureCard(failure, onAction) {
 export function mount(container) {
   let picker = null;
   let form = null;
+  const preset = h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
+  const dismissPreset = () => preset.remove();
 
   function applyAction(action) {
     if (action.type === 'set-start') {
@@ -52,8 +54,8 @@ export function mount(container) {
       ? renderResult({ symbol: snap.symbols[0], result, onAction: applyAction, snap })
       : failureCard(result, applyAction)),
   });
-  picker = createInvestmentPicker({ onPick: slot.run });
-  form = createPlanForm({ onChange: slot.schedule });
+  picker = createInvestmentPicker({ onPick: (symbol) => { dismissPreset(); slot.run(symbol); } });
+  form = createPlanForm({ onChange: () => { dismissPreset(); slot.schedule(); } });
   const compare = button('Compare with something else', () => go('compare'));
 
   container.append(
@@ -61,7 +63,7 @@ export function mount(container) {
       h('p', { class: 'lede' }, 'Pick an investment and how you would put money in. We show what it would be worth now, in Singapore dollars.')),
     h('div', { class: 'two-col' },
       h('form', { class: 'panel form', onSubmit: (event) => event.preventDefault(), 'aria-label': 'Your investment' },
-        h('h2', { class: 'step' }, 'Choose an investment'), picker.el, form.el, compare),
+        preset, h('h2', { class: 'step' }, 'Choose an investment'), picker.el, form.el, compare),
       slot.el));
   slot.run();
   return slot.stop;

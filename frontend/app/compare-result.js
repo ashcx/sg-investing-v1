@@ -7,7 +7,7 @@ import { shortNameOf } from './names.js';
 import { startDate } from './calc.js';
 import { dayOf } from './dates.js';
 import { amountOf, snapshotInputs } from './state.js';
-import { withholdingText } from './tax.js';
+import { withholdingText, withholdingToken } from './tax.js';
 import { button, noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
@@ -55,7 +55,7 @@ function tableRow({ symbol, result }, snap) {
     ['Per year', percent(result.annualReturn)],
     ['Worst fall', percent(result.maxDrawdown)],
     ['Dividends', sgd(result.dividends.netSgd)],
-    ['Dividend withholding', withholdingText(catalog.bySymbol.get(symbol)), 'wrap'],
+    ['Dividend withholding', withholdingToken(catalog.bySymbol.get(symbol))],
   ];
   return h('tr', null,
     h('td', { class: 'name' }, h('span', { class: `swatch s${color}`, 'aria-hidden': 'true' }), shortNameOf(symbol)),
@@ -64,10 +64,14 @@ function tableRow({ symbol, result }, snap) {
 
 function table(good, snap) {
   const heads = ['Investment', 'Worth today', 'Gain', 'Per year', 'Worst fall', 'Dividends after tax', 'Dividend withholding'];
-  return h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'Comparison results table', tabindex: '0' }, h('table', { class: 'stack' },
+  const wrap = h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'Comparison results table', tabindex: '0' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'Comparison of the chosen investments'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text)))),
     h('tbody', null, good.map((row) => tableRow(row, snap)))));
+  const sentences = [...new Set(good.map((r) => withholdingText(catalog.bySymbol.get(r.symbol))))];
+  const footnote = h('p', { class: 'compare-footnote' },
+    h('strong', null, '* '), sentences.join(' '));
+  return [wrap, footnote];
 }
 
 function chartFor(good, snap) {
@@ -85,10 +89,15 @@ function chartFor(good, snap) {
 
 function headline(good, snap) {
   const amount = sgd(amountOf(snap.mode === 'monthly' ? snap.monthlyAmount : snap.onceAmount));
+  const lump = snap.mode === 'monthly' ? amountOf(snap.startAmount) : null;
   const how = snap.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
   const { result } = good[0];
-  return h('h2', { class: 'headline' }, `${how}, from ${startText(result.start, snap)} to ${longDate(result.end)}. `
-    + 'Here is what each would be worth.');
+  const subject = lump
+    ? `${sgd(lump)} as a starting lump, plus ${how}, from ${startText(result.start, snap)} to ${longDate(result.end)}.`
+    : `${how}, from ${startText(result.start, snap)} to ${longDate(result.end)}.`;
+  return h('h2', { class: 'headline compare-headline' },
+    h('span', { class: 'hl-subject' }, subject), ' ',
+    h('span', { class: 'hl-date' }, 'Here is what each would be worth.'));
 }
 
 /** The comparison: notes, chart and table. `data` is { runs, common } from simulateMany. */

@@ -33,6 +33,12 @@ export function withholdingText(security) {
   return '0% dividend withholding in this simple model for this listing.';
 }
 
+/** Short table token for the withholding rate, e.g. "30%*". The "*" points at the shared footnote. */
+export function withholdingToken(security) {
+  if (!validWithholding(security?.withholding)) return 'unknown*';
+  return `${percent(Number(security.withholding)).replace('.0', '')}*`;
+}
+
 export function catalogWithholdingText(universe) {
   if (!Array.isArray(universe) || universe.length === 0) {
     return 'Dividend withholding follows the rate stored for each investment in this simple model. '

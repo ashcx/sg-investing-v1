@@ -1,0 +1,9 @@
+S25-T5 chart geometry contract
+Height: heightFor(width) = clamp(round(width*0.48), 110, 320) in chart.js, replacing fixed 260px.
+Ticks: both endpoints always included, interior ticks added only with >=42px spacing (closer interiors
+dropped, widest gap split until >=4 ticks); first label start-anchored, last end-anchored.
+Data table: .chart-data-table min-width 30rem inside the existing labelled scroll region with an inset
+edge shadow affordance, so no column clips silently.
+Measured in sprint25-hierarchy test 4 at 320/768/1280: height/width ratio within 0.3-0.75, >=4 x labels,
+minimum adjacent label gap >=0 (no overlap). ResizeObserver redraws defer to rAF and ignore <4px deltas
+(fix for a measured ResizeObserver-loop console error the width-driven height first caused).

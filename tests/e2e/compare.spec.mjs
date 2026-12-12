@@ -1,6 +1,7 @@
 import { LATEST, enginePlan, expect, longDate, monthLabel, pct, signedSgd, sgd, test } from './support.mjs';
 
-const GB_WITHHOLDING = '0% dividend withholding in this simple model for a London listing. '
+const GB_WITHHOLDING = '0%*';
+const GB_FOOTNOTE = '0% dividend withholding in this simple model for a London listing. '
   + 'The country the dividend income comes from is not stored, so it is unknown here.';
 
 function expectedRow(symbol, start) {
@@ -29,6 +30,9 @@ test('investments with different start dates are compared from the latest common
   );
   expect(await rowCells(page, 'S&P 500')).toEqual(expectedRow('CSPX.L', lateStart));
   expect(await rowCells(page, 'World')).toEqual(expectedRow('VWRA.L', lateStart));
+  await expect(page.locator('.compare-footnote')).toContainText(GB_FOOTNOTE);
+  expect((await page.locator('[data-view="compare"] .slot').innerText()).split(GB_FOOTNOTE).length - 1)
+    .toBe(1);
 });
 
 test('when every investment already has data for the dates, no start sentence appears', async ({ page, app }) => {

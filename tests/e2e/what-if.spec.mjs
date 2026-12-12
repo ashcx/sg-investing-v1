@@ -42,8 +42,8 @@ test('monthly investing with a starting amount matches the engine and counts eve
   await page.getByLabel('Starting amount (optional)').fill('2000');
   await pickRange(page, '2020-01');
 
-  await expect(headline(page)).toContainText(`Putting S$300 into DBS Group Holdings Ltd every month from ${monthLabel(expected.start)}`);
-  await expect(headline(page)).toContainText(`would have grown to ${sgd(expected.valueSgd)} by ${longDate(expected.end)}`);
+  await expect(headline(page)).toContainText(`S$2,000 as a starting lump, plus S$300 every month into DBS Group Holdings Ltd from ${monthLabel(expected.start)} would be worth`);
+  await expect(headline(page)).toContainText(`${sgd(expected.valueSgd)} on ${longDate(expected.end)}`);
   await expect(page.locator('.gain-line')).toContainText(`You would have put in ${sgd(expected.investedSgd)}`);
   await expect(page.locator('.facts')).toContainText(`Times you invested${expected.buys}`);
   await expect(page.locator('.facts')).toContainText(`Dividends credited${sgd(expected.dividends.netSgd)}`);

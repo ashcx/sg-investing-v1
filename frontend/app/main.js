@@ -46,13 +46,16 @@ function showFailure(error) {
 }
 
 async function boot() {
+  main.setAttribute('aria-busy', 'true');
   clear(main).append(loading('Loading prices…'));
   try {
     await loadCatalog();
   } catch (error) {
+    main.removeAttribute('aria-busy');
     showFailure(error);
     return;
   }
+  main.removeAttribute('aria-busy');
   document.getElementById('freshness').textContent = `Prices up to ${longDate(catalog.status.last_price_date)}`;
   initInputs(catalog);
   startRouter(render);
