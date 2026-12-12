@@ -1,0 +1,21 @@
+Sprint 23 landing record (coordinator, 2026-12-12)
+
+Landing executed by coordinator under user authorization 2026-12-12 ("go ahead... you may start merging the PRs in the order you stated"), after final-stack interrogate swarm and CI fixes (PRs 26/15/16 green via additive guard commits).
+
+Merge sequence and observed outcomes:
+1. PR #25 redesign/01-subtract -> main: MERGED. No checks (no workflows on branch), no publish.
+2. PR #26 redesign/02-scaffold -> redesign/01-subtract: MERGED. CI green after guard fix bc57d07a.
+3. PR #15 redesign/03-data -> redesign/02-scaffold: MERGED after local conflict resolution (merge commit 99a244c9: union of lane CI guards, tests/engine glob aligned). CI green on resolved head.
+4. PR #16 redesign/04-engine -> redesign/03-data: MERGED. CI green after guard alignment 2872c5c5.
+5. PR #17 redesign/integrated -> main: MERGED. Deploy run 48923328037 completed FAILURE at check-data (5QY.SI/BLS.SI/O08.SI covered-window mismatches), no publish, legacy site stayed up. Expected per corrected runbook.
+6. PR #18 retargeted to main, MERGED. Deploy run 48923469531 success path: first publish. Live doctor PASS (1156 securities, last_price_date 2026-12-10 at that time).
+7. Update data workflow enabled by filename (gh workflow enable update-data.yml; deploy.yml already active). First dispatch run 48924580417 FAILED: update resurrect­ed all 62 gate-excluded symbols, check-data failed 59, nothing committed (data stayed 9758f301). Root cause and fix in sprint-23 fix-exclusions evidence (persistent provider-check exclusions, 509de216).
+8. PR #19 retargeted+merged (Deploy 48925069198 success), #20 (48925230595 success), #21 (48925385221 success), #22 (48925605776 success), #23 (48925804969 success), #24 (48926008601 success).
+9. PR #27 retargeted+merged (Deploy 48926447363 success). Second Update data dispatch run 48926597020 SUCCESS: data branch advanced 9758f301 -> 0a346eaa, live status last_price_date 2026-12-11.
+
+Post-landing live verification (coordinator):
+- Doctor against https://ashcx.github.io/sg-investing-v1/ PASS (1156 published, prices to 2026-12-11).
+- Live browser journey (Playwright Chromium, production URL): headline rendered "S$10,000 put into Invesco QQQ Trust in Dec 2016 would be worth S$52,626 on 11 Dec 2026", freshness "Prices up to 11 Dec 2026", zero page errors. Note: scripted amount fill to 5000 did not change the field (stayed at the 10000 default), so the headline proves live computation on production data, not the 5000 golden; the 5000 golden remains proved on fixture/CI suites.
+- Workflow state: CI active, Deploy active, Update data enabled by filename and dispatched successfully; legacy workflows remain disabled_manually registered until/unless manually disabled (they no longer run from main code).
+
+T5/T6 disposition: completed by the landing evidence above (production doctor + journey + update dispatch success). Sprint 23 verified by coordinator. Follow-up record PR carries this file set to main.
