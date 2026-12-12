@@ -1,7 +1,7 @@
 ---
 sprint: 24
 name: release-usability
-status: not-started
+status: in-progress
 tier: M
 detail: full
 depends_on: [23]
@@ -16,8 +16,8 @@ The production release is proven by the full check matrix on the landed head and
 
 ## Entry criteria
 
-- [ ] Sprint 23 verified and landed on `main`, with production serving the redesign and the rollback path retained.
-- [ ] Baseline recorded: production doctor output, freshness date, and landed-head check results saved before the release matrix runs.
+- [x] Sprint 23 verified and landed on `main`, with production serving the redesign and the rollback path retained.
+- [x] Baseline recorded: production doctor output, freshness date, and landed-head check results saved before the release matrix runs.
 
 ## Depends on
 
@@ -71,3 +71,7 @@ Legacy bar: archived `Todo/sprint-14-release-and-usability.md` US03 targets (at 
 ### 2026-12-12 — Planning
 
 Outline expanded at entry. Tier M because release evidence spans matrix, browser, and human gates without contract changes. T3 session execution is a user-owned gate by design.
+
+### 2026-12-12 — Entry (owner)
+
+Status in-progress. Bootstrap in worktree: `python3 -m venv .venv; .venv/bin/pip install -e ".[dev,market-data]"` exit 0 (Python 3.12.3, pip 24.0, sg-investing 2.0.0 editable, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0); `npm ci` exit 0 (node v22.23.2, npm 10.9.8, 85 packages, @playwright/test 1.65.2). Entry baselines before any matrix work: live production doctor exit 0 (1,156 securities, prices to 2026-12-11); landed-head lint exit 0, npm test 130 pass, pytest 103 passed + 1 deselected, ruff check and format clean. Heads: main `bbc389e0`, data `0a346eaa` (through 2026-12-11). Evidence: `docs/sprint-evidence/sprint-24/entry.txt`.
