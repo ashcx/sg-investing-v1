@@ -1,7 +1,7 @@
 ---
 sprint: 24
 name: release-usability
-status: in-progress
+status: blocked
 tier: M
 detail: full
 depends_on: [23]
@@ -54,8 +54,8 @@ Sprint 23 provides the production redesign and rollback state.
 - [x] Real surface driven: production journeys against the live URL plus browser-matrix results saved and named in the Log.
 - [ ] Contracts preserved: landed contracts intact and rollback path retained until this sprint closes by recorded decision.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-24/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-24/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the landed head: matrix lane, browser lane, and regression lane against Sprint 23 production behaviour each observed green with output in `checks.txt`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-24/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the landed head: matrix lane, browser lane, and regression lane against Sprint 23 production behaviour each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 23 record, CI observed green at the head, URL recorded here and in `TODO.md`. Human usability and acceptance outcomes are recorded verbatim, including misses; the sprint does not verify on agent evidence alone while T3 remains blocked.
 
 ## Out of scope
@@ -103,3 +103,7 @@ Final default-config rerun at this head: lint exit 0, npm test 130 pass, pytest 
 ### 2026-12-12 — Sprint 24 PR opened
 
 PR #29 stacked on `main`: https://github.com/ashcx/sg-investing-v1/pull/29. CI observed green at the PR head when opened (python, javascript, workflows pass). Status stays in-progress. Not verified, not merged. T3 remains BLOCKED-HUMAN and the acceptance record remains PENDING, so this sprint does not verify on agent evidence alone.
+
+### 2026-12-12 — Coordinator gate verdict (agent scope PASS, sprint BLOCKED-HUMAN)
+
+Gate ran interrogate (muse adversary, no findings: matrix honesty, clock-freeze audit, kit drives, release-notes recount, diff scope all verified) and swarm lanes (gates 7/7, journeys e2e 171 + live doctor PASS, failures 5/5 incl. kit CSV import and matrix-config regression), with arena not triggered (no contested fork). Agent-executable scope is complete and rerun clean at the fixed head. T3 session execution and T4 acceptance remain blocked on the user by design; contracts and PR exit boxes stay unticked until those human outcomes are supplied and PR #29 lands. Full record: `docs/sprint-evidence/sprint-24/interrogate.md`. Report: `docs/sprint-evidence/sprint-24/report.md`. Status set to blocked by the coordinator.
