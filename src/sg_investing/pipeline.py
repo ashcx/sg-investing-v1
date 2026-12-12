@@ -371,6 +371,15 @@ def exclude(dataset: Dataset, exclusions: Sequence[Exclusion], now: datetime) ->
     return finalize(dataset, outcome, set(dataset.fx_currencies()), now)
 
 
+def _persistent_exclusion(reason: str) -> bool:
+    """Whether a stored exclusion reason is a provider-check failure to carry forward unfetched."""
+    if reason.startswith("total return ") and " differs from provider " in reason:
+        return True
+    return reason.startswith(
+        "total-return check failed: invalid_data: A dividend on "
+    ) and reason.endswith(" is at least the prior close.")
+
+
 def _tail_groups(
     stored: dict[str, Security], entries: Sequence[ConfigEntry], today: date
 ) -> dict[date, list[str]]:
@@ -393,8 +402,18 @@ def update(
     cutoff = settled_through(now)
     stored = {s.symbol: s for s in dataset.read_universe()}
     known = [e for e in entries if e.symbol in stored]
-    fresh = [e for e in entries if e.symbol not in stored]
+    entry_symbols = {e.symbol for e in entries}
+    prior = dataset.read_status()
+    carried = {
+        e.symbol
+        for e in (prior.excluded if prior else ())
+        if e.symbol in entry_symbols and e.symbol not in stored and _persistent_exclusion(e.reason)
+    }
+    fresh = [e for e in entries if e.symbol not in stored and e.symbol not in carried]
     outcome = _starting_outcome(dataset, {e.symbol for e in fresh})
+    outcome.excluded = {
+        symbol: reason for symbol, reason in outcome.excluded.items() if symbol in entry_symbols
+    }
     by_symbol = {e.symbol: e for e in known}
     refetch: list[ConfigEntry] = []
     for start, symbols in _tail_groups(stored, known, now.date()).items():
