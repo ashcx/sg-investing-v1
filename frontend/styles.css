@@ -262,8 +262,9 @@ td.name .swatch { display: inline-block; width: 12px; height: 12px; border-radiu
 .alloc { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: var(--note-bg); }
 .alloc span { display: block; min-width: 3px; }
 .alloc-1 { background: var(--s0); } .alloc-2 { background: var(--s1); } .alloc-3 { background: var(--s2); } .alloc-4 { background: var(--s3); } .alloc-5 { background: var(--base); }
-.about-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.about-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .about-grid .fact strong { overflow-wrap: anywhere; }
+@media (min-width: 560px) { .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .about-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .prose { display: grid; gap: 12px; }
 .chart-unit { color: var(--muted); font-size: 0.85rem; }

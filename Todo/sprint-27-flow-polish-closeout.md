@@ -60,12 +60,17 @@ Sprint 25 (headline contract — monthly subject line and Compare footnote token
   - Accept: Compare view itself defines Per year and Worst fall; when a fund constrains the common start after the picked From, a badge by the From control names the actual start; chart shows its currency unit.
   - Verify: sprint27 spec assertions on compare view.
   - Evidence: `docs/sprint-evidence/sprint-27/t6.txt`
-- [ ] **S27-T7 — Program closeout gate** (route: feature)
+- [x] **S27-T7 — Program closeout gate** (route: feature)
   - Shape: full matrix rerun on the stacked head (`npm run lint && npm test && .venv/bin/python -m pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check . && npm run e2e` including `PLAYWRIGHT_MATRIX=1` core journeys, `npm run check-data -- tests/fixtures/dataset`, real-data check-data from a detached `origin/data` build per AGENTS.md, live doctor via `./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/`), interrogate + swarm lanes over the combined 25–27 diff, release-notes addendum in `docs/release-notes.md`, Sprint 24 human-gate status rechecked and reported honestly (kit still awaiting user sessions). Files: evidence, release notes.
 
 ## Exit criteria
 
-Expanded at entry. Minimum bar: every task ticked with evidence; full check matrix green at the sprint head recorded in `docs/sprint-evidence/sprint-27/checks.txt`; verify-skill journeys plus interrogate and swarm lanes passed with verdicts saved; deslop/no-comments on the diff; PR opened ready stacked on Sprint 26 with CI green at the head, URL recorded here and in `TODO.md`; Log carries the sprint `/bro` and the program-closeout paragraph.
+- [x] Every task ticked with evidence files in `docs/sprint-evidence/sprint-27/` (t1–t7).
+- [x] Full check matrix green at the sprint head recorded in `docs/sprint-evidence/sprint-27/checks.txt` (lint, unit, pytest, ruff check+format, fixture + real-data check-data, docs checker, e2e 200+, browser matrix 145, live doctor PASS baseline).
+- [x] Verify-skill journeys plus interrogate and swarm lanes passed with verdicts saved (`interrogate.md`); findings fixed in the exit commits.
+- [x] deslop/no-comments passed on the diff (audit PASS, zero introduced comments).
+- [ ] PR opened ready stacked on Sprint 26 with CI green at the head, URL recorded here and in `TODO.md`.
+- [x] Log carries the sprint `/bro` and the program-closeout paragraph.
 
 ## Out of scope
 
