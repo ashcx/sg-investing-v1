@@ -62,6 +62,36 @@ test('old ledger migration status line singularizes exactly one imported entry',
   expect(await readLegacyLedger(page)).toEqual(record);
 });
 
+test('a prompt import the engine rejects persists nothing, claims no import, and leaves the original list after reload', async ({ page, app }) => {
+  await app.open('portfolio');
+  const aaplUuid = '033fb1d2-3fd4-56d2-a8c3-a83ec4b7e1ee';
+  const record = {
+    schema: 'sg-invest-ledger',
+    version: 1,
+    saved_at: '2024-01-01T00:00:00.000Z',
+    rows: [
+      { transaction_type: 'CASH_DEPOSIT', security_id: null, transaction_date: '2023-03-01', quantity: '0', cash_amount: '5000', currency: 'SGD', fees: '0' },
+      { transaction_type: 'BUY', security_id: aaplUuid, transaction_date: '2023-03-15', quantity: '10', cash_amount: '1500', currency: 'USD', fees: '0' },
+      { transaction_type: 'SELL', security_id: aaplUuid, transaction_date: '2024-03-15', quantity: '999', cash_amount: '149850', currency: 'USD', fees: '0' },
+    ],
+  };
+  await seedLegacyLedger(page, record);
+  await page.reload();
+  await expect(page.getByText('Import your old ledger?')).toBeVisible();
+  await page.getByRole('button', { name: 'Import my old ledger' }).click();
+
+  const statusLine = page.locator('[data-view="portfolio"] .status-line');
+  await expect(statusLine).toContainText('Import did not work');
+  expect(await statusLine.textContent()).not.toContain('Imported');
+  await expect(rows(page)).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('sg-invest.portfolio.v1'))).toBeNull();
+
+  await page.reload();
+  await expect(rows(page)).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('sg-invest.portfolio.v1'))).toBeNull();
+  expect(await readLegacyLedger(page)).toEqual(record);
+});
+
 test('declining the first-visit offer is remembered and leaves the old ledger untouched', async ({ page, app }) => {
   await app.open('portfolio');
   const record = {

@@ -10,8 +10,8 @@ import { createEntryForm } from '../portfolio-form.js';
 import { renderPortfolio } from '../portfolio-results.js';
 import { sampleEntries } from '../sample.js';
 import {
-  legacyIndexedDbSource, legacyPromptHandled, loadEntries, localStorageTarget, markLegacyPromptHandled,
-  migrateLegacyLedger, resolveLegacySymbol, saveEntries,
+  commitLegacyLedger, legacyIndexedDbSource, legacyPromptHandled, loadEntries, localStorageTarget,
+  markLegacyPromptHandled, planLegacyLedger, resolveLegacySymbol, saveEntries,
 } from '../storage.js';
 import { button, noteList, problem } from '../ui.js';
 import { securityView } from '../../engine/index.js';
@@ -112,10 +112,10 @@ function migrationReport(report) {
   return h('section', { class: 'import-preview panel', 'aria-label': 'Old ledger migration result' }, children);
 }
 
-async function importLegacyLedger(host, { refresh, say }) {
-  let report;
+async function importLegacyLedger(host, { refresh, say, slot }) {
+  let plan;
   try {
-    report = await migrateLegacyLedger({
+    plan = await planLegacyLedger({
       source: legacyIndexedDbSource(),
       target: localStorageTarget(),
       resolveSymbol: resolveLegacySymbol,
@@ -124,24 +124,47 @@ async function importLegacyLedger(host, { refresh, say }) {
     say('We could not read your old ledger in this browser.');
     return;
   }
-  if (!report.total) {
+  if (!plan.total) {
     host.replaceChildren();
     say('No old ledger found in this browser.');
+    return;
+  }
+  if (plan.added.length) {
+    let result;
+    try {
+      result = await evaluatePortfolio(plan.candidate);
+    } catch (error) {
+      if (!(error instanceof DataLoadError)) console.error(error);
+      const parts = error instanceof DataLoadError
+        ? describeLoadError(error)
+        : { title: 'Something went wrong', text: 'Please try again.' };
+      slot.fail(problem({
+        ...parts, actionLabel: 'Import old ledger',
+        onAction: () => importLegacyLedger(host, { refresh, say, slot }),
+      }));
+      say('Import did not work. Your old ledger was not imported. Your list is unchanged.');
+      return;
+    }
+    if (!result.ok) {
+      slot.fail(renderValue(result, plan.candidate));
+      say('Import did not work. Your old ledger was not imported. Your list is unchanged.');
+      return;
+    }
+  }
+  const report = await commitLegacyLedger(plan, localStorageTarget());
+  if (!report.saved) {
+    say('Your browser would not save the migrated entries, so your list is unchanged.');
     return;
   }
   markLegacyPromptHandled();
   const dividendSymbols = dividendSymbolsOf(report.added);
   if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
   host.replaceChildren(migrationReport(report));
-  if (!report.saved) {
-    say('Your browser would not save the migrated entries, so your list is unchanged.');
-    return;
-  }
   refresh();
   say(`Imported ${report.added.length} ${report.added.length === 1 ? 'entry' : 'entries'} from your old ledger.`);
 }
 
-async function offerLegacyMigration(host, { refresh, say }) {
+async function offerLegacyMigration(host, { refresh, say, slot }) {
   if (legacyPromptHandled()) return;
   let rows;
   try {
@@ -156,7 +179,7 @@ async function offerLegacyMigration(host, { refresh, say }) {
       + 'from the old site. Importing copies them into your list here. '
       + 'Your old ledger stays unchanged either way.'),
     h('div', { class: 'form-actions' },
-      button('Import my old ledger', () => importLegacyLedger(host, { refresh, say }), 'primary'),
+      button('Import my old ledger', () => importLegacyLedger(host, { refresh, say, slot }), 'primary'),
       button('Not now', () => {
         markLegacyPromptHandled();
         host.replaceChildren();
@@ -299,10 +322,11 @@ export function mount(container) {
           button('Import old ledger', () => importLegacyLedger(migrationHost, {
             refresh: () => { entries = loadEntries(); redraw(); },
             say,
+            slot,
           }), 'quiet'),
           button('Clear all', () => commit([], 'Cleared your list.'), 'quiet')), importInput),
       status, previewHost, migrationHost, listHost));
   redraw();
-  void offerLegacyMigration(migrationHost, { refresh: () => { entries = loadEntries(); redraw(); }, say });
+  void offerLegacyMigration(migrationHost, { refresh: () => { entries = loadEntries(); redraw(); }, say, slot });
   return slot.stop;
 }

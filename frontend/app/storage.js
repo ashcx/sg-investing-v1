@@ -100,12 +100,13 @@ export function legacyIndexedDbSource() {
 }
 
 /**
- * Migrates legacy rows into the current list through injected adapters, so Node
- * tests run without browser storage. The source is only read. Entries already
- * present by id are left alone, so running migration twice adds nothing twice.
- * Returns { added, skipped: [{ row, reason }], duplicates, saved, total }.
+ * Builds the migration candidate through injected adapters, so Node tests run
+ * without browser storage. The source is only read and nothing is written:
+ * the caller evaluates `candidate` first and commits only on success. Entries
+ * already present by id are left alone, so planning twice adds nothing twice.
+ * Returns { current, candidate, added, skipped: [{ row, reason }], duplicates, total }.
  */
-export async function migrateLegacyLedger({ source, target, resolveSymbol }) {
+export async function planLegacyLedger({ source, target, resolveSymbol }) {
   const rows = await source.readRows();
   const current = await target.read();
   const knownIds = new Set(current.map((entry) => entry.id).filter(Boolean));
@@ -134,7 +135,18 @@ export async function migrateLegacyLedger({ source, target, resolveSymbol }) {
       skipped.push({ row: index + 1, reason: 'This old row could not be read.' });
     }
   });
+  return { current, candidate: [...current, ...added], added, skipped, duplicates, total: rows.length };
+}
+
+/** Persists a planned candidate. Returns { added, skipped, duplicates, saved, total }. */
+export async function commitLegacyLedger(plan, target) {
+  const { added, skipped, duplicates, total } = plan;
   let saved = true;
-  if (added.length) saved = (await target.write([...current, ...added])) !== false;
-  return { added, skipped, duplicates, saved, total: rows.length };
+  if (added.length) saved = (await target.write(plan.candidate)) !== false;
+  return { added, skipped, duplicates, saved, total };
+}
+
+/** Plans and immediately commits a migration. Returns the commit report. */
+export async function migrateLegacyLedger({ source, target, resolveSymbol }) {
+  return commitLegacyLedger(await planLegacyLedger({ source, target, resolveSymbol }), target);
 }
