@@ -154,6 +154,12 @@ Market = {
 
 `frontend/engine/csv.js` parses the serving files into these shapes. The
 browser loader and the Node test harnesses both use it.
+`parseMarket({ universe, prices, events, fx })` takes the parsed
+`universe.json` array and maps from symbol or currency to file text. A
+security joins the market only when its price text is supplied. A missing
+events text means no events. The parsers enforce section 1.3 (header,
+strictly ascending dates, positive values, splits before dividends on a
+date) and return `{ ok: false, code: 'invalid_data' }` on malformed files.
 
 ### 2.2 Ledger
 
@@ -171,71 +177,139 @@ defaults to that day's close). A sell gives `shares` (with optional `price`).
 A one-time investment is a ledger with one buy. Regular investing is a
 ledger with one buy per period. A portfolio is the user's own ledger.
 
+`replay(market, trades, options)` takes `options = { end, reinvestDividends
+= true, applyWithholding = true }`, where `end` is the requested valuation
+date and is required.
+
+**Validation.** Input decimals are strings of digits with an optional
+fraction (`^\d+(\.\d+)?$`): no sign, no exponent. Dates are real calendar
+dates written `YYYY-MM-DD`. A trade's `amountSgd`, `shares`, `price` or
+`fees` set to `null` counts as not given. Checks run in this order and the
+first failure wins:
+
+1. `options` must be an object or absent. `reinvestDividends` and
+   `applyWithholding` must be booleans when present. `end` must be a date.
+2. `trades` must be a non-empty array.
+3. Each trade, in ledger order: it is an object; `symbol` is a string;
+   `date` is a date; `side` is `buy` or `sell`; then its amounts. A sell
+   must not give `amountSgd`. A buy with `amountSgd` must not also give
+   `shares`, `price` or `fees`, and `amountSgd` must be above 0. Otherwise
+   `shares` must be above 0, `price` (when given) above 0 and `fees` (when
+   given) a decimal. Any of these fails with `invalid_input`. Then the
+   symbol must be in the market (`unknown_symbol`) and have at least one
+   price (`no_price_data`), both carrying `symbol`.
+
 ### 2.3 Rules
 
 1. **Trading days.** A security's trading days are its price dates. A trade
    dated `d` executes on the first trading day on or after `d`. A trade that
-   resolves past the valuation date is dropped and produces note
-   `trade_after_end`.
-2. **FX.** The rate for date `d` is the latest FX row on or before `d`. If
-   there is no row on or before `d`, the result fails with `no_fx_data`. If
-   the row is more than 7 calendar days older than `d`, the result carries
-   note `fx_stale`.
+   resolves past the valuation date, or has no trading day on or after `d`,
+   is dropped and produces note `trade_after_end` with the trade's symbol
+   and date. If every trade is dropped, the result fails with
+   `no_price_data`. Trades that execute on the same day run in order of
+   their own date, then ledger order.
+2. **FX.** The rate for date `d` is the latest FX row on or before `d`.
+   SGD is always exactly 1 and never stale. If there is no row on or before
+   `d`, the result fails with `no_fx_data`. If the row is more than 7
+   calendar days older than `d`, the result carries note `fx_stale`: one
+   per currency, with `currency` and the first date a stale rate was used.
+   The engine looks up a rate for each executed trade, each dividend paid,
+   and each valuation of a started security (rule 7).
 3. **Daily order.** For each trading day: (a) apply splits, multiplying
    shares held; (b) pay dividends on shares held before today's trades;
-   (c) execute today's trades.
+   (c) execute today's trades. Events of each security apply in file
+   order, securities in symbol order, and only while shares held are above
+   0. An event dated on a day that is not one of the security's trading
+   days applies on its next trading day; one after the last price never
+   applies.
 4. **Dividends.** gross = shares × value. tax = gross × withholding when
    `applyWithholding` is true, else 0. net = gross − tax. With
    `reinvestDividends`, buy net / close(d) shares. Otherwise add net to
-   native cash. Each dividend also records gross, tax and net in SGD at
-   FX(d).
+   native cash. Each dividend also records gross and tax in SGD as
+   gross × FX(d) and tax × FX(d). Reinvested dividends add shares but not
+   cost basis or invested.
 5. **Buys.** With `amountSgd`, the native amount is amountSgd / FX(d), and
-   shares = native / close(d). Fees are 0. With `shares`, native cost is
-   shares × price + fees. The SGD cost is native cost × FX(d). Cost basis
-   and the invested total grow by that SGD cost.
-6. **Sells.** Selling more shares than held fails with `insufficient_shares`.
-   Native proceeds are shares × price − fees and go to native cash. The SGD
-   cost basis falls by average SGD cost per share × shares sold. Realised
-   gain = proceeds × FX(d) − cost removed.
-7. **Valuation.** On each trading day from the first trade to the valuation
-   date: value = (shares × close + cash) × FX(d). The valuation date is the
-   last trading day on or before the requested end. If the requested end
-   falls after it, the result carries note `end_adjusted`.
+   shares = native / close(d). Fees are 0 and the SGD cost is exactly
+   `amountSgd`. With `shares`, native cost is shares × price + fees. The SGD
+   cost is native cost × FX(d). Cost basis and the invested total grow by
+   that SGD cost.
+6. **Sells.** A trade first needs an FX rate (rule 2). Selling more shares
+   than held fails with `insufficient_shares`. Native proceeds are
+   shares × price − fees and go to native cash; they stay in the portfolio.
+   The SGD cost basis falls by (cost basis / shares held) × shares sold, or
+   by the whole cost basis when the sale empties the position. Realised
+   gain = proceeds × FX(d) − cost removed. Failures caused by a trade carry
+   that trade's `symbol` and `date`.
+7. **Valuation.** On each day of the ledger calendar (rule 8) from the
+   first executed trade to the valuation date: value = Σ (shares × close +
+   cash) × FX(d) over started securities (those with an executed buy),
+   summed in symbol order. The valuation date is the last day of the
+   ledger calendar on or before the requested end. If the requested end
+   falls after it, the result carries note `end_adjusted` dated on the
+   valuation date.
 8. **Multiple securities.** Each security keeps its own calendar. The
-   combined series uses the union of trading days, carrying each security's
-   last close forward.
+   ledger calendar is the union of the trading days of every security in
+   the ledger, and each security's last close carries forward over days it
+   did not trade.
 9. **Arithmetic.** Decimal throughout, 28 significant digits, half-even.
+   Inputs convert to decimals exactly. Each formula above evaluates left to
+   right as written, and running totals accumulate in processing order.
    Only XIRR uses binary floating point.
 
 ### 2.4 Output
 
 ```js
 Result = { ok: true,
-  start, end,                         // first trade date and valuation date
+  start, end,                         // first executed trade's day and valuation date
+  buys,                               // number of executed buy trades (an integer)
   investedSgd, valueSgd, gainSgd,     // invested = total SGD paid in by buys
   totalReturn,                        // valueSgd / investedSgd - 1 (null if invested is 0)
-  annualReturn,                       // XIRR of SGD flows (null when undefined)
+  annualReturn,                       // XIRR of SGD flows, a number (null when undefined)
   maxDrawdown,                        // largest peak-to-trough fall of value/invested, as a negative fraction
   dividends: { grossSgd, taxSgd, netSgd },
   realisedGainSgd,
   cashSgd,
   holdings: [{ symbol, shares, close, valueSgd, costSgd, gainSgd }],
   series: [{ date, valueSgd, investedSgd }],
-  notes: [{ code, symbol?, date?, message }] }
+  notes: [{ code, symbol?, currency?, date, message }] }
 
-Failure = { ok: false, code, message, symbol?, date? }
+Failure = { ok: false, code, message, symbol?, currency?, date? }
 ```
 
 Monetary outputs are decimal strings rounded half-even to 2 decimal places.
-Shares keep 6 decimals. Ratios keep 6 decimals. XIRR solves
-Σ flow / (1 + r)^(days/365) = 0 with buys negative, sells positive and the
-final value positive, and returns `null` when it does not converge in
+Shares keep 6 decimals. Ratios keep 6 decimals. A rounded zero prints
+without a sign. `totalReturn` divides the unrounded value by invested. Three
+outputs are differences of already rounded outputs, so the displayed
+figures add up: `gainSgd` = `valueSgd` − `investedSgd`, a holding's
+`gainSgd` = its `valueSgd` − `costSgd`, and `netSgd` = `grossSgd` −
+`taxSgd`.
+
+`holdings` lists securities with shares above 0, in symbol order. `close`
+is the stored close text carried to the valuation date, a holding's
+`valueSgd` is shares × close × FX, and `costSgd` its remaining cost basis.
+`cashSgd` is Σ cash × FX over started securities. `series` has one point per
+day of rule 7.
+
+`maxDrawdown` is the minimum over series days of level / peak − 1, where
+level = value / invested on that day (unrounded), peak is the highest level
+so far, and days with a peak at or below 0 are skipped. It is 0 when the
+level never falls.
+
+XIRR solves Σ flow / (1 + r)^(days/365) = 0, where days count from the first
+flow. Flows are each buy's SGD cost, negative, on its execution day, and
+the final unrounded value, positive, on the valuation date. Sells and
+dividends are not flows: their proceeds stay in the portfolio as cash and
+the final value already counts them. `annualReturn` is `null` when the
+valuation date is the first execution day or when no root lies in
 [−0.9999, 100].
 
 Failure codes are `unknown_symbol`, `no_price_data`, `no_fx_data`,
-`insufficient_shares` and `invalid_input`. Note codes are `end_adjusted`,
-`start_adjusted`, `fx_stale` and `trade_after_end`. The interface maps codes
-to plain-language text and never shows raw engine messages as errors.
+`insufficient_shares` and `invalid_input`, plus `invalid_data` from the
+parsers. Note codes are `end_adjusted`, `start_adjusted`, `fx_stale` and
+`trade_after_end`. Notes are listed once per distinct (code, symbol,
+currency, date), ordered by date, code, symbol, then currency. The interface
+maps codes to plain-language text and never shows raw engine messages as
+errors.
 
 ### 2.5 Plans (`frontend/engine/plan.js`)
 
@@ -243,12 +317,65 @@ to plain-language text and never shows raw engine messages as errors.
 Plan = { symbol, start, end, initialSgd, recurring?: { amountSgd, every: 'month'|'quarter'|'year' } }
 ```
 
-A plan expands to buys: `initialSgd` (when > 0) on `start`, plus
-`recurring.amountSgd` on the first calendar day of each period after `start`.
-Each buy then resolves to a trading day by rule 1. If `start` precedes the
-first price, the plan moves to the first date that has both a price and an FX
-rate, and adds note `start_adjusted`. If no such date exists on or before
-`end`, the plan fails with `no_price_data` or `no_fx_data`.
+`simulate(market, plan, options)` values the plan on `plan.end`. Its
+`options` carry only `reinvestDividends` and `applyWithholding`, validated
+first as in section 2.2. `expandPlan(market, plan)` returns
+`{ ok: true, trades, notes }`.
+
+A plan fails with `invalid_input` unless, in this order: it is an object;
+`symbol` is a string; `start` and `end` are dates with `start` ≤ `end`;
+`initialSgd` is a decimal (0 allowed); `recurring`, when present, is an
+object whose `amountSgd` is above 0 and whose `every` is a listed period;
+and it invests something (`initialSgd` above 0 or `recurring` present).
+Then the symbol must be in the market (`unknown_symbol`).
+
+A plan expands to buys. With `recurring`, it buys `recurring.amountSgd` on
+`start` and on the first calendar day of each later period (the calendar
+month, the quarter starting January, April, July or October, or the year)
+up to `end`, so a monthly plan from January to December makes 12 buys.
+`initialSgd` (when > 0) adds to the buy on `start`: that trade's amount is
+`initialSgd` + `recurring.amountSgd`. Without `recurring`, the plan is one
+buy of `initialSgd` on `start`. `buys` in the result counts executed buy
+trades after this merge and after rule 1 drops any.
+Each buy then resolves to a trading day by rule 1.
+The plan's first eligible date is the first trading day on which an FX
+rate exists. If the security has no price on or before `end`, the plan
+fails with `no_price_data`; if the first eligible date is missing or after
+`end`, it fails with `no_fx_data`; both carry `symbol`. If `start` precedes
+the first eligible date, the plan moves its start there before expanding
+and adds note `start_adjusted` with the symbol and that date.
+
+### 2.6 Adjusted-close return (`frontend/engine/adjusted.js`)
+
+`adjustedCloseReturn(market, symbol, from, to)` returns the total return the
+provider's adjusted close implies over `[from, to]`, computed from the stored
+unadjusted closes and events. Only the data checks (section 4) and the
+pipeline's reconciliation (section 3) use it; no result shown to a user does.
+It exists because replay and the provider reinvest a dividend differently.
+Replay buys shares at the ex-date close (rule 4). The provider's adjusted close
+credits the dividend as if reinvested at the prior close less the dividend, so
+the two returns differ by a small amount that grows with the yield and must
+never be compared directly.
+
+The base day is the first trading day on or after `from` and the end day is
+the last trading day on or before `to`. For each trading day `d` after the
+base day, up to and including the end day (events apply on their trading day
+as in rule 3, and events on the base day are ignored):
+
+```
+split(d)  = product of the split ratios on d (1 if none)
+paid(d)   = sum of the dividends on d, per share after any split (0 if none)
+prior(d)  = close(d-1) / split(d)
+growth(d) = close(d) / prior(d) / (1 - paid(d) / prior(d))
+```
+
+`totalReturn` is the product of every `growth(d)` minus 1, as a decimal
+string with 6 decimal places, using the arithmetic of rule 9. The result is
+`{ ok: true, totalReturn }` or a failure. `invalid_input` means `symbol` is not
+a string, `from` or `to` is not a date, or `from` is after `to`.
+`unknown_symbol` and `no_price_data` (fewer than two trading days in the
+window) carry `symbol`. `invalid_data` carries `symbol` and `date` when
+`paid(d)` is at least `prior(d)`.
 
 ## 3. Updates
 
@@ -297,18 +424,25 @@ For every published security:
   the next close undoes to within 15% is a bad tick. The pipeline drops that
   one row. A security with more than 3 such rows is excluded. This rule
   skips closes below 0.10 in native currency, where one tick can double the
-  price. An ordinary one-day move above 40% with no split (a profit warning,
-  a takeover bid) is real and is not an error. Applied to the 2000 to 2026
-  Yahoo history, a blanket 40% rule would exclude 460 of 1250 securities,
-  among them AAPL (down 52% on 2000-09-29) and AIG (2008).
-- **Total-return check.** The engine replays one buy on `check.from`, with
-  dividends reinvested and no withholding, to `check.to`. The resulting
-  return must match `check.provider_total_return` within 2% of
-  (1 + return). This proves the prices, splits, dividends and unadjustment
-  together.
+  price.
+- There is no rule on the size of an ordinary one-day move. A move above 40%
+  with no split (a profit warning, a takeover bid, AAPL's 52% fall on
+  2000-09-29) is real. A blanket 40% rule would have excluded 460 of 1250
+  securities, and on the real dataset it produced about 9,900 false failures.
+- **Total-return check.** `adjustedCloseReturn` (section 2.6) is computed over
+  `[check.from, check.to]` and must match `check.provider_total_return`
+  within 0.5% of (1 + return). This proves the prices, splits, dividends and
+  unadjustment together, on the provider's own reinvestment convention.
+  `check.from` and `check.to` must equal `first_date` and `last_date`, so the
+  check covers exactly the published window. Securities whose `check` is null
+  are skipped.
 - `last_date` within 5 weekdays of `status.last_price_date` for active
   securities.
 - At least 20 trading days of history, and an FX series for its currency.
+- `first_date` and `last_date` match the price file, and every non-SGD
+  currency in the universe has a parseable FX file.
+
+`npm run check-data -- <serving-data-dir>` runs these checks.
 
 A security that fails a check leaves `universe.json` and is listed in
 `status.excluded`, so the interface never offers broken data.
