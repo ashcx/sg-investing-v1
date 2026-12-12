@@ -270,5 +270,5 @@ export function lineChart({ series, baseline = null, summary }) {
   stage.addEventListener('pointerleave', () => moveTo(last));
 
   observeWidth(stage, (next) => { width = next; redraw(); }, () => width);
-  return h('figure', { class: 'chart' }, readout, stage, legendFor(model), toggle, tableHost);
+  return h('figure', { class: 'chart' }, h('p', { class: 'chart-unit' }, 'Singapore dollars'), readout, stage, legendFor(model), toggle, tableHost);
 }

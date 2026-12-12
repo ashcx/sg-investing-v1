@@ -1,0 +1,8 @@
+S27-T5 About and trust surfacing
+.about-grid is 2 columns below 1000px and 4 across at >=1000px (no 3+1 orphan); .prose max-width removed
+so prose spans the stats width (measured void <=4px at 1280). Header freshness reads relative
+"Prices to 4 Dec · updated 6 Dec" (main.js; support.mjs wait updated) and About repeats it as a line.
+Result assumptions now carry US estate-tax (US listings) and free-data-mistakes caveats, each linking
+to #about. About tax bullets split per regime via taxRegimeBullets (distinct catalog sentences per
+country, so mutated rates still show). Dead catalogWithholdingText removed.
+Measured: sprint27-flow tests 4-5, tax.spec about tests green.

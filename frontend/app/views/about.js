@@ -1,7 +1,7 @@
 import { catalog } from '../data.js';
 import { h } from '../dom.js';
 import { longDate, plural } from '../format.js';
-import { DIVIDEND_TIMING_TEXT, catalogWithholdingText } from '../tax.js';
+import { DIVIDEND_TIMING_TEXT, taxRegimeBullets } from '../tax.js';
 
 export const title = 'About the data';
 
@@ -23,6 +23,12 @@ export function mount(container) {
   const { status, universe } = catalog;
   const excluded = status.excluded ?? [];
   const updated = longDate(status.generated_at.slice(0, 10));
+  const shortWhenSameYear = (iso, refIso) => {
+    const text = longDate(iso);
+    return iso.slice(0, 4) === refIso.slice(0, 4) ? text.replace(/ \d{4}$/, '') : text;
+  };
+  const freshnessLine = `Prices to ${shortWhenSameYear(status.last_price_date, status.generated_at)}`
+    + ` · updated ${shortWhenSameYear(status.generated_at.slice(0, 10), status.generated_at)}.`;
   container.append(
     h('div', { class: 'intro' }, h('h1', null, 'About the data'),
       h('p', { class: 'lede' }, 'Where the numbers come from, how we use them, and what they cannot tell you.')),
@@ -33,21 +39,23 @@ export function mount(container) {
       stat('Left out for quality', String(excluded.length))),
     h('div', { class: 'panel prose' },
       section('Where it comes from',
+        h('p', null, freshnessLine),
         h('p', null, 'Prices, dividends and exchange rates come from Yahoo Finance. '
           + 'We refresh them every weekday, after the US market closes.')),
       section('How we work it out',
         h('ul', null,
           h('li', null, 'We replay what would have happened: you buy on the day you choose, at that day’s closing price.'),
-          h('li', null, `${DIVIDEND_TIMING_TEXT} ${catalogWithholdingText(universe)}`),
+          h('li', null, DIVIDEND_TIMING_TEXT),
+          ...taxRegimeBullets(universe).map((bullet) => h('li', null, bullet)),
           h('li', null, 'Accumulating is a catalog label for investments whose stored history shows no dividend events when the data is published; it is not a claim from fund documents.'),
           h('li', null, 'Everything is converted to Singapore dollars using each day’s exchange rate.'),
           h('li', null, 'The same calculation runs for every page, right here in your browser.'))),
       section('Finding an investment',
         h('p', null, 'Search accepts a symbol, a name, or a full ISIN where we hold one. '
           + 'Many investments have no ISIN on file, because our data provider does not supply one for them; '
-          + 'those are still found by symbol or name. While you browse the results, a preview shows the '
-          + 'coverage span, whether the total-return check is on file, the dividend withholding, the payout type '
-          + 'as listed in the catalog, and ex-date dividend crediting.')),
+          + 'those are still found by symbol or name. While you browse, a preview shows the coverage span, '
+          + 'the currency and listing, and the dividend withholding. The total-return check status is not '
+          + 'shown in the preview: checks run before publishing, and anything that fails is left out below.')),
       section('Kept simple on purpose',
         h('ul', null,
           h('li', null, 'Regular investing is monthly only. There is no weekly, quarterly or yearly option.'),

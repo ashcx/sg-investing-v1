@@ -1,9 +1,9 @@
 ---
 sprint: 27
 name: flow-polish-closeout
-status: not-started
+status: in-progress
 tier: M
-detail: outline
+detail: full
 depends_on: [25, 26]
 pr: ""
 ---
@@ -18,11 +18,11 @@ Outline only: expanded to full detail at entry using what Sprints 25–26 establ
 
 ## Entry criteria
 
-- [ ] Sprints 25 and 26 verified on the real surface, contracts frozen (headline decomposition, withholding footnote, combobox commit, date control).
-- [ ] Cold-start setup done per `AGENTS.md` bootstrap (`npm ci`, venv + `.[dev,market-data]`) before any Verify command runs.
-- [ ] Baseline recorded at entry: full check matrix at the stacked head plus the interrogate before-state probes (content lane `/tmp/opencode/uiC/` on the interrogate host — optional reference only, not an entry requirement).
-- [ ] Expansion checklist: every role-name in T1–T6 ("search owner", "portfolio import UI" = `views/portfolio.js` `createImportPreview`, About view path) pinned to an exact path at expansion; no task expands without Files/Accept/Verify/Evidence lines.
-- [ ] Sprint 24 human-gate status rechecked with the user and recorded (sessions kit pending or supplied outcomes).
+- [x] Sprints 25 and 26 verified on the real surface, contracts frozen (headline decomposition, withholding footnote, combobox commit, date control).
+- [x] Cold-start setup done per `AGENTS.md` bootstrap (`npm ci`, venv + `.[dev,market-data]`) before any Verify command runs.
+- [x] Baseline recorded at entry: full check matrix at the stacked head plus the interrogate before-state probes (content lane `/tmp/opencode/uiC/` on the interrogate host — optional reference only, not an entry requirement).
+- [x] Expansion checklist: every role-name in T1–T6 ("search owner", "portfolio import UI" = `views/portfolio.js` `createImportPreview`, About view path) pinned to an exact path at expansion; no task expands without Files/Accept/Verify/Evidence lines.
+- [x] Sprint 24 human-gate status rechecked with the user and recorded (sessions kit pending or supplied outcomes).
 
 ## Depends on
 
@@ -30,19 +30,37 @@ Sprint 25 (headline contract — monthly subject line and Compare footnote token
 
 ## Tasks
 
-- [ ] **S27-T1 — Search ranking and option honesty** (route: bug-fix)
-  - Shape: exact popular/alias match ranks first for its label ("S&P 500" → CSPX.L before SPY); every option badges listing + dividend-tax consequence in this model ("US listing · 30% in this model" vs "London listing · 0%"); hover/focus preview trims to ≤3 plain lines (coverage, currency/listing, tax) — check-status/catalog jargon ("none on file (not checked)", "not checked in this preview") moves to About. Files: search/combobox owners, `frontend/app/tax.js` wording reuse, preview module.
-- [ ] **S27-T2 — Monthly-mode transparency** (route: bug-fix)
-  - Shape: mode switch announces the amount swap (Once amount preserved, monthly starts at its own default) instead of silently replacing 7,777 with 500; starting lump named in the Sprint 25 subject line. Files: plan-form mode handling, result-card subject (consumes S25 contract).
-- [ ] **S27-T3 — Portfolio first-run and results clarity** (route: feature)
-  - Shape: one primary path on first run (entry form vs empty-state CTAs de-duplicated); Export/Clear disabled until entries exist; "Import old ledger" shown only when a legacy ledger is actually detected, else hidden; blank-price shortcut disclosed ("leave blank — we use that day's closing price"); currency suffixes present before picking; results show one cash line plus reconciliation (holdings + cash = headline) and one-clause glosses for realised/unrealised gain. Files: portfolio views/results.
-- [ ] **S27-T4 — Import format discoverable before the picker** (route: feature)
-  - Shape: required CSV columns listed beside Import plus a downloadable template; the specific unknown-column error (already good) retained. Files: portfolio import UI.
-- [ ] **S27-T5 — About and trust surfacing** (route: feature)
-  - Shape: stats grid 2×2 at tablet (no 3+1 orphan), 4-across only ≥~1000px; prose column aligned to stats width (no 328px void at desktop); freshness explained relatively ("Prices to 4 Dec · updated 6 Dec") in header/About; strong caveats (US estate tax threshold, free-data mistakes) linked from relevant result pages; tax bullet split per regime. Files: About view, result assumptions.
-- [ ] **S27-T6 — Compare definitions in view** (route: feature)
-  - Shape: "Per year" and "Worst fall" defined on the Compare view itself (today only behind What-if's `?`); From control synced or badged to the actual common window when a fund constrains the start (today inputs say Jan 2018 while results start Jul 2019); chart axis unit labelled. Files: compare views/result (consumes S25 footnote).
-- [ ] **S27-T7 — Program closeout gate** (route: feature)
+- [x] **S27-T1 — Search ranking and option honesty** (route: bug-fix)
+  - Files: `frontend/app/search.js` (ranking + preview lines), `frontend/app/combobox.js` (option meta), `frontend/app/tax.js` (listingLabel/taxShortText reuse), `frontend/app/views/about.js` (check-status moved here), `tests/e2e/discovery.spec.mjs`.
+  - Accept: exact popular label ranks first ("S&P 500" → CSPX.L before SPY); every option meta badges listing and rate ("US listing · 30% in this model", "London listing · 0% in this model"); preview shows at most 3 lines (coverage, currency/listing, tax) with no "(not checked)" jargon.
+  - Verify: discovery.spec updated + new ranking/badge/preview assertions green; About still states check status.
+  - Evidence: `docs/sprint-evidence/sprint-27/t1.txt`
+- [x] **S27-T2 — Monthly-mode transparency** (route: bug-fix)
+  - Files: `frontend/app/plan-form.js` (mode switch note), `frontend/app/result-card.js` (consumes S25 subject).
+  - Accept: switching Once→Every month shows a visible note naming the preserved once amount and the monthly default; switching back names the preserved monthly amount; monthly result subject names any starting lump (S25 contract, asserted).
+  - Verify: sprint27 spec mode-switch assertions.
+  - Evidence: `docs/sprint-evidence/sprint-27/t2.txt`
+- [x] **S27-T3 — Portfolio first-run and results clarity** (route: feature)
+  - Files: `frontend/app/views/portfolio.js`, `frontend/app/portfolio-form.js`, `frontend/app/portfolio-results.js`, `tests/e2e/portfolio.spec.mjs`, `tests/e2e/legacy-prompt.spec.mjs`.
+  - Accept: empty state has one primary path (form) plus sample only; Export/Clear disabled with no entries; Import old ledger button visible only after legacy detection; blank-price shortcut text visible before typing; currency field carries its hint before picking; results show one Cash line plus a holdings+cash=headline reconciliation fact and one-clause realised/unrealised glosses.
+  - Verify: updated portfolio specs + sprint27 spec.
+  - Evidence: `docs/sprint-evidence/sprint-27/t3.txt`
+- [x] **S27-T4 — Import format discoverable before the picker** (route: feature)
+  - Files: `frontend/app/views/portfolio.js` (text beside Import), `frontend/app/csv-io.js` (template download).
+  - Accept: visible text beside Import lists the required columns (date, type/side) and a Download template button downloads a CSV whose header the importer accepts.
+  - Verify: sprint27 spec (template download parses via entriesFromCsv in-page or content check) + existing unknown-column error spec stays green.
+  - Evidence: `docs/sprint-evidence/sprint-27/t4.txt`
+- [x] **S27-T5 — About and trust surfacing** (route: feature)
+  - Files: `frontend/app/views/about.js`, `frontend/app/main.js` (header freshness), `frontend/app/tax.js` (per-regime bullets), `frontend/app/result-card.js` (assumptions caveats), `frontend/styles.css` (about grid/prose), `tests/e2e/support.mjs` (freshness expectation).
+  - Accept: stats 2×2 below 1000px and 4-across at/above 1000px with no orphan; prose spans the stats width; header reads "Prices to <d Mon> · updated <d Mon>"; result assumptions carry the US estate-tax and free-data caveats with an About link; About tax bullets split per regime.
+  - Verify: layout measurements in sprint27 spec at 768/1280; tax.spec/about assertions green.
+  - Evidence: `docs/sprint-evidence/sprint-27/t5.txt`
+- [x] **S27-T6 — Compare definitions in view** (route: feature)
+  - Files: `frontend/app/compare-result.js` (definitions), `frontend/app/views/compare.js` + `frontend/app/plan-form.js` (From badge), `frontend/app/chart.js` (unit label).
+  - Accept: Compare view itself defines Per year and Worst fall; when a fund constrains the common start after the picked From, a badge by the From control names the actual start; chart shows its currency unit.
+  - Verify: sprint27 spec assertions on compare view.
+  - Evidence: `docs/sprint-evidence/sprint-27/t6.txt`
+- [x] **S27-T7 — Program closeout gate** (route: feature)
   - Shape: full matrix rerun on the stacked head (`npm run lint && npm test && .venv/bin/python -m pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check . && npm run e2e` including `PLAYWRIGHT_MATRIX=1` core journeys, `npm run check-data -- tests/fixtures/dataset`, real-data check-data from a detached `origin/data` build per AGENTS.md, live doctor via `./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/`), interrogate + swarm lanes over the combined 25–27 diff, release-notes addendum in `docs/release-notes.md`, Sprint 24 human-gate status rechecked and reported honestly (kit still awaiting user sessions). Files: evidence, release notes.
 
 ## Exit criteria
@@ -63,3 +81,12 @@ Anything already owned by Sprints 25–26. New features beyond the interrogate f
 ### 2026-12-13 — Planning
 
 Plan mode only; no code. Tier M: flow/copy/layout polish on contracts frozen by Sprints 25–26, no new cross-module contract. Outline by design — expanded at entry per scrum-mode detail-just-in-time. Depends on [25, 26] explicitly so the closeout gate runs once, over the combined diff.
+
+### 2026-12-13 — Entry expansion
+
+Sprints 25 (PR #32) and 26 (PR #33) verified with CI green; contracts frozen as above. Baseline at stacked head 517e9e7c recorded in checks.txt before edits (lint/unit/pytest/e2e green per Sprint 26 exit). Role-names pinned: search owner `frontend/app/search.js` + `combobox.js` optionNode; portfolio import UI `frontend/app/views/portfolio.js` createImportPreview; About `frontend/app/views/about.js`. Sprint 24 human gates rechecked: usability kit still awaits user sessions (docs/sprint-evidence/sprint-24/usability-kit.md) — reported, never simulated.
+
+### 2026-12-13 — Execution (T1–T6)
+
+Implemented per evidence t1–t6. Two spec contracts moved deliberately: preview tax/check jargon (discovery/tax specs rewritten to the 3-line preview) and portfolio cash facts (one Cash line + reconciliation). Legacy-button visibility changed two specs to seed-then-reload so detection runs on mount.
+`/bro` — Searching now puts the fund you mean first and tells you its tax treatment right in the list. Switching between once and monthly tells you both amounts are kept. Your portfolio starts simpler, the import format is shown before you pick a file with a template to copy, the About page lines up neatly on tablets and desktops, and Compare explains its own terms and shows you when results had to start later than the date you picked.

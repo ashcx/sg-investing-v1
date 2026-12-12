@@ -35,31 +35,37 @@ export function withholdingText(security) {
 
 export const WITHHOLDING_FOOTNOTE_MARKER = '*';
 
+export function listingLabel(security) {
+  return { US: 'US listing', SG: 'Singapore listing', GB: 'London listing' }[security?.country] ?? 'listing';
+}
+
+export function optionBadgeText(security) {
+  const listing = listingLabel(security);
+  if (!validWithholding(security?.withholding)) return `${listing} · tax unknown in this model`;
+  return `${listing} · ${percent(Number(security.withholding)).replace('.0', '')} in this model`;
+}
+
+export function taxShortText(security) {
+  if (!validWithholding(security?.withholding)) return 'Dividend tax is unknown in this model.';
+  return `${percent(Number(security.withholding)).replace('.0', '')} dividend withholding in this model.`;
+}
+
 export function withholdingToken(security) {
   if (!validWithholding(security?.withholding)) return `unknown${WITHHOLDING_FOOTNOTE_MARKER}`;
   return `${percent(Number(security.withholding)).replace('.0', '')}${WITHHOLDING_FOOTNOTE_MARKER}`;
 }
 
-export function catalogWithholdingText(universe) {
-  if (!Array.isArray(universe) || universe.length === 0) {
-    return 'Dividend withholding follows the rate stored for each investment in this simple model. '
-      + 'Check the preview or result for the rate used for a particular investment.';
-  }
-  const countries = [];
-  for (const security of universe) {
-    const country = security?.country ?? '';
-    if (!countries.includes(country)) countries.push(country);
-  }
-  const ordered = ['US', 'SG', 'GB', ...countries.filter((c) => !['US', 'SG', 'GB'].includes(c))];
-  const texts = [];
-  for (const country of ordered) {
-    for (const security of universe) {
-      if ((security?.country ?? '') !== country) continue;
-      const text = withholdingText(security);
-      if (!texts.includes(text)) texts.push(text);
-    }
-  }
-  return texts.join(' ');
+export function taxRegimeBullets(universe) {
+  const regimes = [['US', 'US listings'], ['SG', 'Singapore listings'], ['GB', 'London listings']];
+  const bullets = regimes.flatMap(([country, label]) => {
+    const texts = [...new Set(universe
+      .filter((entry) => entry.country === country)
+      .map((entry) => withholdingText(entry)))];
+    return texts.length ? [`${label}: ${texts.join(' ')}`] : [];
+  });
+  const others = universe.filter((entry) => !['US', 'SG', 'GB'].includes(entry.country));
+  if (others.length) bullets.push(`Other listings: ${withholdingText(others[0])}`);
+  return bullets;
 }
 
 export const DIVIDEND_TIMING_TEXT = 'Dividends are credited on the ex-date in this model. '

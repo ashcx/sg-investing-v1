@@ -3,6 +3,7 @@ import { h, uid } from './dom.js';
 import { shortNameOf } from './names.js';
 import { cleanName, popularLabel } from './popular.js';
 import { coverageLines, searchSecurities } from './search.js';
+import { optionBadgeText } from './tax.js';
 
 function nextIndex(active, step, count) {
   return active < 0 ? (step > 0 ? 0 : count - 1) : (active + step + count) % count;
@@ -19,7 +20,7 @@ function optionNode(security, id, onPick, onPreview) {
     onClick: () => onPick(security),
   }, h('span', { class: 'combo-name' }, shortNameOf(security.symbol)),
   h('span', { class: 'combo-meta' },
-    `${security.symbol} · ${security.exchange} · ${security.currency}${security.isin ? ` · ${security.isin}` : ''}`));
+    `${security.symbol} · ${security.exchange} · ${security.currency}${security.isin ? ` · ${security.isin}` : ''} · ${optionBadgeText(security)}`));
 }
 
 function emptyChildren(onReset) {

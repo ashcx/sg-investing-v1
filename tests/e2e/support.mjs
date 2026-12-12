@@ -77,7 +77,7 @@ export const test = base.extend({
     await use({
       open: async (view = 'what-if') => {
         await page.goto(`#${view}`);
-        await expect(page.locator('#freshness')).toContainText('Prices up to');
+        await expect(page.locator('#freshness')).toContainText('Prices to');
         await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
       },
     });

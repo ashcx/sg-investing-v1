@@ -45,6 +45,7 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     onChange();
   } });
   const errors = { amount: fieldError(`${id}-amount-err`), start: fieldError(`${id}-start-err`), range: fieldError(`${id}-range-err`) };
+  const modeNote = h('p', { class: 'mode-note hint-text', hidden: true });
   const mode = segmented({
     name: `${id}-mode`,
     legend: 'How do you invest?',
@@ -52,6 +53,10 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     current: inputs.mode,
     onPick: (value) => {
       inputs.mode = value;
+      modeNote.textContent = value === 'monthly'
+        ? `Now monthly: S$${prettyAmount(inputs.monthlyAmount)} each month. Your once amount stays S$${prettyAmount(inputs.onceAmount)}.`
+        : `Back to once: S$${prettyAmount(inputs.onceAmount)}. Your monthly amount stays S$${prettyAmount(inputs.monthlyAmount)} each month.`;
+      modeNote.hidden = false;
       refresh();
       onChange();
     },
@@ -66,7 +71,8 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     h('div', { class: 'checkbox' }, reinvest, h('label', { for: `${id}-reinvest` }, 'Reinvest dividends')),
     h('p', { class: 'hint-text' }, 'When on, dividends are used to buy more of the same investment. When off, they are kept as cash.'));
   const dates = h('div', { class: 'dates' }, from.el, to.el);
-  const el = h('div', { class: 'plan-form' }, mode, amount.el, errors.amount, start.el, errors.start, dates, errors.range, advanced);
+  const fromBadge = h('p', { class: 'from-badge hint-text', hidden: true });
+  const el = h('div', { class: 'plan-form' }, mode, modeNote, amount.el, errors.amount, start.el, errors.start, dates, fromBadge, errors.range, advanced);
 
   function setInvalid(input, invalid) {
     if (invalid) input.setAttribute('aria-invalid', 'true');
@@ -98,5 +104,8 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
   }
 
   refresh();
-  return { el, refresh };
+  return {
+    el, refresh,
+    setFromBadge: (text) => { fromBadge.textContent = text ?? ''; fromBadge.hidden = !text; },
+  };
 }

@@ -94,8 +94,18 @@ function assumptions(symbol, result, snap) {
     money,
     'Each purchase happens at the closing price on the day, or the next day the market is open.',
   ];
+  const aboutLink = () => h('a', { href: '#about' }, 'About the data');
+  const items = lines.map((line) => h('li', null, line));
+  if (security?.country === 'US') {
+    items.push(h('li', null,
+      'US estate tax is not worked out here. It can apply to US-listed holdings above US$60,000. ',
+      aboutLink()));
+  }
+  items.push(h('li', null,
+    'Free price data can contain mistakes. We check each investment before showing it, but cannot catch everything. ',
+    aboutLink()));
   return h('details', { class: 'how' }, h('summary', null, 'How we worked this out'),
-    h('ul', null, lines.map((line) => h('li', null, line))));
+    h('ul', null, items));
 }
 
 /** The whole answer for one investment. */

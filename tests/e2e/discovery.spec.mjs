@@ -47,29 +47,37 @@ test('a security without an ISIN is still found by name', async ({ page, app }) 
   await expect(options(page).first()).not.toContainText('US0000000000');
 });
 
-test('the preview shows coverage, check status, withholding and payout before selection', async ({ page, app }) => {
+test('the preview shows coverage, currency and listing, and tax in three lines', async ({ page, app }) => {
   await app.open('what-if');
   await search(page).fill('qqq');
   await page.keyboard.press('ArrowDown');
   const preview = page.locator('.combo-preview');
   await expect(preview).toContainText('Coverage: 2 Jan 2018 to 4 Dec 2026');
-  await expect(preview).toContainText('Total-return check: none on file (not checked)');
-  await expect(preview).toContainText('30% dividend withholding in this simple model, as for a Singapore investor in a US listing.');
-  await expect(preview).toContainText('Payout type: listed as distributing in the catalog');
-  await expect(preview).toContainText('ISIN: US46090E1038');
+  await expect(preview).toContainText('USD · US listing');
+  await expect(preview).toContainText('30% dividend withholding in this model.');
+  await expect(preview).not.toContainText('not checked');
+  await expect(preview).not.toContainText('Payout type');
+  expect(await preview.locator('.combo-preview-line').count()).toBeLessThanOrEqual(3);
+  await expect(options(page).first()).toContainText('US listing · 30% in this model');
 });
 
-test('the preview states plainly when an investment has no ISIN on file', async ({ page, app }) => {
+test('an exact popular label ranks its security first', async ({ page, app }) => {
+  await app.open('what-if');
+  await search(page).fill('S&P 500');
+  await expect(options(page).first()).toContainText('CSPX.L');
+});
+
+test('the preview stays plain for securities with or without an ISIN', async ({ page, app }) => {
   await app.open('what-if');
   await search(page).fill('nvidia');
   await page.keyboard.press('ArrowDown');
   const preview = page.locator('.combo-preview');
-  await expect(preview).toContainText('No ISIN on file. Search by symbol or name still works.');
-  await expect(preview).toContainText('30% dividend withholding in this simple model, as for a Singapore investor in a US listing.');
+  await expect(preview).toContainText('30% dividend withholding in this model.');
+  await expect(preview).not.toContainText('No ISIN on file');
   await search(page).fill('dbs');
   await page.keyboard.press('ArrowDown');
-  await expect(preview).toContainText('0% dividend withholding in this simple model for a Singapore listing.');
-  await expect(preview).toContainText('No ISIN on file');
+  await expect(preview).toContainText('0% dividend withholding in this model.');
+  await expect(preview).toContainText('SGD · Singapore listing');
 });
 
 test('the preview shows the check window when serving data carries a check', async ({ page, app }) => {
@@ -87,8 +95,7 @@ test('the preview shows the check window when serving data carries a check', asy
   await search(page).fill('qqq');
   await page.keyboard.press('ArrowDown');
   const preview = page.locator('.combo-preview');
-  await expect(preview).toContainText('Total-return check: checked 2 Jan 2018 to 4 Dec 2026');
-  await expect(preview).not.toContainText('none on file');
+  await expect(preview).not.toContainText('Total-return check');
 });
 
 test('the preview hides after a selection is made', async ({ page, app }) => {

@@ -1,0 +1,9 @@
+S27-T3 portfolio first-run and results clarity
+Empty state drops the redundant Add-a-purchase button (entry form is the primary path; sample remains).
+Export CSV and Clear all are disabled until entries exist (redraw syncs). Import old ledger button is
+hidden until legacy detection finds rows (offerLegacyMigration onDetected unhides it).
+Price field carries a visible "Leave blank and we use that day's closing price." hint (describedby-linked);
+currency field carries "We fill this from the investment you pick." before any pick.
+Results: one Cash fact (SGD total, per-currency detail) plus a Holdings + cash reconciliation fact
+(holdings X + cash Y = headline value); realised/unrealised keep one-clause glosses.
+Measured: sprint27-flow test 2, updated portfolio.spec cash/legacy assertions green.
