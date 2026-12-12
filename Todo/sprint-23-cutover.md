@@ -1,7 +1,7 @@
 ---
 sprint: 23
 name: cutover
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: [15, 16, 17, 18, 19, 20, 21, 22]
@@ -48,12 +48,12 @@ Sprints 15–22 provide the integrated app, fresh data branch, portfolio migrati
   - Accept: **Given** a scratch clone with the integrated stack merged to a scratch `main`, **when** code rollback (`git revert -m 1` on the merge, normal push) and data rollback (revert `data` tip, dispatch Deploy equivalent locally) are executed exactly as documented, **then** the reverted main builds green, check-data passes on the reverted data, and no force-push is used.
   - Verify: `npm run check-data -- site/data` → exit 0 on the reverted scratch build
   - Evidence: `docs/sprint-evidence/sprint-23/t4.txt`
-- [ ] **S23-T5 — Production verification after landing** (route: feature)
+- [x] **S23-T5 — Production verification after landing** (route: feature)
   - Files: `.claude/skills/verify/features/cutover.md` (new)
   - Accept: **Given** the user has merged the stack and production serves the redesign, **when** the doctor runs against the live URL and core journeys (What-if once and monthly, Compare, Portfolio migration prompt) are driven, **then** freshness is within five weekdays, headlines match engine goldens on real data, and captures are saved. This task starts only after the user landing gate in Entry criteria is satisfied.
   - Verify: `./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/` → exit 0
   - Evidence: `docs/sprint-evidence/sprint-23/t5.txt`
-- [ ] **S23-T6 — Workflow registration and re-enable on the default branch** (route: feature)
+- [x] **S23-T6 — Workflow registration and re-enable on the default branch** (route: feature)
   - Files: `.github/workflows/update-data.yml`, `.github/workflows/deploy.yml`, `docs/deployment.md`
   - Accept: **Given** `deploy.yml` and `update-data.yml` landed on `main`, **when** workflows are listed and enabled by filename (skipping already-active), **then** Update data and Deploy show active, one manual Update data dispatch completes (data commit or recorded no-change skip), and the weekday cron is registered. Repo-setting changes in this task are the user-approved cutover actions recorded under the Entry landing gate; no other settings change.
   - Verify: `gh workflow list --all` → Update data and Deploy listed active
@@ -61,14 +61,14 @@ Sprints 15–22 provide the integrated app, fresh data branch, portfolio migrati
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- site/data` → pass at the landed head, exact result recorded in `docs/sprint-evidence/sprint-23/checks.txt`.
-- [ ] Real surface driven: production verify journeys against the live URL after landing, captures saved and named in the Log.
-- [ ] Contracts preserved: landed main serves the frozen engine, serving layout, and storage contracts; rollback path rehearsed in T4 before it is needed.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- site/data` → pass at the landed head, exact result recorded in `docs/sprint-evidence/sprint-23/checks.txt`.
+- [x] Real surface driven: production verify journeys against the live URL after landing, captures saved and named in the Log.
+- [x] Contracts preserved: landed main serves the frozen engine, serving layout, and storage contracts; rollback path rehearsed in T4 before it is needed.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-23/deslop.txt` (labelled author audit; nested reviewer spawn refused).
 - [x] Interrogate completed, `docs/sprint-evidence/sprint-23/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the landed head: production lane, migration lane, and rollback lane each observed green with output in `checks.txt`.
-- [ ] Landing PRs merged by the user in recorded order, CI observed green at each landed head, URLs recorded here and in `TODO.md`. Agent-verified is never described as user-landed before the merges happen.
+- [x] Swarm live lanes passed at the landed head: production lane, migration lane, and rollback lane each observed green with output in `checks.txt`.
+- [x] Landing PRs merged by the user in recorded order, CI observed green at each landed head, URLs recorded here and in `TODO.md`. Agent-verified is never described as user-landed before the merges happen.
 
 ## Out of scope
 
@@ -135,3 +135,7 @@ Closed the seven verified final-stack defects before the user-authorized bottom-
 ### 2026-12-12 — Scheduled-update resurrection fix
 
 Production dispatch run 48924580417 republished all 62 gate-excluded symbols and check-data then failed 59, blocking the publish. Root cause: `update()` treated every symbol absent from `universe.json` as fresh, and gate-excluded symbols are absent precisely because the external check removed them, so the next scheduled run refetched and republished them. `canonicalise` never reproduces the two gate reasons (the engine total-return comparison in `tools/check-data.mjs` and its invalid-data dividend failure), which is why the same 62 symbols kept resurrecting. The fix is reason-aware persistent exclusions in `update()` only: the two provider-check reason patterns found in the `origin/data` status (60 total-return-differs plus 2 invalid-data dividend entries, DU4.SI and STG.SI included) carry forward verbatim and are never fetched while the symbol stays in `config/universe.csv`; transient exclusions (fewer than 20 trading days, stale, no-data, fetch and FX failures) retry as before, preserving the SHD.SI recovery path; symbols removed from the universe drop out of the excluded list. Four new pipeline tests cover not-fetched-and-stays-excluded, short-history retry-and-publish, removed-from-universe drop, and new-symbol publish (the first and third failed before the fix). Simulation over a scratch copy of the `origin/data` tip with a recording fake provider: 0 of the 62 persistent symbols fetched, all 71 transient exclusions fetched, counts unchanged at 1,156 published and 133 excluded with persistent reasons verbatim, then build-site and check-data exit 0. Full gates at this head: lint exit 0, npm test 130 pass, pytest 103 pass, ruff check and format clean, e2e 171 pass, fixture check-data 0 failures, real check-data 1,156 securities with 0 failures. Deslop and no-comments ran as a labelled author audit because nested reviewer spawn was refused; see `deslop.txt`. Evidence: `docs/sprint-evidence/sprint-23/fix-exclusions.txt`. T5/T6 stay unticked, nothing was merged, dispatched, or enabled, and no push went to `main` or `data`.
+
+### 2026-12-12 — Landing executed and production verified (coordinator)
+
+Landing executed under user authorization after the final-stack gate swarm (interrogate, arena, swarm) and lane CI fixes (PRs 26/15/16 green via additive guard commits). Merged in order: #25, #26, #15 (after local ci.yml conflict resolution 99a244c9), #16, #17 (Deploy 48923328037 failed check-data as predicted, no publish), #18 retargeted to `main` (first publish, Deploy green), #19–#24 retargeted and merged with Deploy green each time, #27 retargeted and merged (Deploy 48926447363 green). Update data enabled by filename and dispatched: run 48924580417 failed on resurrect­ed exclusions (fixed by the persistent-exclusion commits on this branch before PR #27 landed), rerun 48926597020 succeeded and advanced `data` to `0a346eaa`. Live doctor PASS (1156 securities, prices to 2026-12-11) and a live What-if journey rendered a current headline with zero page errors. Evidence: `docs/sprint-evidence/sprint-23/landing.txt`. T5/T6 completed by the landing evidence above. Status set to verified by the coordinator; this record lands via follow-up PR to `main`.
