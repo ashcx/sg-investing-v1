@@ -62,6 +62,7 @@ test('chart height scales with width and ticks include both endpoints without ov
     await page.setViewportSize({ width, height: 900 });
     await app.open('what-if');
     await expect(page.locator('[data-view="what-if"] .headline')).toBeVisible();
+    await expect(page.locator('[data-view="what-if"] .chart-svg').first()).toBeVisible();
     const measured = await page.evaluate(() => {
       const svg = document.querySelector('[data-view="what-if"] .chart-svg');
       const box = svg.getBoundingClientRect();
@@ -81,6 +82,52 @@ test('chart height scales with width and ticks include both endpoints without ov
     expect(measured.count, `tick count at ${width}px`).toBeGreaterThanOrEqual(4);
     expect(measured.minGap, `tick overlap at ${width}px`).toBeGreaterThanOrEqual(0);
   }
+});
+
+test('the example label stays dismissed after leaving and returning', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByLabel('Amount', { exact: true }).fill('2500');
+  await expect(page.getByText('Example — change any field to see your own figures.')).toHaveCount(0);
+  await app.open('about');
+  await app.open('what-if');
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText('S$2,500');
+  await expect(page.getByText('Example — change any field to see your own figures.')).toHaveCount(0);
+});
+
+test('activating a result button that goes stale lands focus on the previous label, not the body', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'World' }).click();
+  const action = page.locator('.notes').getByRole('button', { name: /Use .* as the start/ });
+  await expect(action).toBeVisible();
+  await action.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-view="what-if"] .slot')).not.toContainText('Previous result');
+  const active = await page.evaluate(() => document.activeElement?.className ?? document.activeElement?.tagName);
+  expect(active).toContain('sr-only');
+});
+
+test('short-range chart ticks never repeat a label', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByLabel('From year').selectOption('2024');
+  await page.getByLabel('From month').selectOption('01');
+  await page.getByLabel('To year').selectOption('2024');
+  await page.getByLabel('To month').selectOption('03');
+  await expect(page.locator('[data-view="what-if"] .headline')).toBeVisible();
+  const labels = await page.evaluate(() => [...document.querySelectorAll('[data-view="what-if"] .chart-svg .axis')]
+    .map((el) => el.textContent.trim())
+    .filter((text) => /^\d{4}$/.test(text) || /^[A-Z][a-z]{2} \d{2}$/.test(text) || /^\d{1,2} [A-Z][a-z]{2}$/.test(text)));
+  expect(new Set(labels).size).toBe(labels.length);
+});
+
+test('an extreme amount still fits a 320px phone', async ({ page, app }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await app.open('what-if');
+  await page.getByLabel('Amount', { exact: true }).fill('10000000000');
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText('S$');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test('the phone header stays compact at 320px', async ({ page, app }) => {

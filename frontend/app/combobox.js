@@ -53,7 +53,15 @@ function comboInput({ inputId, listId, placeholder, text }) {
   });
 }
 
+function recapList(input, list) {
+  if (!list.hidden) capListToViewport(input, list);
+}
+
 function capListToViewport(input, list) {
+  if (!list.dataset.watchResize) {
+    list.dataset.watchResize = '1';
+    window.addEventListener('resize', () => recapList(input, list));
+  }
   const box = input.getBoundingClientRect();
   const room = Math.max(140, window.innerHeight - box.bottom - 16);
   list.style.maxHeight = `${Math.min(320, room)}px`;

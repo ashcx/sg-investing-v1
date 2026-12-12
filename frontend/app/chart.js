@@ -19,11 +19,16 @@ function observeWidth(stage, apply, currentWidth) {
   }).observe(stage);
 }
 
-function tickLabel(time, spanYears) {
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function tickLabel(time, spanMs, inner) {
   const date = new Date(time);
-  if (spanYears > 2.5) return String(date.getUTCFullYear());
-  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${names[date.getUTCMonth()]} ${String(date.getUTCFullYear()).slice(2)}`;
+  const month = MONTH_NAMES[date.getUTCMonth()];
+  if (spanMs < 70 * 86_400_000) return `${date.getUTCDate()} ${month}`;
+  if (spanMs > 2.5 * 365.25 * 86_400_000) {
+    return inner < 140 ? `'${String(date.getUTCFullYear()).slice(2)}` : String(date.getUTCFullYear());
+  }
+  return inner < 140 ? month : `${month} ${String(date.getUTCFullYear()).slice(2)}`;
 }
 
 function makeModel(series, baseline) {
@@ -58,26 +63,42 @@ function axes(model, width, { y, xAt, height }) {
       svg('text', { class: 'axis', x: MARGIN.left - 8, y: at + 4, 'text-anchor': 'end' }, compactSgd(value)));
   });
   const inner = width - MARGIN.left - MARGIN.right;
-  const spanYears = (model.maxTime - model.minTime) / (365.25 * 86_400_000);
-  const wanted = Math.max(2, Math.floor(inner / 120));
+  const spanMs = model.maxTime - model.minTime;
+  const minGap = inner < 140 ? 20 : 34;
+  const labelFor = (time) => tickLabel(time, spanMs, inner);
+  const wanted = Math.max(2, Math.floor(inner / 90));
   const interior = timeTicks(model.minTime, model.maxTime, wanted).map((t) => t.time);
+  const seenLabels = new Set();
   const candidates = [model.minTime, ...interior, model.maxTime]
     .filter((time, i, all) => all.indexOf(time) === i)
-    .sort((a, b) => a - b);
+    .sort((a, b) => a - b)
+    .filter((time) => {
+      const label = labelFor(time);
+      if (time !== model.maxTime && seenLabels.has(label)) return false;
+      seenLabels.add(label);
+      return true;
+    });
   const kept = [];
   for (const time of candidates) {
     if (time === model.maxTime) {
-      while (kept.length > 1 && xAt(time) - xAt(kept.at(-1)) < 42) kept.pop();
-      kept.push(time);
+      while (kept.length > 1 && xAt(time) - xAt(kept.at(-1)) < minGap) kept.pop();
+      if (labelFor(time) !== labelFor(kept[0])) kept.push(time);
       continue;
     }
-    if (!kept.length || xAt(time) - xAt(kept.at(-1)) >= 42) kept.push(time);
+    if (!kept.length || xAt(time) - xAt(kept.at(-1)) >= minGap) kept.push(time);
   }
-  while (kept.length < 4 && model.maxTime > model.minTime) {
-    const gaps = kept.slice(1).map((time, i) => ({ at: (time + kept[i]) / 2, size: time - kept[i] }));
-    const widest = gaps.sort((a, b) => b.size - a.size)[0];
+  while (kept.length < 4 && kept.length > 1) {
+    const gaps = kept.slice(1)
+      .map((time, i) => ({ at: Math.round((time + kept[i]) / 2), size: time - kept[i] }))
+      .sort((a, b) => b.size - a.size);
+    const widest = gaps.find((gap) => !kept.includes(gap.at)
+      && xAt(gap.at) - xAt(kept[kept.indexOf(gap.at) - 1] ?? kept[0]) >= 0
+      && !kept.map(labelFor).includes(labelFor(gap.at)));
     if (!widest) break;
-    kept.push(Math.round(widest.at));
+    const before = kept.filter((time) => time < widest.at).at(-1);
+    const after = kept.find((time) => time > widest.at);
+    if (xAt(widest.at) - xAt(before) < minGap || xAt(after) - xAt(widest.at) < minGap) break;
+    kept.push(widest.at);
     kept.sort((a, b) => a - b);
   }
   const labels = kept.map((time, i) => svg('text', {
@@ -85,7 +106,7 @@ function axes(model, width, { y, xAt, height }) {
     x: xAt(time),
     y: height - 8,
     'text-anchor': i === 0 ? 'start' : (i === kept.length - 1 ? 'end' : 'middle'),
-  }, tickLabel(time, spanYears)));
+  }, labelFor(time)));
   return [...rows, ...labels];
 }
 

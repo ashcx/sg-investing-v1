@@ -8,7 +8,7 @@ import { nameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { renderResult } from '../result-card.js';
 import { go } from '../router.js';
-import { amountOf, inputs, snapshotInputs, validate } from '../state.js';
+import { amountOf, inputs, presetState, snapshotInputs, validate } from '../state.js';
 import { catalog } from '../data.js';
 import { button, noteList } from '../ui.js';
 
@@ -23,10 +23,11 @@ function failureCard(failure, onAction) {
 export function mount(container) {
   let picker = null;
   let form = null;
-  const preset = h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
-  const dismissPreset = () => preset.remove();
+  const preset = presetState.dismissed ? null : h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
+  const dismissPreset = () => { presetState.dismissed = true; preset?.remove(); };
 
   function applyAction(action) {
+    dismissPreset();
     if (action.type === 'set-start') {
       inputs.from = `${action.month}-01`;
       if (inputs.to <= inputs.from) inputs.to = catalog.status.last_price_date;
