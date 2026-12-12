@@ -122,9 +122,19 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
 - `exchange` is `SGX` for `.SI`, `LSE` for `.L`, and Yahoo's exchange name
   (`NasdaqGS`, `NYSE`, ...) for US listings.
 - `withholding` is the dividend withholding rate for a Singapore individual:
-  `0.30` for US listings and `0` for SGX and LSE (Irish UCITS) listings.
+  `0.30` for US listings and `0` for SGX and LSE listings in the simple model.
+  Surfaces show the rate with its basis from this field and the listing country
+  (for example "30% dividend withholding in this simple model, as for a
+  Singapore investor in a US listing"). Listing country is not income source
+  country: no source-country field is stored, so LSE surfaces state that the
+  country the dividend income comes from is unknown and make no
+  US-versus-Ireland withholding advantage claim (Sprint 20 probe).
 - `distribution` is `accumulating` if the security never paid a dividend in
-  its stored history, otherwise `distributing`.
+  its stored history, otherwise `distributing`. Surfaces label the
+  accumulating value as inferred (no dividends were paid in the stored
+  history), because absence in stored history is not documented payout
+  policy. Dividends are credited on the ex-date in this model and no
+  pay-date field is stored, so surfaces make no pay-date timing claim.
 - `check` records the provider's own dividend-and-split-adjusted total return
   over `[from, to]`, as `adjclose(to) / adjclose(from) - 1`. `[from, to]` is
   the part of the published window the provider's adjclose series actually

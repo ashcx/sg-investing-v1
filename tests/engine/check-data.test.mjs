@@ -114,6 +114,20 @@ describe('check-data', () => {
     assert.match(high.stdout, /AAA: invalid withholding "2"/);
   });
 
+  it('fails when distribution disagrees with the stored dividend events', () => {
+    const distributing = fresh();
+    editIn(distributing, 'events/AAA.csv', (text) => text.split('\n').filter((line) => !line.includes(',dividend,')).join('\n'));
+    const noDividends = run(distributing);
+    assert.equal(noDividends.status, 1, noDividends.stdout);
+    assert.match(noDividends.stdout, /AAA: listed as distributing but no dividend events are stored/);
+
+    const accumulating = fresh();
+    editIn(accumulating, 'events/BBB.csv', (text) => text.replace('2021-04-12,split,0.1\n', '2021-04-12,split,0.1\n2021-04-12,dividend,0.5\n'));
+    const withDividends = run(accumulating);
+    assert.equal(withDividends.status, 1, withDividends.stdout);
+    assert.match(withDividends.stdout, /BBB: listed as accumulating but 1 dividend event is stored/);
+  });
+
   it('fails cleanly on malformed JSON, an empty universe and a missing file', () => {
     const malformed = fresh();
     writeFileSync(join(malformed, 'universe.json'), '{not json');

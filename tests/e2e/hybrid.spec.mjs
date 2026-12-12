@@ -265,5 +265,5 @@ test('about states the kept-simple assumptions plainly', async ({ page, app }) =
   await expect(body).toContainText('Compare holds at most four investments at a time');
   await expect(body).toContainText('Results are shown only in Singapore dollars.');
   await expect(body).toContainText('only the fees you enter');
-  await expect(body).toContainText('Tax is a simple model: 30% taken off US dividends, none for Singapore and Irish listings');
+  await expect(body).toContainText('Tax is a simple model: dividend withholding follows the rate stored for each investment');
 });

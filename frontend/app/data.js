@@ -4,11 +4,12 @@ const DATA_URL = new URL('../data/', import.meta.url);
 
 /** A data file could not be fetched or understood. `subject` names what the person was trying to see. */
 export class DataLoadError extends Error {
-  constructor(subject, cause) {
+  constructor(subject, cause, validationReason = null) {
     super(`Could not load data for ${subject}`);
     this.name = 'DataLoadError';
     this.subject = subject;
     this.cause = cause;
+    this.validationReason = validationReason;
   }
 }
 
@@ -39,7 +40,7 @@ function fetchText(path, subject) {
 
 /** Run an engine parser (which returns { ok, value } or a Failure) and unwrap it, or fail with a DataLoadError. */
 function parsed(result, subject) {
-  if (!result.ok) throw new DataLoadError(subject, new Error(result.message));
+  if (!result.ok) throw new DataLoadError(subject, new Error(result.message), result.message);
   return result.value;
 }
 
@@ -47,7 +48,7 @@ function parseJson(text, subject) {
   try {
     return JSON.parse(text);
   } catch (error) {
-    throw new DataLoadError(subject, error);
+    throw new DataLoadError(subject, error, error.message);
   }
 }
 
@@ -79,7 +80,9 @@ export function loadCatalog() {
     readJson('universe.json', 'the list of investments'),
     readJson('status.json', 'the latest prices'),
   ]).then(([universe, status]) => {
-    if (!usable(universe, status)) throw new DataLoadError('the list of investments', new Error('unexpected shape'));
+    if (!usable(universe, status)) {
+      throw new DataLoadError('the list of investments', new Error('unexpected shape'), 'the list of investments had an unexpected shape');
+    }
     catalog.universe = universe;
     catalog.status = status;
     catalog.bySymbol = new Map(universe.map((s) => [s.symbol, s]));

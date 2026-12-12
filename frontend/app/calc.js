@@ -1,5 +1,5 @@
 import { replay, simulate as runPlan } from '../engine/index.js';
-import { catalog, ensureMarket } from './data.js';
+import { catalog, ensureMarket, market as engineMarket } from './data.js';
 import { amountOf, snapshotInputs } from './state.js';
 
 const BROKEN = { ok: false, code: 'invalid_input', message: 'The calculation could not run.' };
@@ -46,17 +46,33 @@ function runOne(market, symbol, snap = snapshotInputs(), start) {
 
 /** Run one investment. Resolves to a Result or a Failure, and rejects only with DataLoadError. */
 export async function simulate(symbol, snap = snapshotInputs()) {
-  const market = await ensureMarket([symbol]);
-  return runOne(market, symbol, snap);
+  await ensureMarket([symbol]);
+  return runOne(engineMarket, symbol, snap);
 }
 
 /**
  * Run several investments over the same dates. When their histories differ, everything is run again
  * from the latest first date the engine reports, so the comparison is fair.
  */
+function loadFailure(symbol, error) {
+  const reason = error?.validationReason ?? error?.cause?.message ?? error?.message ?? 'the stored data did not pass its checks';
+  return { ok: false, code: 'data_unavailable', symbol, message: reason };
+}
+
 export async function simulateMany(symbols, snap = snapshotInputs()) {
-  const market = await ensureMarket(symbols);
-  let runs = symbols.map((symbol) => ({ symbol, result: runOne(market, symbol, snap) }));
+  const settled = await Promise.all(symbols.map(async (symbol) => {
+    try {
+      await ensureMarket([symbol]);
+      return null;
+    } catch (error) {
+      return { symbol, error };
+    }
+  }));
+  const loadErrors = new Map(settled.filter(Boolean).map((entry) => [entry.symbol, entry.error]));
+  let runs = symbols.map((symbol) => {
+    const error = loadErrors.get(symbol);
+    return { symbol, result: error ? loadFailure(symbol, error) : runOne(engineMarket, symbol, snap) };
+  });
   const good = runs.filter((r) => r.result.ok);
   const starts = new Set(good.map((r) => r.result.start));
   let common = null;
@@ -64,7 +80,7 @@ export async function simulateMany(symbols, snap = snapshotInputs()) {
     const limiting = good.reduce((a, b) => (b.result.start > a.result.start ? b : a));
     common = { start: limiting.result.start, symbol: limiting.symbol, count: good.length };
     runs = runs.map((r) => (r.result.ok
-      ? { symbol: r.symbol, result: runOne(market, r.symbol, snap, common.start) } : r));
+      ? { symbol: r.symbol, result: runOne(engineMarket, r.symbol, snap, common.start) } : r));
   }
   return { runs, common };
 }

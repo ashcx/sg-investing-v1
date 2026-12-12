@@ -1,0 +1,63 @@
+Sprint 20 entry baseline (base d2e0ea40, date 2026-12-11)
+Goal: honest withholding, dividend timing, and payout labels on screen, engine math unchanged.
+
+Environment (recorded):
+- Python 3.12.3, pip 24.0 (.venv, pip install -e ".[dev,market-data]")
+- Key versions: pytest 9.2.0, ruff 0.17.7, pandas 3.1.2, yfinance 1.8.0, sg-investing 2.0.0 (editable)
+- Node v22.23.2, npm 10.9.8 (npm ci, 85 packages, 0 vulnerabilities)
+
+Current surfacing (grepped at base, before any copy work):
+- Results (frontend/app/result-card.js): assumptions() shows withholding rate with basis
+  "30% tax is taken off dividends, as it would be for a Singapore investor in this US listing."
+  or "No tax is taken off dividends for this listing." No per-country basis for SG/GB, no
+  ex-date timing line. dividendDetail() says "after $X tax" / "no tax taken off" /
+  "This fund keeps its dividends inside its price." (accumulating not labelled inferred).
+- Compare (frontend/app/compare-result.js): table head "Dividends after tax", cells show net
+  only. No withholding rate or basis per row.
+- Preview (frontend/app/search.js coverageLines): "Dividend withholding: 30%" or
+  "Dividend withholding: none", "Payout type: distributing|accumulating". No basis, no
+  inferred label, no source-country line.
+- About (frontend/app/views/about.js): "Dividends are counted when they were paid."
+  (pay-date claim, no pay-date field stored); "Singapore and Irish-listed ones do not"
+  lose 30%; "Tax is a simple model: 30% taken off US dividends, none for Singapore
+  and Irish listings". No ex-date, inferred-accumulating, or source-country-unknown note.
+- Architecture (docs/architecture.md 1.4): withholding "0.30 for US listings and 0 for
+  SGX and LSE (Irish UCITS) listings"; distribution "accumulating if the security never
+  paid a dividend in its stored history". Engine rule 4 (line 33, 436): dividends are
+  cash per share held on the ex-date, replay buys at ex-date close.
+
+Provider/config probe (income source country, pay date):
+- config/universe.csv: header symbol,name,groups only. 1289 rows.
+  source_country present 0/1289, income_source_country 0/1289, domicile 0/1289,
+  country 0/1289, pay_date 0/1289. Absent for every candidate column.
+- Serving fixture tests/fixtures/dataset/universe.json: 10 securities.
+  withholding present 10/10, distribution 10/10, country (listing) 10/10.
+  source_country 0/10, income_source_country 0/10, domicile 0/10, pay_date 0/10.
+  QQQ US 0.30 distributing; D05.SI SG 0 distributing; VUSA.L GB 0 distributing;
+  CSPX.L GB 0 accumulating (ISIN IE00B5BMR087); VWRA.L GB 0 accumulating.
+- Events files: 10 files, header date,type,value only. No pay-date column in any file.
+- Provider code (src/sg_investing/provider.py _meta): reads only currency,
+  instrumentType, longName, shortName, fullExchangeName, exchangeName, isin from
+  get_history_metadata(). No source-country or pay-date key is read anywhere in src/.
+- Live probe (entry probe only, yfinance 1.8.0, 2026-12-11) for VUSA.L, CSPX.L,
+  VWRA.L, QQQ, D05.SI:
+  get_history_metadata: source-country candidate keys present 0/5, pay-date keys 0/5.
+  get_info: country present 1/5 (D05.SI stock = Singapore), absent 4/5 including all
+  three GB UCITS (VUSA.L, CSPX.L, VWRA.L have region/market/exchange only, no country
+  or domicile). Pay-date candidate keys present 0/5 (D05.SI has lastDividendDate and
+  exDividendDate epochs, which are not pay dates). ISIN prefix exists for CSPX.L only
+  in fixture data (VUSA.L/VWRA.L null), so it is not a reliable source-country field.
+
+Probe verdict:
+- Source-country present 0/5 reliable, absent 5/5 in the pipeline path (history
+  metadata). Pay-date present 0/5, absent 5/5. Unknown stays unknown. T3 therefore
+  documents the unknown state in About and preview; no schema field is invented.
+  Listing country (US/SG/GB) is stored and is not income source country.
+
+Entry criteria evidence:
+- Sprints 15 and 16 verified at base (TODO.md rows, Sprint 19 verified head 3417ebad).
+- This file records the baseline required by the second entry box.
+Throughput checkpoint: single owner, one worktree, display-only slices T1-T3 serial
+on shared frontend files, T4 verify skill after. No fan-out.
+
+Next: T1 surface withholding rate and basis identically on results, preview, About.

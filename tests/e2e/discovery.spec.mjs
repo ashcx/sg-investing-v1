@@ -54,8 +54,8 @@ test('the preview shows coverage, check status, withholding and payout before se
   const preview = page.locator('.combo-preview');
   await expect(preview).toContainText('Coverage: 2 Jan 2018 to 4 Dec 2026');
   await expect(preview).toContainText('Total-return check: none on file (not checked)');
-  await expect(preview).toContainText('Dividend withholding: 30%');
-  await expect(preview).toContainText('Payout type: distributing');
+  await expect(preview).toContainText('30% dividend withholding in this simple model, as for a Singapore investor in a US listing.');
+  await expect(preview).toContainText('Payout type: listed as distributing in the catalog');
   await expect(preview).toContainText('ISIN: US46090E1038');
 });
 
@@ -65,10 +65,10 @@ test('the preview states plainly when an investment has no ISIN on file', async 
   await page.keyboard.press('ArrowDown');
   const preview = page.locator('.combo-preview');
   await expect(preview).toContainText('No ISIN on file. Search by symbol or name still works.');
-  await expect(preview).toContainText('Dividend withholding: 30%');
+  await expect(preview).toContainText('30% dividend withholding in this simple model, as for a Singapore investor in a US listing.');
   await search(page).fill('dbs');
   await page.keyboard.press('ArrowDown');
-  await expect(preview).toContainText('Dividend withholding: none');
+  await expect(preview).toContainText('0% dividend withholding in this simple model for a Singapore listing.');
   await expect(preview).toContainText('No ISIN on file');
 });
 

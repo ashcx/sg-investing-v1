@@ -1,0 +1,22 @@
+S20-T1 withholding rate and basis
+Date: 2026-12-11
+Change: new frontend/app/tax.js withholdingText(security) as the single source.
+US: "30% dividend withholding in this simple model, as for a Singapore investor in a US listing."
+SG: "0% dividend withholding in this simple model for a Singapore listing."
+GB: "0% dividend withholding in this simple model for a London listing. The country the
+dividend income comes from is not stored, so it is unknown here."
+Used verbatim in preview (search.js coverageLines), result assumptions (result-card.js),
+and compare table (compare-result.js new Dividend withholding column). About withholding
+clauses rewritten without the Irish-listing claim. Architecture 1.4 withholding bullet
+updated with the same basis and the listing-vs-source distinction.
+Engine untouched: no withholding math, fixture, or golden change.
+
+Verify (subset, before full exit run):
+  npm run lint -> exit 0
+  npx playwright test tests/e2e/tax.spec.mjs tests/e2e/discovery.spec.mjs
+    tests/e2e/compare.spec.mjs tests/e2e/hybrid.spec.mjs
+  -> 29 passed (2.5m). New tax.spec covers QQQ 30%, D05.SI 0%, VUSA.L 0% in preview,
+  QQQ+D05.SI identical text in result assumptions, compare GB basis.
+Decision: one helper module (laziness-protocol consolidation, model-the-domain)
+instead of per-surface strings, so surfaces cannot drift.
+Next: T2 ex-date crediting and inferred accumulating labels.

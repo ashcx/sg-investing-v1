@@ -29,8 +29,8 @@ Preconditions:
   probed 2026-12-11), then enter price `150` and submit. The status line reads
   `Saved the purchase of 10 Apple Inc.`
 - **Dividend received.** Choose `Dividend received` and read the warning: a
-  dividend the price data already pays automatically would count twice if also
-  added by hand. Pick Apple, set Date `2023-03-20`; Currency fills itself with
+  dividend the price data already credits on its ex-date would count twice if
+  also added by hand. Pick Apple, set Date `2023-03-20`; Currency fills itself with
   `USD` from the security. Enter Dividend received `20` and submit. The status
   line reads `Saved the dividend of 20 from Apple Inc.`
 - **Sold.** Choose `Sold`, pick Apple, set Date `2023-05-01` and Number of

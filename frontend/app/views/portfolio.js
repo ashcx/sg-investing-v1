@@ -31,8 +31,8 @@ function doubleCountLines(entriesList) {
       const day = view.dates.find((d) => d >= entry.date);
       return day !== undefined && (view.events.get(day) ?? []).some((e) => e.type === 'dividend');
     })
-    .map((entry) => `${describeEntry(entry)} may already be counted automatically, `
-      + 'because the price data pays a dividend on the same day.');
+    .map((entry) => `${describeEntry(entry)} may already be credited on the ex-date, `
+      + 'because the price data credits a dividend on that ex-date.');
 }
 
 function doubleCountBlock(lines, heading) {

@@ -266,7 +266,7 @@ test('import preview warns when a hand-added dividend matches an automatic one',
     name: 'double.csv', mimeType: 'text/csv', buffer: Buffer.from(text),
   });
   const preview = page.locator('.import-preview');
-  await expect(preview).toContainText('may already be counted automatically');
+  await expect(preview).toContainText('may already be credited on the ex-date');
   await page.getByRole('button', { name: 'Import these entries' }).click();
   await expect(page.locator('[data-view="portfolio"]')).toContainText('counted twice here');
 });
@@ -350,7 +350,7 @@ test('complete result labelling shows realised and unrealised gains, cash by cur
   await expect(facts).toContainText(signedSgd(expected.realisedGainSgd));
   await expect(facts).toContainText('Unrealised gain');
   await expect(facts).toContainText(signedSgd(expected.unrealisedGainSgd));
-  await expect(facts).toContainText('Dividends received');
+  await expect(facts).toContainText('Dividends credited');
   await expect(facts).toContainText(sgd(expected.dividends.netSgd));
   await expect(facts).toContainText('Cash in SGD');
   await expect(facts).toContainText('Cash in USD');

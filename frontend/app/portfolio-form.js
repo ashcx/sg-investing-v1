@@ -140,7 +140,7 @@ function fillForLoad(state, entry, { dom, combo, sideEl }) {
 
 function entryWarnings() {
   const dividendWarning = h('p', { class: 'dividend-warning', role: 'note', hidden: true },
-    'Add a dividend only if it is not already counted. If the price data pays this same dividend automatically, adding it here counts it twice. Check your statement first.');
+    'Add a dividend only if it is not already counted. If the price data already credits this dividend on its ex-date, adding it here counts it twice in this model. Check your statement first.');
   const cashWarning = h('p', { class: 'cash-warning', role: 'note', hidden: true },
     'This is your first cash entry, and buys are already in the list. Adding it changes how those buys are counted: '
     + 'they stop counting as money put in, so the worth, the money in and the per-year figure are worked out again.');

@@ -1,0 +1,30 @@
+S20-T4 verify-skill tax journeys
+Date: 2026-12-11
+Journey file: .claude/skills/verify/features/tax.md (new) covering tax-us (QQQ),
+tax-sg (D05.SI via dbs), tax-gb (VUSA.L), tax-accumulating (CSPX.L), plus About.
+what-if.md gained a pointer section; verify SKILL.md gained a tax.md pointer.
+
+BLOCKED-HARNESS: browser tools do not resolve in this session. A catalog search
+for browser navigate/snapshot tools returned 0 items and no
+mcp__Claude_Browser__* tools are available, so the browser-pane journeys in
+tax.md could not be driven here. This matches the Unknown tool harness failure
+recorded by Sprints 18 and 19.
+
+Interim evidence (labelled interim, not a browser-pane journey):
+- Doctor: ./.claude/skills/verify/launch.sh 4173 then
+  ./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/
+  -> exit 0. Output:
+  PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+  PASS status: last_price_date 2026-12-04, published securities 10
+  PASS universe: 10 securities (fixture dataset has 10; real dataset has far more)
+  PASS freshness: prices up to 2026-12-04
+  Server PID killed via .audit/verify/server.pid and scratch removed after.
+- E2E interim: npx playwright test tests/e2e/tax.spec.mjs
+  tests/e2e/discovery.spec.mjs -> 16 passed (2.3m). The tax specs drive the same
+  steps in Chromium for US, SG, GB/Irish, and accumulating journeys and assert
+  withholding, timing, inferred payout, and unknown-source labels verbatim.
+
+Verdict: T4 Accept met by the BLOCKED-HARNESS branch. The Exit box "Real surface
+driven: verify-skill tax journeys" stays unticked until a browser-capable
+session drives tax.md. No screenshots exist; none are claimed.
+Next: full exit checks, deslop and no-comments audits, PR.

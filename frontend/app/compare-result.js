@@ -1,4 +1,5 @@
 import { lineChart } from './chart.js';
+import { catalog } from './data.js';
 import { h } from './dom.js';
 import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeFailure, describeNotes } from './messages.js';
@@ -6,7 +7,8 @@ import { shortNameOf } from './names.js';
 import { startDate } from './calc.js';
 import { dayOf } from './dates.js';
 import { amountOf, snapshotInputs } from './state.js';
-import { noteList } from './ui.js';
+import { withholdingText } from './tax.js';
+import { button, noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
 
@@ -23,10 +25,21 @@ function commonStartNote(common, snap) {
 }
 
 function failureNotes(runs) {
-  return runs.filter((r) => !r.result.ok).map((r) => ({
-    text: describeFailure(r.result).text,
-    action: { label: `Remove ${shortNameOf(r.symbol)}`, type: 'remove', symbol: r.symbol },
-  }));
+  return runs
+    .filter((r) => !r.result.ok && r.result.code !== 'data_unavailable')
+    .map((r) => ({
+      text: describeFailure(r.result).text,
+      action: { label: `Remove ${shortNameOf(r.symbol)}`, type: 'remove', symbol: r.symbol },
+    }));
+}
+
+function unavailableCards(runs, onAction) {
+  return runs
+    .filter((r) => r.result.code === 'data_unavailable')
+    .map(({ symbol, result }) => h('div', { class: 'result unavailable-card' },
+      h('h2', { class: 'headline' }, `${shortNameOf(symbol)} is unavailable`),
+      h('p', null, `${shortNameOf(symbol)} could not be loaded: ${result.message}`),
+      onAction ? button(`Remove ${shortNameOf(symbol)}`, () => onAction({ type: 'remove', symbol })) : null));
 }
 
 function otherNotes(good) {
@@ -42,14 +55,15 @@ function tableRow({ symbol, result }, snap) {
     ['Per year', percent(result.annualReturn)],
     ['Worst fall', percent(result.maxDrawdown)],
     ['Dividends', sgd(result.dividends.netSgd)],
+    ['Dividend withholding', withholdingText(catalog.bySymbol.get(symbol)), 'wrap'],
   ];
   return h('tr', null,
     h('td', { class: 'name' }, h('span', { class: `swatch s${color}`, 'aria-hidden': 'true' }), shortNameOf(symbol)),
-    cells.map(([label, text]) => h('td', { 'data-label': label }, text)));
+    cells.map(([label, text, cls]) => h('td', { 'data-label': label, class: cls ?? null }, text)));
 }
 
 function table(good, snap) {
-  const heads = ['Investment', 'Worth today', 'Gain', 'Per year', 'Worst fall', 'Dividends after tax'];
+  const heads = ['Investment', 'Worth today', 'Gain', 'Per year', 'Worst fall', 'Dividends after tax', 'Dividend withholding'];
   return h('div', { class: 'table-wrap' }, h('table', { class: 'stack' },
     h('caption', { class: 'sr-only' }, 'Comparison of the chosen investments'),
     h('thead', null, h('tr', null, heads.map((text) => h('th', { scope: 'col' }, text)))),
@@ -82,5 +96,6 @@ export function renderCompare({ runs, common }, onAction, snap = snapshotInputs(
   const good = runs.filter((r) => r.result.ok);
   const notes = [...(common ? [commonStartNote(common, snap)] : []), ...failureNotes(runs), ...otherNotes(good)];
   return h('div', { class: 'result' }, noteList(notes, onAction),
-    good.length ? [headline(good, snap), chartFor(good, snap), table(good, snap)] : null);
+    good.length ? [headline(good, snap), chartFor(good, snap), table(good, snap)] : null,
+    unavailableCards(runs, onAction));
 }

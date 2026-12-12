@@ -1,0 +1,81 @@
+import { percent } from './format.js';
+
+const LISTING = { US: 'US', SG: 'Singapore', GB: 'London' };
+const UNKNOWN_SOURCE_COUNTRY = 'The country the dividend income comes from is not stored, so it is unknown here.';
+
+function validWithholding(value) {
+  if (typeof value !== 'string' || !/^\d+(\.\d+)?$/.test(value)) return false;
+  if (value.replace('.', '').replace(/^0+/, '').length > 28) return false;
+  return Number(value) <= 1;
+}
+
+export function withholdingText(security) {
+  const gbUnknown = security?.country === 'GB' ? ` ${UNKNOWN_SOURCE_COUNTRY}` : '';
+  if (!validWithholding(security?.withholding)) {
+    return 'Dividend withholding is not stored in a usable form here, so the rate is unknown in this simple model.'
+      + gbUnknown;
+  }
+  const rate = Number(security.withholding);
+  if (rate > 0) {
+    const pct = percent(rate).replace('.0', '');
+    const place = LISTING[security.country];
+    const sentence = place
+      ? `${pct} dividend withholding in this simple model, as for a Singapore investor in a ${place} listing.`
+      : `${pct} dividend withholding in this simple model for this listing.`;
+    return sentence + gbUnknown;
+  }
+  if (security.country === 'GB') {
+    return `0% dividend withholding in this simple model for a London listing.${gbUnknown}`;
+  }
+  if (security.country === 'SG') {
+    return '0% dividend withholding in this simple model for a Singapore listing.';
+  }
+  return '0% dividend withholding in this simple model for this listing.';
+}
+
+export function catalogWithholdingText(universe) {
+  if (!Array.isArray(universe) || universe.length === 0) {
+    return 'Dividend withholding follows the rate stored for each investment in this simple model. '
+      + 'Check the preview or result for the rate used for a particular investment.';
+  }
+  const countries = [];
+  for (const security of universe) {
+    const country = security?.country ?? '';
+    if (!countries.includes(country)) countries.push(country);
+  }
+  const ordered = ['US', 'SG', 'GB', ...countries.filter((c) => !['US', 'SG', 'GB'].includes(c))];
+  const texts = [];
+  for (const country of ordered) {
+    for (const security of universe) {
+      if ((security?.country ?? '') !== country) continue;
+      const text = withholdingText(security);
+      if (!texts.includes(text)) texts.push(text);
+    }
+  }
+  return texts.join(' ');
+}
+
+export const DIVIDEND_TIMING_TEXT = 'Dividends are credited on the ex-date in this model. '
+  + 'No pay date is stored, so we do not claim pay-date timing.';
+
+export function payoutText(security, hasStoredDividends = null) {
+  if (hasStoredDividends === true) {
+    return 'Payout type: distributing (dividends appear in the stored dividend history).';
+  }
+  if (hasStoredDividends === false) {
+    return 'Payout type: accumulating (inferred, because no dividends appear in the stored dividend history).';
+  }
+  return security?.distribution === 'accumulating'
+    ? 'Payout type: listed as accumulating in the catalog (the stored dividend history is not checked in this preview).'
+    : 'Payout type: listed as distributing in the catalog (the stored dividend history is not checked in this preview).';
+}
+
+export function dividendTimingText(security, hasStoredDividends = null) {
+  if (hasStoredDividends === true) return DIVIDEND_TIMING_TEXT;
+  if (hasStoredDividends === false) {
+    return 'No dividends appear in the stored dividend history, so this security looks accumulating (inferred).';
+  }
+  return security?.distribution === 'accumulating'
+    ? 'This security is listed as accumulating in the catalog; no stored-history claim is made here.'
+    : DIVIDEND_TIMING_TEXT;
+}

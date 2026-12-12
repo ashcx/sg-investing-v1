@@ -82,15 +82,17 @@ try:
     d=datetime.datetime.strptime(sys.argv[1], '%Y-%m-%d').date()
     if d.isoformat() != sys.argv[1]:
         raise ValueError('not YYYY-MM-DD')
-    print((datetime.date.today()-d).days)
+    today=datetime.date.today()
+    weekdays=sum(1 for i in range(1, (today-d).days+1) if (d+datetime.timedelta(days=i)).weekday() < 5)
+    print(weekdays)
 except Exception:
     print('?')
 " "$last" 2>/dev/null)"
   if [ "$age" = "?" ]; then
     echo "FAIL freshness: last_price_date '$last' is not a parseable YYYY-MM-DD date"
     fail=1
-  elif [ "$age" -gt 7 ] 2>/dev/null; then
-    echo "WARN freshness: prices up to $last ($age days ago). Drivable; report the age in the proof."
+  elif [ "$age" -gt 5 ] 2>/dev/null; then
+    echo "WARN freshness: prices up to $last ($age weekdays ago). Drivable; report the age in the proof."
   else
     echo "PASS freshness: prices up to $last"
   fi
