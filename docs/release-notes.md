@@ -102,3 +102,33 @@ and the release is agent-verified only, not user-accepted.
 ```
 <verbatim user acceptance decision, with date — pending>
 ```
+
+## Addendum — UI/UX program, Sprints 25–27 (stacked PRs #32, #33, pending landing)
+
+Not yet on production. When these land bottom-up, the interface changes as follows.
+
+- Answers read first. The worth figure is the largest text in every result,
+  with fund, amount in (including any starting lump), and dates underneath,
+  then the gain line. A retained previous result is dimmed and inert, and
+  landing figures are labelled as an example until edited.
+- Interaction is honest. Typed search text commits only on an exact match
+  and otherwise reverts with an announcement; focus survives redraws;
+  field errors are linked to their inputs for assistive technology; each
+  change announces once; dates are day-first (dd/mm/yyyy) through one Tab
+  stop with the resolved day spelled out and out-of-range clamps announced
+  with a repair action. Every tap target is at least 44px.
+- Novice flow is plainer. Search ranks the named fund first and badges
+  listing and dividend tax on each option; previews show coverage, listing,
+  and tax only. Mode switches name both preserved amounts. Portfolio
+  first run has one primary path, export/clear disabled until entries
+  exist, import format and a template shown before picking a file, one
+  cash line plus a holdings+cash reconciliation, and legacy import offered
+  only when an old ledger is found. About stats lay out 2×2 then 4-across,
+  freshness is relative in the header, tax bullets split per regime, and
+  estate-tax/free-data caveats link from result assumptions. Compare
+  defines its terms in view, badges a constrained start date, and labels
+  its chart unit.
+
+Known limits unchanged: agent verification is not human acceptance.
+Sprint 24 usability sessions and product acceptance remain user-owned and
+are not claimed by these sprints.

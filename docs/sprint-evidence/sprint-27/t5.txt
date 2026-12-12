@@ -4,5 +4,5 @@ so prose spans the stats width (measured void <=4px at 1280). Header freshness r
 "Prices to 4 Dec · updated 6 Dec" (main.js; support.mjs wait updated) and About repeats it as a line.
 Result assumptions now carry US estate-tax (US listings) and free-data-mistakes caveats, each linking
 to #about. About tax bullets split per regime via taxRegimeBullets (distinct catalog sentences per
-country, so mutated rates still show). Dead catalogWithholdingText removed.
+country, so mutated rates still show; unit test migrated to taxRegimeBullets.
 Measured: sprint27-flow tests 4-5, tax.spec about tests green.
