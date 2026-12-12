@@ -32,12 +32,13 @@ const FAILURES = {
     };
   },
   no_fx_data: (f) => {
-    const currency = catalog.bySymbol.get(f.symbol)?.currency;
-    const first = catalog.status?.currencies?.[currency]?.first_date;
+    const currency = f.currency ?? catalog.bySymbol.get(f.symbol)?.currency;
+    const first = currency ? catalog.status?.currencies?.[currency]?.first_date : undefined;
+    const what = currency ?? (f.symbol ? shortNameOf(f.symbol) : 'that');
     return {
-      text: `We can't turn ${shortNameOf(f.symbol)} into Singapore dollars that far back, `
+      text: `We can't turn ${what} into Singapore dollars that far back, `
         + 'because our exchange rates start later.',
-      action: first ? startFrom(f.symbol, first) : null,
+      action: f.symbol && first ? startFrom(f.symbol, first) : null,
     };
   },
   insufficient_shares: (f) => ({
@@ -76,6 +77,11 @@ const NOTES = {
   }),
   trade_after_end: () => ({
     text: 'Some purchases are dated after our latest prices, so they are left out of these totals.',
+    action: null,
+  }),
+  dividend_double_count: (n) => ({
+    text: `You added a ${shortNameOf(n.symbol)} dividend by hand for a day our price data also paid one automatically, `
+      + 'so it is counted twice here. If your statement shows only one, delete the hand-added one.',
     action: null,
   }),
 };

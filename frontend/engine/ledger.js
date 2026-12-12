@@ -2,7 +2,9 @@ import { isIsoDate } from './dates.js';
 import { Dec, isDecimalText } from './num.js';
 import { failure } from './result.js';
 
-const SIDES = new Set(['buy', 'sell']);
+const TYPES = new Set(['buy', 'sell', 'dividend', 'cash_deposit', 'cash_withdrawal']);
+const SYMBOL_TYPES = new Set(['buy', 'sell', 'dividend']);
+const CURRENCY = /^[A-Z]{3}$/;
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -39,35 +41,98 @@ function given(trade, key) {
   return trade[key] !== undefined && trade[key] !== null;
 }
 
-function amountError(trade) {
-  const has = (key) => given(trade, key);
-  if (trade.side === 'sell' && has('amountSgd')) return 'a sell takes shares, not amountSgd';
-  if (has('amountSgd')) {
-    if (has('shares') || has('price') || has('fees')) return 'amountSgd excludes shares, price and fees';
-    return positive(trade.amountSgd) ? null : 'amountSgd must be a positive decimal string';
+function hasSymbol(trade) {
+  return given(trade, 'symbol') && trade.symbol !== '';
+}
+
+/** The canonical type: `type` wins, `side` is the buy/sell alias kept for pre-Sprint-17 ledgers. */
+function typeOf(trade) {
+  const hasType = given(trade, 'type');
+  const hasSide = given(trade, 'side');
+  if (hasType && hasSide && trade.type !== trade.side) return null;
+  if (hasType) return TYPES.has(trade.type) ? trade.type : null;
+  return trade.side === 'buy' || trade.side === 'sell' ? trade.side : null;
+}
+
+function currencyError(trade) {
+  if (given(trade, 'currency') && (typeof trade.currency !== 'string' || !CURRENCY.test(trade.currency))) {
+    return 'currency must be a three-letter code';
+  }
+  return null;
+}
+
+function optionalPriceFeesError(trade) {
+  if (given(trade, 'price') && !positive(trade.price)) return 'price must be a positive decimal string';
+  if (given(trade, 'fees') && !isDecimalText(trade.fees)) return 'fees must be a non-negative decimal string';
+  return null;
+}
+
+function cashError(trade, has) {
+  if (hasSymbol(trade)) return 'a cash entry takes no symbol';
+  if (has('shares') || has('price') || has('amountSgd')) return 'a cash entry takes cashAmount and currency only';
+  if (!positive(trade.cashAmount)) return 'cashAmount must be a positive decimal string';
+  if (!given(trade, 'currency')) return 'currency is required for a cash entry';
+  if (has('fees') && !(isDecimalText(trade.fees) && new Dec(trade.fees).isZero())) return 'a cash entry takes no fees';
+  return currencyError(trade);
+}
+
+function dividendError(trade, has) {
+  if (has('shares') || has('price') || has('amountSgd')) return 'a dividend takes cashAmount, not shares or price';
+  if (!positive(trade.cashAmount)) return 'cashAmount must be a positive decimal string';
+  if (has('fees') && !isDecimalText(trade.fees)) return 'fees must be a non-negative decimal string';
+  if (has('fees') && new Dec(trade.fees).gt(trade.cashAmount)) return 'fees cannot exceed the dividend';
+  return currencyError(trade);
+}
+
+function amountSgdError(trade, has) {
+  if (has('shares') || has('price') || has('fees') || has('currency') || has('cashAmount')) {
+    return 'amountSgd excludes shares, price, fees and currency';
+  }
+  return positive(trade.amountSgd) ? null : 'amountSgd must be a positive decimal string';
+}
+
+function tradeAmountError(trade, type, has) {
+  if (type === 'sell' && has('amountSgd')) return 'a sell takes shares, not amountSgd';
+  if (has('amountSgd')) return amountSgdError(trade, has);
+  if (has('cashAmount')) {
+    if (!positive(trade.cashAmount)) return 'cashAmount must be a positive decimal string';
+    if (has('price')) return 'cashAmount excludes price';
+    if (!positive(trade.shares)) return 'shares must be a positive decimal string';
+    if (has('fees') && !isDecimalText(trade.fees)) return 'fees must be a non-negative decimal string';
+    return currencyError(trade);
   }
   if (!positive(trade.shares)) return 'shares must be a positive decimal string';
-  if (has('price') && !positive(trade.price)) return 'price must be a positive decimal string';
-  if (has('fees') && !isDecimalText(trade.fees)) return 'fees must be a non-negative decimal string';
-  return null;
+  return optionalPriceFeesError(trade) ?? currencyError(trade);
+}
+
+function amountError(trade, type) {
+  const has = (key) => given(trade, key);
+  if (type === 'cash_deposit' || type === 'cash_withdrawal') return cashError(trade, has);
+  if (type === 'dividend') return dividendError(trade, has);
+  return tradeAmountError(trade, type, has);
 }
 
 function tradeError(trade) {
   if (!isObject(trade)) return 'each trade must be an object';
-  if (typeof trade.symbol !== 'string') return 'symbol must be a string';
   if (!isIsoDate(trade.date)) return 'date must be a YYYY-MM-DD date';
-  if (!SIDES.has(trade.side)) return 'side must be buy or sell';
-  return amountError(trade);
+  const type = typeOf(trade);
+  if (!type) return 'type must be buy, sell, dividend, cash_deposit or cash_withdrawal';
+  if (SYMBOL_TYPES.has(type) && typeof trade.symbol !== 'string') return 'symbol must be a string';
+  return amountError(trade, type);
 }
 
 function entryOf(trade, seq) {
+  const type = trade.type ?? trade.side;
   const decimal = (key) => (given(trade, key) ? new Dec(trade[key]) : null);
   return {
     seq,
     date: trade.date,
-    symbol: trade.symbol,
-    side: trade.side,
+    type,
+    side: type === 'buy' || type === 'sell' ? type : null,
+    symbol: given(trade, 'symbol') && trade.symbol !== '' ? trade.symbol : null,
+    currency: given(trade, 'currency') ? trade.currency : null,
     amountSgd: decimal('amountSgd'),
+    cashAmount: decimal('cashAmount'),
     shares: decimal('shares'),
     price: decimal('price'),
     fees: decimal('fees') ?? new Dec(0),
@@ -82,12 +147,18 @@ export function parseLedger(market, trades) {
   for (const [seq, trade] of trades.entries()) {
     const error = tradeError(trade);
     if (error) return failure('invalid_input', `trade ${seq + 1}: ${error}`);
-    const entry = market.securities.get(trade.symbol);
-    if (!entry) return failure('unknown_symbol', `${trade.symbol} is not in the market`, { symbol: trade.symbol });
-    if (entry.prices.dates.length === 0) {
-      return failure('no_price_data', `${trade.symbol} has no prices`, { symbol: trade.symbol });
+    const entry = entryOf(trade, seq);
+    if (SYMBOL_TYPES.has(entry.type)) {
+      const security = market.securities.get(trade.symbol);
+      if (!security) return failure('unknown_symbol', `${trade.symbol} is not in the market`, { symbol: trade.symbol });
+      if (security.prices.dates.length === 0) {
+        return failure('no_price_data', `${trade.symbol} has no prices`, { symbol: trade.symbol });
+      }
+      if (entry.currency !== null && entry.currency !== security.security.currency) {
+        return failure('invalid_input', `trade ${seq + 1}: currency must be ${security.security.currency} for ${trade.symbol}`);
+      }
     }
-    entries.push(entryOf(trade, seq));
+    entries.push(entry);
   }
   return { ok: true, entries };
 }

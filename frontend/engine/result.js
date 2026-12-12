@@ -1,7 +1,9 @@
 export const FAILURE_CODES = Object.freeze([
   'unknown_symbol', 'no_price_data', 'no_fx_data', 'insufficient_shares', 'invalid_input', 'invalid_data',
 ]);
-export const NOTE_CODES = Object.freeze(['end_adjusted', 'start_adjusted', 'fx_stale', 'trade_after_end']);
+export const NOTE_CODES = Object.freeze([
+  'end_adjusted', 'start_adjusted', 'fx_stale', 'trade_after_end', 'dividend_double_count',
+]);
 
 function withContext(base, context) {
   const out = { ...base };

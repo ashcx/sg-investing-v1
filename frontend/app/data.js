@@ -110,11 +110,15 @@ function loadSecurity(security) {
   });
 }
 
-/** Make sure the market holds these symbols and their currencies. Symbols not in the universe are skipped. */
-export async function ensureMarket(symbols) {
+/**
+ * Make sure the market holds these symbols and the given currencies (plus each security's).
+ * Symbols not in the universe are skipped.
+ */
+export async function ensureMarket(symbols, currencies = []) {
   const securities = symbols.map((s) => catalog.bySymbol.get(s)).filter(Boolean);
-  const currencies = [...new Set(securities.map((s) => s.currency))];
-  await Promise.all([...securities.map(loadSecurity), ...currencies.map(loadFx)]);
+  const wanted = [...new Set([...securities.map((s) => s.currency), ...currencies])]
+    .filter((c) => typeof c === 'string' && c !== '');
+  await Promise.all([...securities.map(loadSecurity), ...wanted.map(loadFx)]);
   return market;
 }
 

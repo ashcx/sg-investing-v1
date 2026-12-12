@@ -1,0 +1,7 @@
+S17-T3 import preview
+--- npm run lint clean
+> lint
+> eslint .
+
+--- npm run e2e (full) 51 passed; portfolio spec 11 passed incl preview-confirm-cancel and damaged preview
+--- behaviour: valid import shows preview (parsed rows via describeEntry + errors), current list unchanged until Import these entries; Cancel import leaves list and clears preview; damaged file (no valid rows) shows Line N errors, no confirm button, Dismiss keeps list

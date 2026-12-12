@@ -10,7 +10,9 @@ describe('failure codes', () => {
     assert.deepEqual([...FAILURE_CODES].sort(), [
       'insufficient_shares', 'invalid_data', 'invalid_input', 'no_fx_data', 'no_price_data', 'unknown_symbol',
     ]);
-    assert.deepEqual([...NOTE_CODES].sort(), ['end_adjusted', 'fx_stale', 'start_adjusted', 'trade_after_end']);
+    assert.deepEqual([...NOTE_CODES].sort(), [
+      'dividend_double_count', 'end_adjusted', 'fx_stale', 'start_adjusted', 'trade_after_end',
+    ]);
   });
 
   it('unknown_symbol', () => {

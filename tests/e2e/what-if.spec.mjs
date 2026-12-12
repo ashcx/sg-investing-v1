@@ -26,6 +26,7 @@ test('one-time investment shows the engine own numbers', async ({ page, app }) =
   await expect(facts).toContainText(`after ${sgd(expected.dividends.taxSgd)} tax`);
   await expect(facts).toContainText(pct(expected.maxDrawdown));
   await expect(page.locator('.notes')).toHaveCount(0);
+  await expect(page.locator('[data-view="what-if"] .how')).toContainText('No broker fees or platform charges.');
 });
 
 test('monthly investing with a starting amount matches the engine and counts every purchase', async ({ page, app }) => {

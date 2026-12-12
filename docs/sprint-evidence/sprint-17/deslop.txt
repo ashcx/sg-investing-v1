@@ -1,0 +1,38 @@
+S17 deslop + no-comments audit (AUTHOR AUDIT, labelled as such)
+
+Nested subagent spawn for the independent comment-sicko review was refused:
+"Subagent depth limit reached (1). Increase experimental.subagent_depth to allow nested subagents."
+This audit was therefore done by the sprint owner directly on the base..HEAD diff.
+It is not an independent review and is not counted as one. The coordinator gate
+(interrogate/swarm) remains the independent verdict.
+
+Method: listed every added comment in frontend/, tests/oracle/, tests/engine/
+for 757f0c72..HEAD and judged each against the repo convention (pre-existing
+/** */ docblocks on exported functions) and whether it encodes a contract the
+code does not show.
+
+Kept (encode non-obvious contracts, matching existing repo style):
+- book.js newBook dual-mode docblock; addToPool zero-currency invariant.
+- ledger.js typeOf resolution rule.
+- summary.js cashByNativeCurrency composition (pool plus position cash).
+- replay.js valueOn updated docblock (pre-existing line, extended for pool).
+- legacy-mapping.js priceFromGross 28-digit termination contract; mapLegacyRow
+  syntactic-only note; mapLegacyLedger skip-reason purpose.
+- storage.js resolveLegacySymbol Sprint 23 UUID scope limit;
+  legacyIndexedDbSource read-only/no-create safety invariant;
+  migrateLegacyLedger adapter/idempotence/return contract.
+- entry-types test catalog-seeding explanation (non-obvious test setup).
+
+Deleted as restating the code:
+- storage.js `/** The current browser list as a migration target. */` above
+  localStorageTarget (name already says it).
+
+Deslop fixes applied with the audit:
+- tests/engine/fees17.test.mjs: replaced destructure-plus-`void id` hack with a
+  clone-and-delete helper.
+- Scan for TODO/FIXME/XXX/console/debugger/filler adverbs in the diff: none in
+  code (only the TODO.md filename matched).
+- No dead code, unused exports or commented-out blocks found in the new code;
+  lint (no-unused-vars) and ruff agree.
+
+Rerun after fixes: npm run lint clean; npm test 101 pass, 0 fail.

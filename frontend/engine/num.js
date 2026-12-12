@@ -6,8 +6,13 @@ export const ONE = new Dec(1);
 
 const DECIMAL_TEXT = /^\d+(\.\d+)?$/;
 
+/** Significant digits in a decimal text; leading zeros do not count. */
+function significantDigits(text) {
+  return text.replace('.', '').replace(/^0+/, '').length;
+}
+
 export function isDecimalText(value) {
-  return typeof value === 'string' && DECIMAL_TEXT.test(value);
+  return typeof value === 'string' && DECIMAL_TEXT.test(value) && significantDigits(value) <= 28;
 }
 
 function fixed(value, places) {

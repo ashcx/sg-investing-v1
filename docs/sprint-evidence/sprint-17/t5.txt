@@ -1,0 +1,14 @@
+S17-T5 complete result labelling
+--- npm run lint clean; npm test 98 pass
+> lint
+> eslint .
+
+ℹ pass 98
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1573.014822
+--- e2e portfolio 14 passed incl labelling (desktop+360px mobile) and over-buy warning
+--- labels: Realised gain (signed SGD, from sales), Unrealised gain (signed SGD, on what you still hold; unified name unrealisedGainSgd everywhere), Dividends received (after tax and fees), Cash in <CCY> per currency, Cash total SGD; holdings column renamed Unrealised gain with data-label repeated on mobile cards
+--- graft 4 over-buy: negative cash currency warns below-zero + missing money not counted as put in; cash-funded mode warning: adding first cash entry reworks earlier buys

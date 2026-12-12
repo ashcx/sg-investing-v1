@@ -1,4 +1,5 @@
 import { evaluatePortfolio } from '../calc.js';
+import { ensureMarket, market } from '../data.js';
 import { downloadCsv, entriesFromCsv } from '../csv-io.js';
 import { describeEntry } from '../entry.js';
 import { renderEntries } from '../entries-list.js';
@@ -8,24 +9,160 @@ import { describeFailure } from '../messages.js';
 import { createEntryForm } from '../portfolio-form.js';
 import { renderPortfolio } from '../portfolio-results.js';
 import { sampleEntries } from '../sample.js';
-import { loadEntries, saveEntries } from '../storage.js';
+import {
+  legacyIndexedDbSource, loadEntries, localStorageTarget, migrateLegacyLedger, resolveLegacySymbol, saveEntries,
+} from '../storage.js';
 import { button, noteList } from '../ui.js';
+import { securityView } from '../../engine/index.js';
 
 export const title = 'My portfolio';
+
+function dividendSymbolsOf(entriesList) {
+  return [...new Set(entriesList.filter((e) => e.type === 'dividend').map((e) => e.symbol).filter(Boolean))];
+}
+
+function doubleCountLines(entriesList) {
+  return entriesList
+    .filter((entry) => entry.type === 'dividend' && entry.symbol)
+    .filter((entry) => {
+      const parsed = market.securities.get(entry.symbol);
+      if (!parsed) return false;
+      const view = securityView(parsed);
+      const day = view.dates.find((d) => d >= entry.date);
+      return day !== undefined && (view.events.get(day) ?? []).some((e) => e.type === 'dividend');
+    })
+    .map((entry) => `${describeEntry(entry)} may already be counted automatically, `
+      + 'because the price data pays a dividend on the same day.');
+}
+
+function doubleCountBlock(lines, heading) {
+  return lines.length
+    ? [h('p', null, heading), h('ul', { class: 'import-warnings' }, lines.map((line) => h('li', null, line)))]
+    : [];
+}
+
+function importPreview(result, currentCount, warnings, { onConfirm, onCancel }) {
+  const { entries: found, errors } = result;
+  const children = [
+    h('h3', null, 'Import preview'),
+    found.length
+      ? h('p', null, `These ${found.length} ${found.length === 1 ? 'entry' : 'entries'} will replace your `
+        + `current list of ${currentCount}. Nothing changes until you confirm.`)
+      : h('p', null, 'Nothing in that file can be imported. Your current list is unchanged.'),
+  ];
+  if (found.length) {
+    children.push(h('ul', { class: 'import-rows' }, found.map((entry) => h('li', null, describeEntry(entry)))));
+  }
+  if (errors.length) {
+    children.push(h('p', null, found.length ? 'These rows have problems and will be skipped:' : 'Problems in that file:'));
+    children.push(h('ul', { class: 'import-errors' }, errors.map((error) => h('li', null, error))));
+  }
+  children.push(...doubleCountBlock(warnings, 'One of these dividends may be counted twice:'));
+  children.push(h('div', { class: 'form-actions' },
+    found.length ? button('Import these entries', onConfirm, 'primary') : null,
+    button(found.length ? 'Cancel import' : 'Dismiss', onCancel, 'quiet')));
+  return h('section', { class: 'import-preview panel', 'aria-label': 'Import preview' }, children);
+}
+
+function createImportPreview(host, countEntries, commitEntries, say) {
+  let pending = null;
+  function confirmPreview() {
+    if (!pending) return;
+    const { entries: found, errors } = pending;
+    pending = null;
+    host.replaceChildren();
+    const skipped = errors.length ? ` Skipped ${errors.length} ${errors.length === 1 ? 'row' : 'rows'} with problems.` : '';
+    commitEntries(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.${skipped}`);
+  }
+  function cancelPreview() {
+    pending = null;
+    host.replaceChildren();
+    say('Import cancelled. Your list is unchanged.');
+  }
+  return {
+    show(result) {
+      pending = result.entries.length ? result : null;
+      say('');
+      host.replaceChildren(importPreview(result, countEntries(), doubleCountLines(result.entries),
+        { onConfirm: confirmPreview, onCancel: cancelPreview }));
+    },
+  };
+}
+
+function migrationReport(report) {
+  const children = [
+    h('h3', null, 'Old ledger migration'),
+    h('p', null, `Imported ${report.added.length} ${report.added.length === 1 ? 'entry' : 'entries'} from your old ledger.`
+      + (report.duplicates ? ` ${report.duplicates} were already in your list.` : '')),
+  ];
+  if (report.skipped.length) {
+    children.push(h('p', null, 'These old rows were skipped:'));
+    children.push(h('ul', { class: 'import-errors' },
+      report.skipped.map((skip) => h('li', null, `Row ${skip.row}: ${skip.reason}`))));
+  } else {
+    children.push(h('p', null, 'No old rows were skipped.'));
+  }
+  children.push(...doubleCountBlock(doubleCountLines(report.added),
+    'One of these dividends may be counted twice in your totals:'));
+  return h('section', { class: 'import-preview panel', 'aria-label': 'Old ledger migration result' }, children);
+}
+
+async function importLegacyLedger(host, { refresh, say }) {
+  let report;
+  try {
+    report = await migrateLegacyLedger({
+      source: legacyIndexedDbSource(),
+      target: localStorageTarget(),
+      resolveSymbol: resolveLegacySymbol,
+    });
+  } catch {
+    say('We could not read your old ledger in this browser.');
+    return;
+  }
+  if (!report.total) {
+    host.replaceChildren();
+    say('No old ledger found in this browser.');
+    return;
+  }
+  const dividendSymbols = dividendSymbolsOf(report.added);
+  if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
+  host.replaceChildren(migrationReport(report));
+  if (!report.saved) {
+    say('Your browser would not save the migrated entries, so your list is unchanged.');
+    return;
+  }
+  refresh();
+  say(`Imported ${report.added.length} entries from your old ledger.`);
+}
+
+function executedCashFunded(entries, result) {
+  const excluded = new Set((result.notes ?? [])
+    .filter((n) => n.code === 'trade_after_end' && !n.symbol)
+    .map((n) => n.date));
+  return entries.some((entry) => (entry.type === 'cash_deposit' || entry.type === 'cash_withdrawal')
+    && !excluded.has(entry.date));
+}
 
 export function mount(container) {
   let entries = loadEntries();
   const status = h('div', { class: 'status-line', role: 'status', hidden: true });
   const listHost = h('div');
+  const previewHost = h('div');
+  const migrationHost = h('div');
   const importInput = h('input', { type: 'file', accept: '.csv,text/csv', hidden: true });
-  const form = createEntryForm({ onSave: saveOne, onCancel: () => say('') });
+  const form = createEntryForm({
+    onSave: saveOne,
+    onCancel: () => say(''),
+    hasTradesWithoutCash: () => entries.some((e) => e.type === 'buy' || e.type === 'sell')
+      && !entries.some((e) => e.type === 'cash_deposit' || e.type === 'cash_withdrawal'),
+  });
 
   const slot = createLiveSlot({
     wait: 0,
     idle: () => (entries.length ? null : emptyState()),
     compute: () => evaluatePortfolio(entries),
     render: (result) => (result.ok
-      ? renderPortfolio(result)
+      ? renderPortfolio(result, { cashFunded: executedCashFunded(entries, result) })
       : h('div', { class: 'result' }, noteList([describeFailure(result)], () => {}))),
   });
 
@@ -60,17 +197,20 @@ export function mount(container) {
     listHost.replaceChildren(entries.length ? renderEntries(entries, {
       onEdit: (entry) => form.load(entry),
       onDelete: (entry) => commit(entries.filter((e) => e.id !== entry.id), `Deleted the ${describeEntry(entry)}.`),
-    }) : h('p', { class: 'idle' }, 'Your purchases and sales will be listed here.'));
+    }) : h('p', { class: 'idle' }, 'Your entries will be listed here.'));
     slot.run();
   }
+
+  const preview = createImportPreview(previewHost, () => entries.length, commit, say);
 
   async function importFile() {
     const [file] = importInput.files;
     importInput.value = '';
     if (!file) return;
-    const { entries: found, errors } = entriesFromCsv(await file.text());
-    if (errors.length) say(`We could not import that file. ${errors.slice(0, 3).join(' ')}`);
-    else commit(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.`);
+    const parsed = entriesFromCsv(await file.text());
+    const dividendSymbols = dividendSymbolsOf(parsed.entries);
+    if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
+    preview.show(parsed);
   }
 
   importInput.addEventListener('change', importFile);
@@ -79,12 +219,16 @@ export function mount(container) {
       h('p', { class: 'lede' }, 'Keep a list of what you have bought and sold. It is saved only in this browser.')),
     h('div', { class: 'two-col' }, h('div', { class: 'panel' }, form.el), slot.el),
     h('section', { class: 'panel', 'aria-labelledby': 'entries-heading' },
-      h('div', { class: 'toolbar' }, h('h2', { id: 'entries-heading' }, 'Your purchases and sales'),
+      h('div', { class: 'toolbar' }, h('h2', { id: 'entries-heading' }, 'Your entries'),
         h('div', { class: 'toolbar-group' },
           button('Export CSV', () => downloadCsv(entries)),
           button('Import CSV', () => importInput.click()),
+          button('Import old ledger', () => importLegacyLedger(migrationHost, {
+            refresh: () => { entries = loadEntries(); redraw(); },
+            say,
+          }), 'quiet'),
           button('Clear all', () => commit([], 'Cleared your list.'), 'quiet')), importInput),
-      status, listHost));
+      status, previewHost, migrationHost, listHost));
   redraw();
   return slot.stop;
 }

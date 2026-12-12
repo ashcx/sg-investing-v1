@@ -1,0 +1,95 @@
+Sprint 17 gate fix round 1 — before/after adversary evidence
+Base 72a9ba09. Fixes 67187d4a, b624b68c, 15e31430, 1bad9aa9, bd01cdd5,
+568232ee, 50dae1d8, 0f8e29b7 (+60936c10 test assertion, chore trim).
+Scripts: gate17B/h1_csv_entry.mjs, h2_compat_migrate_t7.mjs, h3_browser.mjs;
+gate17A2/probe2.mjs, probe4.mjs, probe5.mjs, probe6.mjs. Key lines below;
+full raw outputs were captured under /tmp/opencode/fix17/{before,after}/.
+
+== 1 currency at entry layer ==
+BEFORE:
+  ### currency mismatch buy SGD for USD AAA
+  engine(calc pass-through): FAIL invalid_input: trade 1: currency must be USD for AAA
+AFTER:
+  ### currency mismatch buy SGD for USD AAA
+  entries=[] errors=["Line 2: AAA trades in USD, so enter this amount in USD."]
+
+== 2 foreign-currency cash FX + messages ==
+BEFORE:
+  We can't turn undefined into Singapore dollars that far back, because our exchange rates start later.
+  We can't turn undefined into Singapore dollars that far back, because our exchange rates start later.
+AFTER:
+  Your portfolio is worth S$12,941 today.
+  undefined occurrences after: 0
+
+== 3 migration robustness + identity ==
+BEFORE:
+  row5: THREW TypeError: text.split is not a function or its return value is not iterable
+  MIGRATE THREW TypeError: text.split is not a function or its return value is not iterable
+  6b rows WITHOUT transaction_id (same 7 rows stripped)
+  run2: added=7 dup=0 skipped=0 totalEntries=14
+AFTER:
+  row5: {"error":"fees must be a decimal string"}
+  second run duplicates/added/skipped: 2 0 14
+  run2: added=0 dup=7 skipped=0 totalEntries=7
+
+== 4 csv parser integrity ==
+BEFORE:
+  ### duplicate header shares
+  entries=[{"id":"40a55f39-f3cc-4b6b-81b0-feb085e790f0","type":"buy","date":"2024-01-02","side":"buy","symbol":"AAA","currency":"USD","shares":"999","price":"10","fees":"1"}] errors=[]
+  ### blank lines interspersed line numbers
+  entries=[] errors=["Line 2: Enter how many shares, above zero."]
+AFTER:
+  entries=[] errors=["The first line repeats the shares column."]
+  entries=[] errors=["The first line has a column we do not know: bogus."]
+  entries=[{"id":"d9d9c159-6e5f-4bd3-ad90-b7ceda8ae5f1","type":"buy","date":"2024-01-08","side":"buy","symbol":"AAA","currency":"USD","shares":"10","price":"10","fees":"1"}] errors=["Line 3: Enter how many shares, above zero."]
+
+== 5 funding mode from executed entries only ==
+BEFORE:
+  DELTA D-A (future deposit excluded?) invested: -1300 value: -1350
+AFTER:
+  DELTA D-A (future deposit excluded?) invested: 0 value: 0
+
+== 7 manual+auto dividend double count ==
+BEFORE:
+  DOUBLE-CREDIT both-vs-auto: value delta=135 cashBy USD delta=100 div.net delta=140 div.gross delta=140
+AFTER:
+  value=3645.00 invested=2600.00 cash=1620.00 cashBy={"USD":"1200.00"} div={"grossSgd":"280.00","taxSgd":"0.00","netSgd":"280.00"} shares=100.000000 cost=1300.00 notes=[{"code":"dividend_double_count","message":"The AAA dividend on 2024-01-03 was paid automatically and also entered by hand.","symbol":"AAA","date":"2024-01-03"}]
+  value=2278.12 invested=1300.00 cash=135.00 cashBy={"USD":"100.00"} div={"grossSgd":"280.00","taxSgd":"42.00","netSgd":"238.00"} shares=105.833333 cost=1300.00 notes=[{"code":"dividend_double_count","message":"The AAA dividend on 2024-01-03 was paid automatically and also entered by hand.","symbol":"AAA","date":"2024-01-03"}]
+
+== 9 precision bound ==
+BEFORE:
+  ### HUGE shares 60 digits
+AFTER:
+  ### HUGE shares 60 digits
+  entries=[] errors=["Line 2: Enter how many shares, above zero."]
+
+== 6 mode-switch disclosure and 8 over-buy honesty (UI text, e2e-asserted) ==
+New/updated e2e: 'the first cash entry warns before saving when buys are already
+listed', 'buying beyond the recorded cash warns that the return misses that money
+in' (wording updated), 'a small cash deposit behind a big buy explains the
+negative total and the missing per-year figure'. Observed warning block (real
+browser text): 'Your cash in USD is below zero (-3,873.33 USD). You bought more
+than the cash you recorded putting in, so 3,873.33 USD of buys is not counted as
+money you put in. ... Your total is below zero for that reason... There is no
+per-year figure. ... Money in here counts only the cash you put in and took out.
+Adding a first cash entry reworks earlier buys the same way, so figures such as
+money in, your worth and the per-year figure change...' Engine totals for the
+probe5 over-buy scenarios are unchanged; only the disclosure text changed.
+
+== gates at head ==
+npm run lint -> exit 0
+npm test -> 113 pass, 0 fail
+pytest -q -> 92 passed, 1 deselected, exit 0
+ruff check . -> All checks passed; ruff format --check . -> 64 files already formatted
+npm run e2e -> 60 passed
+check-data fixture -> 10 securities, 0 failures, exit 0
+check-data real (/tmp/opencode/sg-site-check/data) -> 1158 securities, 1153 checks, 0 failures, exit 0
+
+== deslop + no-comments ==
+Author audit (labelled): nested comment-sicko spawn refused with
+"Subagent depth limit reached (1)". Added comments in 72a9ba09..HEAD: kept
+the ensureMarket docblock expansion (parameter contract) and the
+legacyContentId docblock (algorithm choice); shortened the significantDigits
+docblock to the definition and made the helper module-private; kept the oracle
+noqa BLE001 (repo precedent in provider.py). No other slop found worth
+changing: the per-row try/catch in migration is the tasked safety net.

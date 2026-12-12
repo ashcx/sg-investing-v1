@@ -1,0 +1,9 @@
+date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd
+2024-01-02,buy,buy,AAA,USD,10,10,1,,
+2024-13-01,buy,buy,AAA,USD,10,10,1,,
+2024-01-03,buy,buy,,USD,10,10,1,,
+2024-01-04,cash_deposit,,AAA,SGD,,,0,500,
+2024-01-05,cash_deposit,,,-100,,,,,
+2024-01-06,dividend,,AAA,USD,,,60,50,
+2024-01-07,sell,sell,AAA,USD,1,10,0,,100
+2024-01-08,cash_deposit,,,SGD,,,,500,
