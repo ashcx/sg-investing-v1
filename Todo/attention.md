@@ -28,3 +28,11 @@
 - All GitHub workflows are currently `disabled_manually`, and new workflow files register only once present on the default branch. Sprint 16 proves the pipeline locally in scratch clones. Re-enabling Update data and Deploy after landing on `main` is tasked in Sprint 23.
 - Legacy `main` published data ends 2026-08-31 and its update workflow is operator-only. This plan does not fix legacy freshness. It replaces it at cutover.
 - Waiting on the user: approve this plan and its permissions block, then land each verified PR bottom-up. Waiting on nobody else for planning.
+
+## UI program defaults (Sprints 25–27, 2026-12-13)
+
+- Condensed from 28 interrogate findings into three sprints: Sprint 25 visual/content hierarchy (its own sprint, per user direction), Sprint 26 interaction/a11y correctness, Sprint 27 flow polish + closeout (outline, expanded at entry).
+- Headline decomposition shape is NOT pre-decided: Sprint 25 T1 prototypes 2–3 candidates and arena (Muse Ember 1.1 free judges) picks; alternative if arena ties: value-led stack (candidate a) as the stated default.
+- Sprint 25 depends on landed Sprint 23 code, not on Sprint 24 completion: Sprint 24's agent scope landed (PR #29 merged); its human gates (usability sessions, acceptance) remain user-owned and do not block UI work.
+- Sprint 26 T5 date-input mechanism (custom segmented vs masked text) is an owner prototype call at entry, judged by the one-stop + en-SG rendering acceptance. Alternative: keep native inputs with `lang="en-SG"` only — rejected as default because it cannot fix the 4-presses-per-field cost.
+- No engine, oracle, data-pipeline, or dataset change in Sprints 25–27; presentation/interaction only. Sprint 24 human gates are rechecked at Sprint 27 closeout and reported, never simulated.
