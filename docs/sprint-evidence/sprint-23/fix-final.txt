@@ -1,0 +1,244 @@
+Final-stack gate fix round (branch redesign/sprint-23, base head 74d2badb)
+Defects: settle-time snapshot compare, transactional legacy prompt import, shared validators + dead export, blocked label wording, sprint-number comments, docs checker inventory, baseline procedure robustness.
+
+== BEFORE repros (74d2badb + new regression tests) ==
+    +   },
+    +   Object {
+    +     "amountField": "20000",
+    +     "announcer": "S$10,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$47,033 on 4 Dec 2026.",
+    +     "headline": "S$10,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$47,033 on 4 Dec 2026.",
+    +     "label": null,
+    +   },
+    + ]
+
+      48 |   console.log(`RACE_RECORDS ${JSON.stringify(records)}`);
+      49 |   const staleAsCurrent = records.filter((r) => r.headline.includes('S$10,000') && !r.label);
+    > 50 |   expect(staleAsCurrent, `old result shown as current after an edit: ${JSON.stringify(staleAsCurrent)}`).toEqual([]);
+         |                                                                                                          ^
+      51 |   const staleAsPrevious = records.filter((r) => r.headline.includes('S$10,000') && r.label?.includes('Previous result'));
+      52 |   expect(staleAsPrevious.length, 'the stale settled result must appear under the Previous label').toBeGreaterThan(0);
+      53 |   for (const record of staleAsPrevious) {
+        at /tmp/opencode/sg-redesign-s23/tests/e2e/live-slot-race.spec.mjs:50:106
+
+    Error Context: test-results/artifacts/live-slot-race-edit-during-db9c0--never-announced-as-current-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/artifacts/live-slot-race-edit-during-db9c0--never-announced-as-current-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/artifacts/live-slot-race-edit-during-db9c0--never-announced-as-current-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/live-slot-race.spec.mjs:8:1 › edit during an in-flight recompute: the settled result is previous-labelled, never announced as current 
+
+== BEFORE import-0000 ==
+        14 × locator resolved to <section aria-label="Import preview" class="import-preview panel">…</section>
+           - unexpected value "Import previewThese 1 entry will replace your current list of 1. Nothing changes until you confirm.purchase of 10 Apple Inc.Import these entriesCancel import"
+
+
+      155 |     ].join('\n')),
+      156 |   });
+    > 157 |   await expect(page.locator('.import-preview')).toContainText('Nothing in that file can be imported.');
+          |                                                 ^
+      158 |   await expect(page.locator('.import-preview')).toContainText('Enter a date, for example 2024-03-15.');
+      159 |   await expect(page.getByRole('button', { name: 'Import these entries' })).toHaveCount(0);
+      160 |   await expect(page.locator('[data-view="portfolio"] .status-line'))
+        at /tmp/opencode/sg-redesign-s23/tests/e2e/portfolio.spec.mjs:157:49
+
+    Error Context: test-results/artifacts/portfolio-import-preview-r-cea59--and-keeps-the-current-list-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/artifacts/portfolio-import-preview-r-cea59--and-keeps-the-current-list-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/artifacts/portfolio-import-preview-r-cea59--and-keeps-the-current-list-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/portfolio.spec.mjs:145:1 › import preview rejects a year-0000 date at preview time and keeps the current list 
+
+== BEFORE legacy oversell prompt ==
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('[data-view="portfolio"] .status-line') with timeout 5000ms
+      - waiting for locator('[data-view="portfolio"] .status-line')
+        14 × locator resolved to <div role="status" tabindex="-1" class="status-line">Imported 3 entries from your old ledger.</div>
+           - unexpected value "Imported 3 entries from your old ledger."
+
+
+      82 |
+      83 |   const statusLine = page.locator('[data-view="portfolio"] .status-line');
+    > 84 |   await expect(statusLine).toContainText('Import did not work');
+         |                            ^
+      85 |   expect(await statusLine.textContent()).not.toContain('Imported');
+      86 |   await expect(rows(page)).toHaveCount(0);
+      87 |   expect(await page.evaluate(() => localStorage.getItem('sg-invest.portfolio.v1'))).toBeNull();
+        at /tmp/opencode/sg-redesign-s23/tests/e2e/legacy-prompt.spec.mjs:84:28
+
+    Error Context: test-results/artifacts/legacy-prompt-a-prompt-imp-8c43d--original-list-after-reload-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/artifacts/legacy-prompt-a-prompt-imp-8c43d--original-list-after-reload-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/artifacts/legacy-prompt-a-prompt-imp-8c43d--original-list-after-reload-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/legacy-prompt.spec.mjs:65:1 › a prompt import the engine rejects persists nothing, claims no import, and leaves the original list after reload 
+
+== BEFORE blocked label ==
+        10 × locator resolved to <p role="status" class="previous-label">Previous result — the update did not work. Calcul…</p>
+           - unexpected value "Previous result — the update did not work. Calculated from S$10,000 once into iShares Core S&P 500, 1 Jan 2018 to 4 Dec 2026."
+
+
+      168 |
+      169 |   await page.getByLabel('Amount', { exact: true }).fill('0');
+    > 170 |   await expect(slotOf(page, 'what-if').locator('.previous-label')).toContainText('Previous result — inputs changed');
+          |                                                                    ^
+      171 |   await expect(slotOf(page, 'what-if').locator('.previous-label')).not.toContainText('the update did not work');
+      172 |   await expect(slotOf(page, 'what-if').locator('.idle')).toContainText('Enter an amount above zero');
+      173 |   expect(await slotOf(page, 'what-if').locator('.sr-only[role="status"]').evaluate((el) => el.textContent)).toBe('');
+        at /tmp/opencode/sg-redesign-s23/tests/e2e/accessibility.spec.mjs:170:68
+
+    Error Context: test-results/artifacts/accessibility-blocked-guid-0b9e9-headline-from-the-announcer-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/artifacts/accessibility-blocked-guid-0b9e9-headline-from-the-announcer-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/artifacts/accessibility-blocked-guid-0b9e9-headline-from-the-announcer-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/accessibility.spec.mjs:164:1 › blocked guidance clears the stale success headline from the announcer 
+
+== BEFORE docs checker ==
+FAIL unlabelled R2 instruction at docs/deployment.md:203: `frontend-engine.yml`, `static-checks.yml`, `sync-r2.yml`, `test.yml`,
+FAIL unlabelled build-data-packs at docs/deployment.md:207: `build_data_packs.py`, `prune_packs_for_pages.py`, `update_data.py`,
+FAIL unlabelled data packs path at docs/deployment.md:209: - Legacy pipeline deleted under `src/sg_investing/`: `data/packs.py` and
+RESULT: FAIL
+
+== BEFORE adversary originals ==
+Error: No tests found.
+Make sure that arguments are regular expressions matching test files.
+You may need to escape symbols like "$" or "*" and quote the arguments.
+
+
+== AFTER live-slot settle+blocked ==
+
+Running 2 tests using 2 workers
+
+  ✓  1 [chromium] › tests/e2e/accessibility.spec.mjs:164:1 › blocked guidance clears the stale success headline from the announcer (791ms)
+RACE_RECORDS [{"headline":"S$10,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$47,033 on 4 Dec 2026.","announcer":"","label":"Previous result — inputs changed, updating now. Calculated from S$10,000 once into DBS Group Holdings Ltd, 1 Jan 2018 to 4 Dec 2026.","amountField":"20000"},{"headline":"S$10,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$47,033 on 4 Dec 2026.","announcer":"","label":"Previous result — inputs changed, updating now. Calculated from S$10,000 once into DBS Group Holdings Ltd, 1 Jan 2018 to 4 Dec 2026.","amountField":"20000"},{"headline":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","announcer":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","label":null,"amountField":"20000"},{"headline":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","announcer":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","label":null,"amountField":"20000"}]
+  ✓  2 [chromium] › tests/e2e/live-slot-race.spec.mjs:8:1 › edit during an in-flight recompute: the settled result is previous-labelled, never announced as current (1.3s)
+
+  2 passed (2.2s)
+/tmp/opencode/sg-redesign-s23/frontend/app/live-slot.js
+  59:8  error  Function 'createLiveSlot' has too many lines (81). Maximum allowed is 80  max-lines-per-function
+
+✖ 1 problem (1 error, 0 warnings)
+
+eslint exit 0
+
+== AFTER shared validators ==
+ℹ tests 129
+ℹ pass 129
+ℹ fail 0
+eslint-ok
+
+== AFTER transactional legacy import ==
+ℹ tests 130
+ℹ pass 130
+ℹ fail 0
+eslint-ok
+Running 4 tests using 2 workers
+
+  ✓  1 [chromium] › tests/e2e/legacy-prompt.spec.mjs:46:1 › old ledger migration status line singularizes exactly one imported entry (521ms)
+  ✓  2 [chromium] › tests/e2e/legacy-prompt.spec.mjs:9:1 › first visit offers the old ledger once, UUID rows resolve to the direct-ticker totals and skips carry reasons (949ms)
+  ✓  3 [chromium] › tests/e2e/legacy-prompt.spec.mjs:65:1 › a prompt import the engine rejects persists nothing, claims no import, and leaves the original list after reload (831ms)
+  ✓  4 [chromium] › tests/e2e/legacy-prompt.spec.mjs:95:1 › declining the first-visit offer is remembered and leaves the old ledger untouched (532ms)
+
+  4 passed (2.4s)
+
+== AFTER docs inventory reword ==
+RESULT: PASS
+
+== doctor dead-port bounded (after) ==
+FAIL page: http://127.0.0.1:9/sg-investing-v1/ returned 000 or wrong title
+FAIL status: data/status.json status 000, last_price_date 'unknown', published securities 'unknown', generated_at 'missing'
+FAIL universe: status 000, securities unknown
+doctor exit=0 elapsed=9s
+
+== checker mutation spot-check ==
+FAIL unlabelled R2 instruction at docs/deployment.md:202: - Workflows: `data-packs.yml`, `deploy-tier1.yml`, `frontend-engine.yml`, `static-checks.yml`, `sync-r2.yml`, `test.yml`, and `update-incremental.yml`. The legacy `update-data.yml` is replaced by the redesign weekday workflow of the same file name.
+RESULT: FAIL
+-- restored pristine --
+RESULT: PASS
+== AFTER adversary-pattern reruns (in-repo regressions) ==
+
+  ✓  2 [chromium] › tests/e2e/legacy-prompt.spec.mjs:65:1 › a prompt import the engine rejects persists nothing, claims no import, and leaves the original list after reload (739ms)
+  ✓  1 [chromium] › tests/e2e/accessibility.spec.mjs:164:1 › blocked guidance clears the stale success headline from the announcer (894ms)
+  ✓  4 [chromium] › tests/e2e/portfolio.spec.mjs:145:1 › import preview rejects a year-0000 date at preview time and keeps the current list (495ms)
+RACE_RECORDS [{"headline":"S$10,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$47,033 on 4 Dec 2026.","announcer":"","label":"Previous result — inputs changed, updating now. Calculated from S$10,000 once into DBS Group Holdings Ltd, 1 Jan 2018 to 4 Dec 2026.","amountField":"20000"},{"headline":"S$10,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$47,033 on 4 Dec 2026.","announcer":"","label":"Previous result — inputs changed, updating now. Calculated from S$10,000 once into DBS Group Holdings Ltd, 1 Jan 2018 to 4 Dec 2026.","amountField":"20000"},{"headline":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","announcer":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","label":null,"amountField":"20000"},{"headline":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","announcer":"S$20,000 put into DBS Group Holdings Ltd in Jan 2018 would be worth S$94,067 on 4 Dec 2026.","label":null,"amountField":"20000"}]
+  ✓  3 [chromium] › tests/e2e/live-slot-race.spec.mjs:8:1 › edit during an in-flight recompute: the settled result is previous-labelled, never announced as current (1.2s)
+
+  4 passed (2.3m)
+note: doctor dead-port exit captured separately
+Correction: doctor dead-port true exit=1 (pipe to tail had masked it), elapsed 9s, named FAILs.
+
+== FULL GATES (after) ==
+-- npm run lint
+> lint
+> eslint .
+
+lint exit=0
+-- npm test
+ℹ tests 130
+ℹ pass 130
+ℹ fail 0
+-- pytest
+........................................................................ [ 72%]
+...........................                                              [100%]
+-- ruff check
+All checks passed!
+-- ruff format --check
+87 files already formatted
+-- npm run e2e
+  ✓  167 [chromium] › tests/e2e/what-if.spec.mjs:64:1 › inputs that cannot run keep the previous result labelled beside the guidance, and recovery clears it (1.4s)
+  ✓  169 [chromium] › tests/e2e/what-if.spec.mjs:95:1 › a failed price download shows Retry, and Retry recovers (968ms)
+  ✓  170 [chromium] › tests/e2e/what-if.spec.mjs:112:1 › a damaged price file is explained like a failed download, with no console noise (845ms)
+  ✓  171 [chromium] › tests/e2e/what-if.spec.mjs:120:1 › the whole site explains itself when the investment list cannot be loaded (563ms)
+
+  171 passed (2.2m)
+-- fixture check-data
+> node tools/check-data.mjs tests/fixtures/dataset
+
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+-- real check-data (build from /tmp/opencode/sg-site-fix1/data)
+             ~~~~~^^^
+IndexError: list index out of range
+  ZKX.SI: missing prices file
+  ZQM.SI: missing prices file
+  ZTS: missing prices file
+note: build-site --data /tmp/opencode/sg-site-fix1/data fails IndexError in concat_years (site.py:29): that tree is the flat serving layout (prices/<symbol>.csv), build-site expects canonical prices/<symbol>/*.csv. No src/ changes in this round (diff stat empty). Running real check-data both ways:
+-- check-data directly on sg-site-fix1/data
+
+check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+-- build from canonical clone /tmp/opencode/s23-data-real then check-data
+
+check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+pytest summary: 
+pytest: exit 0, 99 tests (junit tests=99; -q summary line not emitted in this env, dot count 99).
+Gates summary: lint 0; npm test 130 pass; pytest 99 pass exit0; ruff check clean; ruff format 87 files clean; e2e 171 pass; fixture check-data 10 securities 0 failures; real check-data 1156 securities 1156 checks 0 failures (both sg-site-fix1/data direct and canonical-clone build).
+
+== deslop + no-comments author audit (final-stack round, labelled; nested spawn refused: subagent depth limit 1) ==
+Scope: git diff 74d2badb..HEAD (frontend comment/doc lines reviewed line by line).
+Findings accepted as-is: exported-function doc contracts in storage.js (plan/commit return shapes and the evaluate-before-commit caller rule) and the reworded alias notes in ledger.js/book.js/entry.js. These state boundary contracts in the files' existing doc style; none narrates sprint history after the scrub and none restates an implementation detail a reader cannot see from the signature plus return shape.
+Deleted: no comments. Deslop: no edits resulted; lint (complexity, max-lines, max-len, unused) is clean on the diff and no workaround/flag plumbing was added (the legacy gate is a plan/commit split, not a boolean flag through migrateLegacyLedger).

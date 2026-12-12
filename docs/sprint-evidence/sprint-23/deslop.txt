@@ -13,3 +13,6 @@ Comments reviewed, kept with reasons:
 No comments deleted. No suppressions added.
 
 Reruns after cleanup: npm run lint exit 0; node --test tests/engine/legacy-catalog.test.mjs 3 pass. Full gates recorded in checks.txt.
+
+## Final-stack gate fix round (author audit, nested spawn refused)
+Deslop and no-comments ran as a labelled author audit on diff 74d2badb..HEAD: no comments deleted, no slop edits. Retained doc comments are exported-function boundary contracts in storage.js and the reworded alias notes. Full record: fix-final.txt.
