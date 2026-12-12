@@ -1,0 +1,678 @@
+S22 exit checks
+run date (UTC): 2026-12-11T16:59:29Z
+head: f1b22ebdcc070f0fdbae994b23ada6df615ae160
+
+=== npm run lint
+
+> lint
+> eslint .
+
+EXIT:0
+
+=== npm test
+
+> test
+> node --test --test-reporter=spec "tests/engine/**/*.test.mjs"
+
+▶ adjustedCloseReturn
+  ✔ is the plain price return when nothing happens (1.953572ms)
+  ✔ compares a split-day close with the prior close on the new share basis (0.40882ms)
+  ✔ handles a reverse split (0.263729ms)
+  ✔ counts a dividend as reinvested at the prior close less the dividend (0.374944ms)
+  ✔ handles a split and a dividend on the same day (0.360318ms)
+  ✔ ignores events on the first day of the window (0.196517ms)
+  ✔ applies an event dated on a non-trading day on the next trading day (0.267056ms)
+  ✔ uses the first trading day on or after from and the last on or before to (0.238972ms)
+  ✔ fails with a typed code (0.409894ms)
+✔ adjustedCloseReturn (5.485165ms)
+▶ check-data
+  ✔ passes the synthetic dataset (119.91551ms)
+  ✔ fails on a missing split, a wrong provider return and a price gap (117.120296ms)
+  ✔ fails on a split the prices do not show and on a check outside the published window (119.47867ms)
+  ✔ passes a check over a covered sub-window when the provider return matches the engine (176.674346ms)
+  ✔ fails on a security with fewer than 20 trading days (147.632609ms)
+  ✔ fails on a garbage status date, a count mismatch and a missing generated_at (453.934626ms)
+  ✔ fails on missing and out-of-range withholding (209.212312ms)
+  ✔ fails when distribution disagrees with the stored dividend events (176.65887ms)
+  ✔ fails cleanly on malformed JSON, an empty universe and a missing file (91.267825ms)
+  ✔ fails on an isolated price spike in published prices (82.131346ms)
+  ✔ accepts a large move that no split explains (79.838391ms)
+✔ check-data (1778.949937ms)
+▶ failure codes
+  ✔ publishes exactly the documented codes (0.889884ms)
+  ✔ unknown_symbol (1.257938ms)
+  ✔ no_price_data for a security without prices (0.241952ms)
+  ✔ no_fx_data when the currency has no series (0.710918ms)
+  ✔ insufficient_shares on a first sell (0.536569ms)
+  ✔ invalid_input for malformed options and trades (1.71377ms)
+  ✔ reports invalid_input before unknown_symbol in ledger order (0.404018ms)
+  ✔ invalid_data for malformed files (0.742397ms)
+  ✔ invalid_data for a security with missing or out-of-range withholding (0.258506ms)
+  ✔ isin is optional but must have valid shape and check digit when present (0.501466ms)
+✔ failure codes (8.173903ms)
+▶ note codes
+  ✔ end_adjusted, trade_after_end and fx_stale carry their context and sort by date (2.249479ms)
+  ✔ lists a repeated note once (0.405955ms)
+  ✔ start_adjusted moves a plan to the first priced day (0.584544ms)
+✔ note codes (3.345669ms)
+▶ frozen v1 buy and sale entries survive checkEntry
+  ✔ keeps every old field value and gains only the canonical type (1.38372ms)
+  ✔ keeps a sale with empty price and fees exactly as stored (0.199659ms)
+  ✔ explains a bad purchase in the same plain words (0.119408ms)
+✔ frozen v1 buy and sale entries survive checkEntry (2.276893ms)
+▶ new entry shapes
+  ✔ accepts a dividend with a total cashAmount (1.29081ms)
+  ✔ accepts a cash deposit without a symbol (0.245029ms)
+  ✔ refuses a symbol, shares, price or fees on a cash movement (0.13411ms)
+✔ new entry shapes (1.796673ms)
+▶ explicit fees
+  ✔ survive a CSV round trip on buys, sells, dividends and gross buys (3.476285ms)
+  ✔ affect cost, cash and dividends exactly as the hand totals say (4.781604ms)
+  ✔ buy fees raise trade-funded invested by fees at trade-date FX (1.483284ms)
+✔ explicit fees (10.501875ms)
+▶ sprint 17 legacy-style sequence
+  ✔ replays buy, dividend, deposits, partial sell and withdrawal to the hand totals (4.841247ms)
+  ✔ replays a cash-only ledger with negative currency cash (1.517301ms)
+  ✔ keeps side-only buy/sell ledgers identical to type-ful ones (0.952857ms)
+  ✔ keeps gross cashAmount exact on a buy and sell where price division would not terminate (0.487248ms)
+  ✔ ignores cash rows dated after the end when choosing the funding mode (0.827469ms)
+  ✔ flags a hand-added dividend that the price data also pays automatically (1.232441ms)
+  ✔ rejects decimal inputs with more than 28 significant digits (1.070946ms)
+  ✔ rejects cross-type field mixes and currency mismatches (0.344346ms)
+✔ sprint 17 legacy-style sequence (12.110929ms)
+▶ sprint 17 entry and csv
+  ✔ accepts pre-Sprint-17 stored buy/sell rows and gains a type (0.291206ms)
+  ✔ accepts a gross cashAmount buy entry for migrated non-terminating prices (1.396011ms)
+  ✔ accepts a symbol-less cash deposit (0.149921ms)
+  ✔ rejects a stated currency that is not the investment currency, in form and csv alike (0.647102ms)
+  ✔ reports every damaged import line and keeps the valid rows (0.951026ms)
+  ✔ names the failing currency in a missing-rate failure, never undefined (0.313507ms)
+  ✔ rejects duplicate and unknown columns, naming the column (0.148375ms)
+  ✔ flags rows whose cells do not match the header count (0.18296ms)
+  ✔ numbers errors by true physical line, counting blank lines (0.877429ms)
+  ✔ still reads the old six-column csv header (0.219314ms)
+✔ sprint 17 entry and csv (5.467791ms)
+▶ legacy mapping table
+  ✔ maps the seeded legacy fixture to the expected redesign trades (3.990808ms)
+  ✔ reports a reason for every row it cannot map (0.327344ms)
+  ✔ turns numeric fees and quantities into skip reasons, never throws (0.327508ms)
+  ✔ gives id-less rows a deterministic content-hash id (0.322517ms)
+  ✔ keeps gross cashAmount where the derived price would not terminate (0.141401ms)
+✔ legacy mapping table (5.95322ms)
+▶ legacy migration with injected adapters
+  ✔ imports every seeded legacy type, leaves the source untouched, and replays to the golden totals (6.074807ms)
+  ✔ is idempotent: a second run adds nothing (1.133839ms)
+  ✔ reports every skipped row with its reason, including rows the entry check rejects (0.612441ms)
+  ✔ is idempotent on the real legacy ROW_FIELDS shape (no transaction_id), run twice (0.883057ms)
+  ✔ one bad row (numeric fees) never aborts the batch (2.634588ms)
+  ✔ reports when the target will not save (1.917734ms)
+✔ legacy migration with injected adapters (14.033011ms)
+▶ result output
+  ✔ maxDrawdown is the largest fall of value/invested from its peak (3.440653ms)
+  ✔ maxDrawdown is 0 when the level never falls (0.538127ms)
+  ✔ annualReturn is the XIRR of buys and the final value (0.481557ms)
+  ✔ annualReturn is null when the valuation date is the first trade day (0.254933ms)
+  ✔ two buys a year apart solve the XIRR equation (0.463534ms)
+  ✔ derives the displayed differences from rounded figures (0.323354ms)
+  ✔ has the documented shape (0.725434ms)
+✔ result output (7.075991ms)
+✔ simulates 25 years of daily data for one security well under half a second (808.951331ms)
+▶ plan expansion
+  ✔ buys the recurring amount on start and on the first day of each later month, plus initialSgd on start (1.988253ms)
+  ✔ makes one buy of initialSgd without recurring (0.15119ms)
+  ✔ uses calendar quarters and years (0.246024ms)
+  ✔ makes 12 buys for a monthly plan from January to December (5.106898ms)
+  ✔ starts at the first day with both a price and an FX rate (0.79186ms)
+  ✔ fails with no_price_data or no_fx_data when no eligible day precedes the end (0.317661ms)
+  ✔ rejects malformed plans with invalid_input and unknown symbols with unknown_symbol (0.292113ms)
+✔ plan expansion (9.64084ms)
+▶ properties
+  ✔ a split never changes value (77.422912ms)
+  ✔ without dividends, value = shares x close x FX (101.343814ms)
+  ✔ a recurring plan over N periods invests N x amount (115.477516ms)
+  ✔ one buy has an annual return equal to its compound annual growth rate (291.633508ms)
+  ✔ with a flat price, reinvesting one dividend equals keeping it as cash, and more dividends favour reinvesting (159.408786ms)
+  ✔ holds its invariants and is deterministic on generated ledgers over the synthetic dataset (389.167722ms)
+✔ properties (1135.248843ms)
+▶ rule 1: trading days
+  ✔ executes a trade dated on a non-trading day on the next trading day (2.880777ms)
+  ✔ drops a trade that resolves past the valuation date with trade_after_end (1.176067ms)
+  ✔ fails with no_price_data when every trade is dropped (0.26718ms)
+  ✔ runs same-day trades by their own date, then ledger order (0.628478ms)
+✔ rule 1: trading days (5.591667ms)
+▶ rule 2: FX
+  ✔ uses the latest rate on or before the trade day (0.823214ms)
+  ✔ fails with no_fx_data when no rate precedes the trade (0.299683ms)
+  ✔ notes fx_stale once, on the first day a rate older than 7 days is used (0.574396ms)
+  ✔ values SGD securities at exactly 1 without an FX file (0.426286ms)
+✔ rule 2: FX (2.324749ms)
+▶ rule 3: daily order
+  ✔ applies a split, then the dividend, then the day's trades (0.642723ms)
+  ✔ applies an event dated on a non-trading day on the next trading day (0.481299ms)
+  ✔ ignores events while no shares are held (0.300905ms)
+✔ rule 3: daily order (1.593635ms)
+▶ rule 4: dividends
+  ✔ withholds tax and reinvests the net at the close (0.288327ms)
+  ✔ keeps the net as native cash when not reinvesting (0.199267ms)
+  ✔ skips the tax when applyWithholding is false (0.295284ms)
+✔ rule 4: dividends (0.854804ms)
+▶ rule 5: buys
+  ✔ invests exactly amountSgd and buys amountSgd / FX / close shares (0.292714ms)
+  ✔ costs shares x price + fees at the day's rate (0.233155ms)
+✔ rule 5: buys (0.646137ms)
+▶ rule 6: sells
+  ✔ moves proceeds to cash, removes average cost and realises the gain (0.382684ms)
+  ✔ removes the whole cost basis when the sale empties the position (1.547866ms)
+  ✔ fails with insufficient_shares when selling more than held (0.296625ms)
+✔ rule 6: sells (2.332061ms)
+▶ rule 7: valuation
+  ✔ values on the last trading day on or before the end and notes end_adjusted (0.387609ms)
+✔ rule 7: valuation (0.437346ms)
+▶ rule 8: multiple securities
+  ✔ values the union calendar, carrying each last close forward (0.35124ms)
+✔ rule 8: multiple securities (0.39948ms)
+▶ rule 9: arithmetic
+  ✔ rounds half to even (0.304973ms)
+  ✔ keeps 28 significant digits and prints a rounded zero without a sign (1.513429ms)
+✔ rule 9: arithmetic (1.90905ms)
+▶ withholdingText
+  ✔ renders valid rates as before, including 0.15 (1.635446ms)
+  ✔ always includes the unknown-source sentence for GB listings at any valid rate (0.210741ms)
+  ✔ asserts no rate for missing, non-numeric, negative or over-1 withholding in any country (0.886309ms)
+✔ withholdingText (3.69696ms)
+▶ payout wording
+  ✔ softens preview claims to listed-as wording without loaded evidence (0.30486ms)
+  ✔ derives claims from loaded dividend evidence when given (0.301653ms)
+✔ payout wording (0.918952ms)
+▶ catalogWithholdingText
+  ✔ derives About sentences from catalog entries via withholdingText (0.501148ms)
+  ✔ follows mutated rates instead of a hardcoded rate (0.427466ms)
+  ✔ states the basis generically without inventing numbers when no catalog is available (0.299711ms)
+✔ catalogWithholdingText (1.584147ms)
+ℹ tests 123
+ℹ suites 26
+ℹ pass 123
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1847.869194
+EXIT:0
+
+=== .venv/bin/python -m pytest -q
+........................................................................ [ 72%]
+...........................                                              [100%]
+EXIT:0
+
+=== .venv/bin/ruff check .
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:21:1
+   |
+19 | fail = 0
+20 |
+21 | print("== legacy string scan (lines must carry an explicit legacy label) ==")
+   | ^^^^^
+22 | for rel in DOCS[:3]:
+23 |     for i, line in enumerate((ROOT / rel).read_text().splitlines(), 1):
+   |
+help: Remove `print`
+   |
+20 |
+   - print("== legacy string scan (lines must carry an explicit legacy label) ==")
+21 | for rel in DOCS[:3]:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:26:17
+   |
+24 |         for pat in LEGACY:
+25 |             if pat in line and "legacy" not in line.lower():
+26 |                 print(f"FAIL unlabelled {pat} at {rel}:{i}: {line.strip()}")
+   |                 ^^^^^
+27 |                 fail = 1
+28 | print("legacy scan done")
+   |
+help: Remove `print`
+   |
+25 |             if pat in line and "legacy" not in line.lower():
+   -                 print(f"FAIL unlabelled {pat} at {rel}:{i}: {line.strip()}")
+26 |                 fail = 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:28:1
+   |
+26 |                 print(f"FAIL unlabelled {pat} at {rel}:{i}: {line.strip()}")
+27 |                 fail = 1
+28 | print("legacy scan done")
+   | ^^^^^
+29 |
+30 | print("== relative link resolution ==")
+   |
+help: Remove `print`
+   |
+27 |                 fail = 1
+   - print("legacy scan done")
+28 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:30:1
+   |
+28 | print("legacy scan done")
+29 |
+30 | print("== relative link resolution ==")
+   | ^^^^^
+31 | link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+32 | for rel in DOCS:
+   |
+help: Remove `print`
+   |
+29 |
+   - print("== relative link resolution ==")
+30 | link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:40:13
+   |
+38 |         dest = (ROOT / rel).parent / path_part if path_part else ROOT / rel
+39 |         if not dest.resolve().exists():
+40 |             print(f"FAIL missing link target {target} in {rel}")
+   |             ^^^^^
+41 |             fail = 1
+42 |             continue
+   |
+help: Remove `print`
+   |
+39 |         if not dest.resolve().exists():
+   -             print(f"FAIL missing link target {target} in {rel}")
+40 |             fail = 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:47:17
+   |
+45 |             slugs = {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in heads}
+46 |             if anchor not in slugs:
+47 |                 print(f"FAIL missing anchor {target} in {rel}")
+   |                 ^^^^^
+48 |                 fail = 1
+49 | print("link scan done")
+   |
+help: Remove `print`
+   |
+46 |             if anchor not in slugs:
+   -                 print(f"FAIL missing anchor {target} in {rel}")
+47 |                 fail = 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:49:1
+   |
+47 |                 print(f"FAIL missing anchor {target} in {rel}")
+48 |                 fail = 1
+49 | print("link scan done")
+   | ^^^^^
+50 |
+51 | print("== npm scripts referenced ==")
+   |
+help: Remove `print`
+   |
+48 |                 fail = 1
+   - print("link scan done")
+49 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:51:1
+   |
+49 | print("link scan done")
+50 |
+51 | print("== npm scripts referenced ==")
+   | ^^^^^
+52 | pkg = json.loads((ROOT / "package.json").read_text())
+53 | for rel in DOCS:
+   |
+help: Remove `print`
+   |
+50 |
+   - print("== npm scripts referenced ==")
+51 | pkg = json.loads((ROOT / "package.json").read_text())
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:56:9
+   |
+54 |     for name in re.findall(r"npm run ([a-z0-9-]+)", (ROOT / rel).read_text()):
+55 |         ok = name in pkg["scripts"]
+56 |         print(f"{'ok' if ok else 'FAIL'} npm run {name} referenced in {rel}")
+   |         ^^^^^
+57 |         fail |= 0 if ok else 1
+   |
+help: Remove `print`
+   |
+55 |         ok = name in pkg["scripts"]
+   -         print(f"{'ok' if ok else 'FAIL'} npm run {name} referenced in {rel}")
+56 |         fail |= 0 if ok else 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:59:1
+   |
+57 |         fail |= 0 if ok else 1
+58 |
+59 | print("== sg_investing subcommands referenced ==")
+   | ^^^^^
+60 | cli_src = (ROOT / "src/sg_investing/cli.py").read_text()
+61 | for sub in ["bootstrap", "update", "exclude", "build-site", "fixture"]:
+   |
+help: Remove `print`
+   |
+58 |
+   - print("== sg_investing subcommands referenced ==")
+59 | cli_src = (ROOT / "src/sg_investing/cli.py").read_text()
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:63:5
+   |
+61 | for sub in ["bootstrap", "update", "exclude", "build-site", "fixture"]:
+62 |     ok = f'"{sub}"' in cli_src or f"'{sub}'" in cli_src
+63 |     print(f"{'ok' if ok else 'FAIL'} sg_investing {sub} in cli.py")
+   |     ^^^^^
+64 |     fail |= 0 if ok else 1
+   |
+help: Remove `print`
+   |
+62 |     ok = f'"{sub}"' in cli_src or f"'{sub}'" in cli_src
+   -     print(f"{'ok' if ok else 'FAIL'} sg_investing {sub} in cli.py")
+63 |     fail |= 0 if ok else 1
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:66:1
+   |
+64 |     fail |= 0 if ok else 1
+65 |
+66 | print("== fenced command blocks (inventory for status mapping) ==")
+   | ^^^^^
+67 | for rel in DOCS:
+68 |     blocks = re.findall(r"```bash\n(.*?)```", (ROOT / rel).read_text(), re.S)
+   |
+help: Remove `print`
+   |
+65 |
+   - print("== fenced command blocks (inventory for status mapping) ==")
+66 | for rel in DOCS:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:72:17
+   |
+70 |         for cmd in block.strip().splitlines():
+71 |             if cmd.strip() and not cmd.strip().startswith("#"):
+72 |                 print(f"{rel} block{n}: {cmd.strip()}")
+   |                 ^^^^^
+73 |
+74 | print("RESULT:", "FAIL" if fail else "PASS")
+   |
+help: Remove `print`
+   |
+71 |             if cmd.strip() and not cmd.strip().startswith("#"):
+   -                 print(f"{rel} block{n}: {cmd.strip()}")
+72 +                 pass
+73 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+T201 `print` found
+  --> docs/sprint-evidence/sprint-22/check_docs.py:74:1
+   |
+72 |                 print(f"{rel} block{n}: {cmd.strip()}")
+73 |
+74 | print("RESULT:", "FAIL" if fail else "PASS")
+   | ^^^^^
+75 | sys.exit(fail)
+   |
+help: Remove `print`
+   |
+73 |
+   - print("RESULT:", "FAIL" if fail else "PASS")
+74 | sys.exit(fail)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 14 errors.
+14 unsafe fixes available with `--fix --unsafe-fixes`.
+EXIT:1
+
+=== .venv/bin/ruff format --check .
+unformatted: File would be reformatted
+  --> docs/sprint-evidence/sprint-22/check_docs.py:10:1
+   |
+9  | """
+10 +
+11 | import json
+   |
+
+1 file would be reformatted, 81 files already formatted
+EXIT:1
+
+=== npm run e2e
+
+> e2e
+> playwright test
+
+
+Running 165 tests using 2 workers
+
+  ✓    1 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, phone320) has no serious accessibility problems (1.0s)
+  ✓    2 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, phone320) has no serious accessibility problems (1.4s)
+  ✓    4 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, phone320) has no serious accessibility problems (916ms)
+  ✓    3 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, phone320) has no serious accessibility problems (1.5s)
+  ✓    5 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, phone320) has no serious accessibility problems (797ms)
+  ✓    6 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, phone320) has no serious accessibility problems (1.0s)
+  ✓    7 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, phone320) has no serious accessibility problems (718ms)
+  ✓    9 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, phone390) has no serious accessibility problems (824ms)
+  ✓    8 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, phone390) has no serious accessibility problems (1.2s)
+  ✓   11 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, phone390) has no serious accessibility problems (978ms)
+  ✓   10 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, phone390) has no serious accessibility problems (1.5s)
+  ✓   12 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, phone390) has no serious accessibility problems (776ms)
+  ✓   14 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, phone390) has no serious accessibility problems (675ms)
+  ✓   13 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, phone390) has no serious accessibility problems (963ms)
+  ✓   16 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, tablet) has no serious accessibility problems (955ms)
+  ✓   15 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, tablet) has no serious accessibility problems (1.3s)
+  ✓   18 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, tablet) has no serious accessibility problems (888ms)
+  ✓   17 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, tablet) has no serious accessibility problems (1.4s)
+  ✓   19 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, tablet) has no serious accessibility problems (767ms)
+  ✓   20 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, tablet) has no serious accessibility problems (967ms)
+  ✓   21 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, tablet) has no serious accessibility problems (725ms)
+  ✓   23 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, desktop) has no serious accessibility problems (836ms)
+  ✓   22 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, desktop) has no serious accessibility problems (1.2s)
+  ✓   25 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, desktop) has no serious accessibility problems (1.1s)
+  ✓   24 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, desktop) has no serious accessibility problems (1.6s)
+  ✓   26 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, desktop) has no serious accessibility problems (799ms)
+  ✓   28 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, desktop) has no serious accessibility problems (682ms)
+  ✓   27 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, desktop) has no serious accessibility problems (1.0s)
+  ✓   30 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (result, wide) has no serious accessibility problems (954ms)
+  ✓   29 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › what-if (empty, wide) has no serious accessibility problems (1.4s)
+  ✓   32 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (result, wide) has no serious accessibility problems (901ms)
+  ✓   31 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › compare (empty, wide) has no serious accessibility problems (1.5s)
+  ✓   33 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (empty, wide) has no serious accessibility problems (831ms)
+  ✓   34 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › portfolio (result, wide) has no serious accessibility problems (1.0s)
+  ✓   35 [chromium] › tests/e2e/accessibility.spec.mjs:11:7 › about (result, wide) has no serious accessibility problems (740ms)
+  ✓   36 [chromium] › tests/e2e/accessibility.spec.mjs:20:1 › the open search dropdown has no serious accessibility problems (1.0s)
+  ✓   37 [chromium] › tests/e2e/accessibility.spec.mjs:29:1 › the no-match search state has no serious accessibility problems (984ms)
+  ✓   38 [chromium] › tests/e2e/accessibility.spec.mjs:41:1 › pending retention stays legible, is announced as previous, and is axe-clean at phone width (1.2s)
+  ✓   39 [chromium] › tests/e2e/accessibility.spec.mjs:69:1 › a failed recompute beside the retained result is axe-clean and announced as an alert (1.1s)
+  ✓   41 [chromium] › tests/e2e/accessibility.spec.mjs:149:1 › a failed recompute clears the stale success headline from the announcer (467ms)
+  ✓   42 [chromium] › tests/e2e/accessibility.spec.mjs:164:1 › blocked guidance clears the stale success headline from the announcer (555ms)
+  ✓   43 [chromium] › tests/e2e/accessibility.spec.mjs:175:1 › the import preview is axe-clean and announced through the status line (658ms)
+  ✓   44 [chromium] › tests/e2e/accessibility.spec.mjs:189:1 › import preview Cancel and Confirm restore focus to the status line (1.3s)
+  ✓   40 [chromium] › tests/e2e/accessibility.spec.mjs:86:1 › consecutive pending runs do not re-announce the retained result or leave a stale headline (3.7s)
+  ✓   45 [chromium] › tests/e2e/accessibility.spec.mjs:225:1 › the portfolio status line never shows a literal null (592ms)
+  ✓   46 [chromium] › tests/e2e/accessibility.spec.mjs:249:1 › blocked what-if guidance is itself the live status (967ms)
+  ✓   48 [chromium] › tests/e2e/accessibility.spec.mjs:281:1 › reduced motion stops the loading pulse and slot transition (623ms)
+  ✓   47 [chromium] › tests/e2e/accessibility.spec.mjs:257:1 › every visible control on each view has an accessible name at phone width (2.3s)
+  ✓   49 [chromium] › tests/e2e/accessibility.spec.mjs:307:1 › the page has one main heading per view and a labelled main landmark (1.1s)
+  ✓   51 [chromium] › tests/e2e/chart-data.spec.mjs:36:1 › the chart data table opens from the keyboard alone (1.3s)
+  ✓   52 [chromium] › tests/e2e/chart-data.spec.mjs:46:1 › Escape collapses the chart data table from the toggle and from the table region (2.2s)
+  ✓   50 [chromium] › tests/e2e/chart-data.spec.mjs:6:1 › the what-if chart data table carries the same values as the chart and headline (21.9s)
+  ✓   54 [chromium] › tests/e2e/compare.spec.mjs:17:1 › investments with different start dates are compared from the latest common start (1.3s)
+  ✓   55 [chromium] › tests/e2e/compare.spec.mjs:34:1 › when every investment already has data for the dates, no start sentence appears (1.0s)
+  ✓   53 [chromium] › tests/e2e/chart-data.spec.mjs:75:1 › compare chart data table lists every compared series (20.7s)
+  ✓   57 [chromium] › tests/e2e/compare.spec.mjs:61:1 › one investment that fails to load shows an unavailable card with the reason and the rest still compare (1.3s)
+  ✓   56 [chromium] › tests/e2e/compare.spec.mjs:44:1 › up to four investments can be added, and removing one down to a single one asks for another (2.0s)
+  ✓   59 [chromium] › tests/e2e/discovery.spec.mjs:6:1 › a full ISIN finds its security and shows the ISIN on the result (734ms)
+  ✓   58 [chromium] › tests/e2e/compare.spec.mjs:80:1 › an investment with no prices for the dates is explained and can be removed, the rest still compare (1.3s)
+  ✓   60 [chromium] › tests/e2e/discovery.spec.mjs:13:1 › a full ISIN can be chosen from the keyboard (846ms)
+  ✓   61 [chromium] › tests/e2e/discovery.spec.mjs:23:1 › name fragments, symbol fragments and ISIN prefixes all find securities (819ms)
+  ✓   62 [chromium] › tests/e2e/discovery.spec.mjs:33:1 › a no-match search explains the ISIN limit and restores popular picks on reset (830ms)
+  ✓   63 [chromium] › tests/e2e/discovery.spec.mjs:43:1 › a security without an ISIN is still found by name (850ms)
+  ✓   64 [chromium] › tests/e2e/discovery.spec.mjs:50:1 › the preview shows coverage, check status, withholding and payout before selection (836ms)
+  ✓   65 [chromium] › tests/e2e/discovery.spec.mjs:62:1 › the preview states plainly when an investment has no ISIN on file (891ms)
+  ✓   66 [chromium] › tests/e2e/discovery.spec.mjs:75:1 › the preview shows the check window when serving data carries a check (945ms)
+  ✓   67 [chromium] › tests/e2e/discovery.spec.mjs:94:1 › the preview hides after a selection is made (1.0s)
+  ✓   69 [chromium] › tests/e2e/hybrid.spec.mjs:35:1 › an edit during a pending fetch does not rewrite the inputs its result was calculated from (1.0s)
+  ✓   70 [chromium] › tests/e2e/hybrid.spec.mjs:63:1 › what-if keeps the previous result beside a failed load, and Retry replaces it (623ms)
+  ✓   68 [chromium] › tests/e2e/hybrid.spec.mjs:16:1 › what-if keeps the previous result labelled while a recalculation is pending, then clears the label (4.4s)
+  ✓   72 [chromium] › tests/e2e/hybrid.spec.mjs:99:1 › what-if sends a mid-month exact start to the engine and shows that day (638ms)
+  ✓   73 [chromium] › tests/e2e/hybrid.spec.mjs:112:1 › compare sends a mid-month exact start to the engine for every row (597ms)
+  ✓   71 [chromium] › tests/e2e/hybrid.spec.mjs:83:1 › compare keeps the previous table labelled while a slower investment loads (4.1s)
+  ✓   74 [chromium] › tests/e2e/hybrid.spec.mjs:125:1 › an exact date before the picker years keeps month, year and exact day in sync (727ms)
+  ✓   75 [chromium] › tests/e2e/hybrid.spec.mjs:145:1 › an exact date that does not exist shows a plain error and keeps the last valid date and result (1.3s)
+  ✓   76 [chromium] › tests/e2e/hybrid.spec.mjs:165:1 › changing the month after an exact day resets From to day 01 but keeps the month (1.5s)
+  ✓   78 [chromium] › tests/e2e/hybrid.spec.mjs:204:1 › portfolio keeps previous holdings beside a failing recomputation and leaves the stored list untouched by it (538ms)
+  ✓   79 [chromium] › tests/e2e/hybrid.spec.mjs:227:1 › a failing import recomputation keeps the stored list and previous holdings (554ms)
+  ✓   80 [chromium] › tests/e2e/hybrid.spec.mjs:261:1 › about states the kept-simple assumptions plainly (170ms)
+  ✓   77 [chromium] › tests/e2e/hybrid.spec.mjs:176:1 › what-if keeps the previous result labelled beside the guidance when the range cannot run (2.0s)
+  ✓   81 [chromium] › tests/e2e/keyboard.spec.mjs:13:1 › the search box can be reached, searched and chosen from using only the keyboard (586ms)
+  ✓   82 [chromium] › tests/e2e/keyboard.spec.mjs:33:1 › arrow keys wrap around the list and Escape closes it without choosing (631ms)
+  ✓   83 [chromium] › tests/e2e/keyboard.spec.mjs:51:1 › a search with no match says so and Enter does nothing harmful (531ms)
+  ✓   84 [chromium] › tests/e2e/keyboard.spec.mjs:70:1 › the skip link is the first focus stop and becomes visible (355ms)
+  ✓   86 [chromium] › tests/e2e/keyboard.spec.mjs:102:1 › a whole what-if can be filled in with the keyboard alone (991ms)
+  ✓   87 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 320px screen with and without a result (1.5s)
+  ✓   85 [chromium] › tests/e2e/keyboard.spec.mjs:79:1 › money field, mode choice, chart stage and data-table region show a visible focus outline (3.6s)
+  ✓   88 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 320px screen at 200% zoom with and without a result (1.2s)
+  ✓   89 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 320px screen with and without a result (1.7s)
+  ✓   90 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 320px screen at 200% zoom with and without a result (1.6s)
+  ✓   92 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 320px screen at 200% zoom with and without a result (970ms)
+  ✓   91 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 320px screen with and without a result (1.1s)
+  ✓   94 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 320px screen at 200% zoom with and without a result (835ms)
+  ✓   93 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 320px screen with and without a result (955ms)
+  ✓   95 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 390px screen with and without a result (1.3s)
+  ✓   96 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 390px screen at 200% zoom with and without a result (1.2s)
+  ✓   98 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 390px screen at 200% zoom with and without a result (1.3s)
+  ✓   97 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 390px screen with and without a result (1.7s)
+  ✓   99 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 390px screen with and without a result (1.0s)
+  ✓  100 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 390px screen at 200% zoom with and without a result (885ms)
+  ✓  102 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 390px screen at 200% zoom with and without a result (675ms)
+  ✓  101 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 390px screen with and without a result (926ms)
+  ✓  104 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 768px screen at 200% zoom with and without a result (1.2s)
+  ✓  103 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 768px screen with and without a result (1.3s)
+  ✓  106 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 768px screen at 200% zoom with and without a result (1.5s)
+  ✓  105 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 768px screen with and without a result (1.6s)
+  ✓  108 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 768px screen at 200% zoom with and without a result (1.1s)
+  ✓  107 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 768px screen with and without a result (1.3s)
+  ✓  110 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 768px screen at 200% zoom with and without a result (725ms)
+  ✓  109 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 768px screen with and without a result (934ms)
+  ✓  112 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 1280px screen at 200% zoom with and without a result (1.3s)
+  ✓  111 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1280px screen with and without a result (1.5s)
+  ✓  113 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1280px screen with and without a result (1.8s)
+  ✓  114 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 1280px screen at 200% zoom with and without a result (1.6s)
+  ✓  116 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 1280px screen at 200% zoom with and without a result (1.1s)
+  ✓  115 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1280px screen with and without a result (1.2s)
+  ✓  118 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 1280px screen at 200% zoom with and without a result (799ms)
+  ✓  117 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 1280px screen with and without a result (1.1s)
+  ✓  119 [chromium] › tests/e2e/layout.spec.mjs:9:5 › what-if fits a 1440px screen with and without a result (1.4s)
+  ✓  120 [chromium] › tests/e2e/layout.spec.mjs:21:5 › what-if fits a 1440px screen at 200% zoom with and without a result (1.3s)
+  ✓  122 [chromium] › tests/e2e/layout.spec.mjs:21:5 › compare fits a 1440px screen at 200% zoom with and without a result (1.7s)
+  ✓  121 [chromium] › tests/e2e/layout.spec.mjs:9:5 › compare fits a 1440px screen with and without a result (1.9s)
+  ✓  124 [chromium] › tests/e2e/layout.spec.mjs:21:5 › portfolio fits a 1440px screen at 200% zoom with and without a result (1.0s)
+  ✓  123 [chromium] › tests/e2e/layout.spec.mjs:9:5 › portfolio fits a 1440px screen with and without a result (1.2s)
+  ✓  126 [chromium] › tests/e2e/layout.spec.mjs:21:5 › about fits a 1440px screen at 200% zoom with and without a result (832ms)
+  ✓  125 [chromium] › tests/e2e/layout.spec.mjs:9:5 › about fits a 1440px screen with and without a result (1.1s)
+  ✓  127 [chromium] › tests/e2e/layout.spec.mjs:35:1 › result tables scroll inside a labelled region instead of pushing the page sideways (872ms)
+  ✓  128 [chromium] › tests/e2e/layout.spec.mjs:50:1 › long investment names and the open help text still fit on a phone (794ms)
+  ✓  129 [chromium] › tests/e2e/portfolio.spec.mjs:29:1 › starts empty and explains what to do (437ms)
+  ✓  130 [chromium] › tests/e2e/portfolio.spec.mjs:36:1 › add, edit and delete a purchase, with the total always matching the engine (1.3s)
+  ✓  131 [chromium] › tests/e2e/portfolio.spec.mjs:60:1 › entries survive a reload (1.5s)
+  ✓  133 [chromium] › tests/e2e/portfolio.spec.mjs:83:1 › invalid entries are rejected next to the field with a plain message (499ms)
+  ✓  132 [chromium] › tests/e2e/portfolio.spec.mjs:74:1 › a sale larger than the holding is explained in plain words (1.2s)
+  ✓  135 [chromium] › tests/e2e/portfolio.spec.mjs:123:1 › importing a damaged file explains the problem and keeps the current list (975ms)
+  ✓  134 [chromium] › tests/e2e/portfolio.spec.mjs:92:1 › export then import gives back the same list and the same total (1.6s)
+  ✓  136 [chromium] › tests/e2e/portfolio.spec.mjs:143:1 › the sample portfolio shows the engine total for the entries it added (710ms)
+  ✓  137 [chromium] › tests/e2e/portfolio.spec.mjs:154:1 › a failed price download on the portfolio offers Retry and recovers (943ms)
+  ✓  139 [chromium] › tests/e2e/portfolio.spec.mjs:222:1 › import preview lists rows and errors and changes nothing until confirmed (1.1s)
+  ✓  138 [chromium] › tests/e2e/portfolio.spec.mjs:175:1 › dividend and cash movements validate inline, appear as rows and move the total (2.0s)
+  ✓  140 [chromium] › tests/e2e/portfolio.spec.mjs:257:1 › import preview warns when a hand-added dividend matches an automatic one (720ms)
+  ✓  141 [chromium] › tests/e2e/portfolio.spec.mjs:274:1 › old ledger migration imports entries, reports skipped rows and leaves the old ledger untouched (696ms)
+  ✓  142 [chromium] › tests/e2e/portfolio.spec.mjs:330:1 › complete result labelling shows realised and unrealised gains, cash by currency and dividends, on mobile too (1.1s)
+  ✓  143 [chromium] › tests/e2e/portfolio.spec.mjs:366:1 › buying beyond the recorded cash warns that the return misses that money in (947ms)
+  ✓  144 [chromium] › tests/e2e/portfolio.spec.mjs:380:1 › a small cash deposit behind a big buy explains the negative total and the missing per-year figure (963ms)
+  ✓  145 [chromium] › tests/e2e/portfolio.spec.mjs:394:1 › the first cash entry warns before saving when buys are already listed (1.2s)
+  ✓  146 [chromium] › tests/e2e/portfolio.spec.mjs:406:1 › a cash entry dated after our latest prices does not switch the funding mode (784ms)
+  ✓  147 [chromium] › tests/e2e/portfolio.spec.mjs:420:1 › foreign-currency cash on its own loads its exchange rates and totals (954ms)
+  ✓  148 [chromium] › tests/e2e/portfolio.spec.mjs:434:1 › editing a gross cash-amount purchase keeps its total and updates its fees (1.3s)
+  ✓  149 [chromium] › tests/e2e/tax.spec.mjs:20:1 › preview states withholding rate and basis for US, SG and GB listings (1.0s)
+  ✓  150 [chromium] › tests/e2e/tax.spec.mjs:29:1 › preview never asserts a withholding rate the engine would reject (987ms)
+  ✓  151 [chromium] › tests/e2e/tax.spec.mjs:50:1 › result assumptions state the same withholding basis as the preview (1.1s)
+  ✓  152 [chromium] › tests/e2e/tax.spec.mjs:65:1 › distributing results name ex-date crediting and make no pay-date claim (834ms)
+  ✓  153 [chromium] › tests/e2e/tax.spec.mjs:76:1 › accumulating results are labelled inferred with no dividends in stored history (918ms)
+  ✓  154 [chromium] › tests/e2e/tax.spec.mjs:91:1 › an Irish-domiciled UCITS preview states the income source country as unknown (746ms)
+  ✓  155 [chromium] › tests/e2e/tax.spec.mjs:100:1 › about states the source country is unknown and claims no withholding advantage (482ms)
+  ✓  156 [chromium] › tests/e2e/tax.spec.mjs:108:1 › about withholding follows the catalog rates when they are mutated (521ms)
+  ✓  157 [chromium] › tests/e2e/tax.spec.mjs:127:1 › compare shows the withholding basis for each investment (839ms)
+  ✓  158 [chromium] › tests/e2e/what-if.spec.mjs:11:1 › one-time investment shows the engine own numbers (1.4s)
+  ✓  159 [chromium] › tests/e2e/what-if.spec.mjs:32:1 › monthly investing with a starting amount matches the engine and counts every purchase (1.3s)
+  ✓  160 [chromium] › tests/e2e/what-if.spec.mjs:52:1 › turning dividend reinvestment off changes the answer to the engine own figure (1.1s)
+  ✓  162 [chromium] › tests/e2e/what-if.spec.mjs:80:1 › a start earlier than the data shows a help note whose action works (559ms)
+  ✓  161 [chromium] › tests/e2e/what-if.spec.mjs:64:1 › inputs that cannot run keep the previous result labelled beside the guidance, and recovery clears it (1.4s)
+  ✓  163 [chromium] › tests/e2e/what-if.spec.mjs:95:1 › a failed price download shows Retry, and Retry recovers (891ms)
+  ✓  164 [chromium] › tests/e2e/what-if.spec.mjs:112:1 › a damaged price file is explained like a failed download, with no console noise (826ms)
+  ✓  165 [chromium] › tests/e2e/what-if.spec.mjs:120:1 › the whole site explains itself when the investment list cannot be loaded (605ms)
+
+  165 passed (4.2m)
+EXIT:0
+
+=== npm run check-data -- tests/fixtures/dataset
+
+> check-data
+> node tools/check-data.mjs tests/fixtures/dataset
+
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures
+EXIT:0
+
+=== npm run check-data -- site/data
+
+> check-data
+> node tools/check-data.mjs site/data
+
+check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+EXIT:0
+
+=== fix round 1 (ruff on the evidence checker, 2026-12-11) ===
+First run above at f1b22ebd: ruff check exit 1 (14 T201 print findings in
+docs/sprint-evidence/sprint-22/check_docs.py) and ruff format --check
+exit 1 (same file). All other checks passed at that head: lint 0,
+npm test 123 pass, pytest exit 0, e2e 165 passed, fixture check-data
+0 failures, real check-data 1156 securities 0 failures.
+Fix: replaced print with a sys.stdout.write helper in check_docs.py
+and ran ruff format on that file. No doc content changed.
+Rerun:
+$ .venv/bin/ruff check .        -> All checks passed, EXIT:0
+$ .venv/bin/ruff format --check . -> 82 files already formatted, EXIT:0
+$ python3 docs/sprint-evidence/sprint-22/check_docs.py -> RESULT: PASS, EXIT:0

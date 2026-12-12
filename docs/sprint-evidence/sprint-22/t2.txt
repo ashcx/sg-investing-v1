@@ -1,0 +1,50 @@
+S22-T2 deployment and data-update runbooks
+run date (UTC): 2026-12-11T16:56:15Z
+$ grep -c "check-data" docs/deployment.md docs/data-updates.md
+docs/deployment.md:7
+docs/data-updates.md:6
+EXIT:0
+$ grep -n "exclusion-cap\|62\|workflow_dispatch\|rollback\|Rollback\|HEAD:data\|30 22" docs/data-updates.md docs/deployment.md | head -40
+docs/data-updates.md:67:   pushes `HEAD:data`. The check in step 4 runs before this commit. A
+docs/data-updates.md:129:git -C ../sg-invest-data push origin HEAD:data
+docs/data-updates.md:176:   cap of 62 new gate exclusions. The basis was a measured residual of
+docs/data-updates.md:177:   62 failures on the prior snapshot, recomputed on the refreshed count
+docs/data-updates.md:178:   (62 of 1217 scaled to 1218 rounds to 62). For a new run, measure the
+docs/data-updates.md:230:## Rollback pointer
+docs/data-updates.md:234:including the pre-cutover status of the rollback drill, lives in
+docs/data-updates.md:235:[`docs/deployment.md`](deployment.md#rollback).
+docs/deployment.md:25:landing, the workflow re-enable, and the rollback drill.
+docs/deployment.md:141:## Rollback
+docs/deployment.md:143:Rollback has two halves. Code and data can roll back separately,
+docs/deployment.md:150:Code rollback after cutover:
+docs/deployment.md:157:   is `main`. Do not rely on a re-run alone for a code rollback.
+docs/deployment.md:159:Data rollback after cutover:
+docs/deployment.md:170:Pre-cutover status: no rollback drill has run against production. The
+docs/deployment.md:172:pass. Sprint 23 task 4 owns the rollback tag and the restore drill.
+$ .venv/bin/python -m sg_investing bootstrap --help
+usage: sg_investing bootstrap [-h] --data DATA [--universe UNIVERSE]
+                              [--fx-seed FX_SEED] [--symbols SYMBOLS]
+                              [--limit LIMIT]
+
+options:
+  -h, --help           show this help message and exit
+  --data DATA          dataset directory
+  --universe UNIVERSE
+  --fx-seed FX_SEED
+  --symbols SYMBOLS    comma-separated subset of the universe
+  --limit LIMIT        only the first N symbols
+$ .venv/bin/python -m sg_investing exclude --help
+usage: sg_investing exclude [-h] --data DATA --file FILE
+
+options:
+  -h, --help   show this help message and exit
+  --data DATA
+  --file FILE  JSON list of {"symbol","reason"}
+$ gh workflow run --help | head -3
+Create a `workflow_dispatch` event for a given workflow.
+
+This command will trigger GitHub Actions to run a given workflow file. The given workflow file must
+$ gh workflow enable --help | head -3
+Enable a workflow, allowing it to be run and show up when listing workflows.
+
+USAGE

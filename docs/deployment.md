@@ -1,0 +1,276 @@
+# Deployment runbook
+
+This runbook covers the redesign deploy path. The site is a static GitHub
+Pages site. There is no server, no build step in the browser, and no
+external data origin. One workflow builds the whole site from code on
+`main` plus data on the `data` branch, checks the built data, and
+publishes it.
+
+Architecture, data shapes, engine rules, and interface behaviour live in
+[`docs/architecture.md`](architecture.md). Data refresh steps live in
+[`docs/data-updates.md`](data-updates.md).
+
+## Prerequisites
+
+A cutover publish needs all of these in place.
+
+- The update workflow pushes to the `data` branch with the ephemeral
+  `GITHUB_TOKEN`. Its permissions grant `contents: write` for that push.
+  No personal access token is configured in either workflow, and none is
+  needed.
+- The `data` branch accepts direct pushes from the workflow. No branch
+  protection rule and no ruleset blocks a bot push to `HEAD:data`. Both
+  `main` and `data` are unprotected today. The API returns no protection
+  for either branch and an empty ruleset list.
+- Pages publishing needs `pages: write` and `id-token: write`. The
+  `deploy.yml` permissions block grants both, and the update workflow
+  grants both to its deploy job. No extra repository setting turns those
+  permissions on.
+- A local publish from your own machine needs an authenticated `origin`
+  remote with write access to the `data` branch. The local commands in
+  [`docs/data-updates.md`](data-updates.md) push with your git
+  credentials. They do not use `GITHUB_TOKEN`.
+
+## Current state
+
+The deploy and update workflows on this branch are not live yet.
+GitHub Actions registers a workflow only when its file is on the default
+branch. The redesign workflows reach `main` at cutover. Until then,
+`main` still serves the legacy site and stays as the fallback.
+
+Observed on 2026-12-11 with `gh workflow list --all`: CI is active. The
+remaining registered workflows are the legacy ones, all
+`disabled_manually`. No redesign Deploy or Update data workflow is
+registered. Treat every GitHub-side step in this runbook as a cutover
+procedure for Sprint 23, not as a completed action. Sprint 23 owns the
+landing, the workflow re-enable, and the rollback drill.
+
+## The deploy path
+
+`.github/workflows/deploy.yml` is the only path to GitHub Pages. It
+triggers on a push to `main`, on manual dispatch, and on `workflow_call`
+from the update workflow. Two jobs run in sequence.
+
+The build job:
+
+1. Checks out `main`, then checks out the `data` branch into `data/`.
+2. Sets up Python 3.12 and Node 22.
+3. Installs with `python -m pip install -e .` and `npm ci`.
+4. Builds the serving layout.
+
+   ```bash
+   python -m sg_investing build-site --data data --out site
+   ```
+
+5. Gates the publish on the data checks. A failure here stops the job.
+   Nothing is uploaded.
+
+   ```bash
+   npm run check-data -- site/data
+   ```
+
+6. Uploads `site/` as the Pages artifact with
+   `actions/upload-pages-artifact`.
+
+The deploy job then publishes that artifact with
+`actions/deploy-pages`. It runs in the `github-pages` environment. A
+concurrency group named `pages` serializes deploys without cancelling a
+run in progress.
+
+The weekday update workflow calls this same file through
+`workflow_call` after it commits new data. See
+[`docs/data-updates.md`](data-updates.md).
+
+## Run a deploy-shaped build locally
+
+You can reproduce the build and the gate on your own machine. You need a
+local checkout of the `data` branch. The root of the repository holds
+instructions for creating one with `git worktree`. Then run:
+
+```bash
+.venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
+npm run check-data -- site/data
+node tools/serve.mjs --root site --data site/data --base /sg-investing-v1/ --port 4173
+```
+
+The local Python command is the same build the workflow runs. The
+workflow writes `python -m sg_investing` because CI has no `.venv`. The
+gate must pass before any publish. Serve the built site and run the
+doctor from `.claude/skills/verify/doctor.sh` against the local URL to
+confirm the published count and freshness match `site/data/status.json`.
+
+## CI gates
+
+`.github/workflows/ci.yml` runs on every pull request and on every push
+to `main`. Three jobs must pass.
+
+- Python: install with `python -m pip install -e ".[dev]"`, then
+  `ruff check .`, `ruff format --check .`, and `python -m pytest`.
+- JavaScript: `npm ci` plus the same Python install, then
+  `npm run lint`, `npm test`, a Chromium install for Playwright, and
+  `npm run e2e`.
+- Workflows: `actionlint` over the workflow files.
+
+## Manual dispatch after cutover
+
+Manual dispatch works only after the workflows are registered on `main`.
+At cutover, run it from the Actions tab or with the GitHub CLI.
+
+```bash
+gh workflow run Deploy --ref main
+gh workflow run "Update data" --ref main
+```
+
+`update-data.yml` also accepts its scheduled trigger. Its manual form
+takes no inputs. A dispatch runs the same steps as the schedule,
+including the check-data gate before any commit to `data`. Watch the run
+to completion. A green build job with a failed check-data step means no
+publish happened.
+
+## Workflow re-enable at cutover
+
+This procedure belongs to Sprint 23. Do not run it before the redesign
+lands on `main`.
+
+Warning. Landing `deploy.yml` starts publishing. `deploy.yml` triggers
+on every push to `main`. The push that lands the file is a push to
+`main`, so the landing merge itself publishes the redesign. The
+bottom-up landing merges several pull requests before the cutover is
+ready, and each merge is a push to `main`. Enabling the workflow in
+step 4 below does not start publishing. Landing the file does. Sequence
+the landing so `deploy.yml` merges only when the site is ready to
+publish. The Pages source check and the legacy workflow retirement
+happen before it lands, or in the same cutover window. If the stack
+order forces `deploy.yml` to land early, disable it right after the
+landing merge:
+
+```bash
+gh workflow disable deploy.yml
+```
+
+The disable stops later publishes. It cannot unpublish the publish that
+the landing merge already triggered. The same landing risk applies to
+`update-data.yml`. Its weekday schedule starts when the file lands on
+`main`, and a scheduled run commits data and calls Deploy.
+
+The steps are:
+
+1. Land the redesign stack on `main` through the user-merged pull
+   requests, bottom-up. Hold the pull request that adds `deploy.yml`
+   until step 2 passes. The agent stops at verified pull requests.
+2. Before `deploy.yml` lands, retire the legacy publishing workflows
+   from `main` and confirm Settings, then Pages, uses GitHub Actions as
+   the source. The deploy workflow publishes through
+   `actions/deploy-pages`, so no branch-based Pages source is needed.
+   Sprint 23 task 2 owns the legacy removal.
+3. Land `deploy.yml`. Expect the landing merge itself to publish the
+   redesign. Confirm the run finishes both jobs.
+4. List every workflow and read its state. Enable each redesign
+   workflow by file name. Skip a workflow whose state is already
+   `active`.
+
+   ```bash
+   gh workflow list --all --json name,path,state
+   gh workflow enable deploy.yml
+   gh workflow enable update-data.yml
+   ```
+
+   Enable by file name, not by display name. The display names are
+   `Deploy` and `Update data`. The file names are unambiguous when a
+   disabled legacy workflow still carries a similar name.
+
+5. Confirm the `github-pages` environment URL serves the redesign. Run
+   the verify-skill doctor and core journeys against the live URL.
+   Sprint 23 task 5 owns that production proof.
+6. Dispatch Update data once. Confirm it commits to `data` only after
+   the check-data gate passes, and that a changed run redeploys.
+
+If a workflow does not appear in the list output, its file is not on
+`main` yet. Landing the file is the fix. Enabling cannot fix a missing
+file.
+
+## Rollback
+
+Rollback has two halves. Code and data can roll back separately,
+because the deploy builds from `main` plus `data`.
+
+Pages replace behaviour: `actions/deploy-pages` swaps the live
+deployment atomically. The last successful deployment stays live until
+a new one succeeds. A failed run changes nothing for visitors.
+
+Code rollback after cutover:
+
+Rollback is a revert. Never reset `main` and force-push it. No branch
+protection rule blocks a direct revert push to `main` today, so a
+direct push would work. Use a pull request anyway. The pull request
+record is the rollback record.
+
+1. Find the merge commit that landed the bad change. The bottom-up
+   landing merges each sprint as one merge commit on `main`.
+2. Branch from current `main` and revert that merge commit. A merge
+   commit needs `-m 1` to name the parent that stays.
+
+   ```bash
+   git switch main
+   git pull
+   git switch -c revert/bad-merge
+   git revert -m 1 <merge-commit>
+   ```
+
+   For a plain commit that is not a merge, drop `-m 1`:
+
+   ```bash
+   git revert <commit>
+   ```
+
+3. Push the branch and open a pull request. Merge the pull request
+   with a normal merge. The push to `main` triggers a fresh Deploy run.
+
+   ```bash
+   git push -u origin revert/bad-merge
+   gh pr create --title "fix: revert bad merge" --body "Revert of <merge-commit>."
+   ```
+
+4. The deploy workflow checks out the `main` tip. Re-running an old
+   workflow run does not pin the old commit, because the checkout ref
+   is `main`. Do not rely on a re-run alone for a code rollback.
+
+Data rollback after cutover:
+
+1. In the data worktree, revert the bad data commit and push the
+   revert. Data commits are plain commits, so `git revert` needs no
+   `-m` flag. The branch root holds `universe.json`, `status.json`, and
+   the per-year CSV trees. See architecture section 1.2.
+
+   ```bash
+   git -C ../sg-invest-data revert <data-commit>
+   git -C ../sg-invest-data push origin HEAD:data
+   ```
+
+2. Confirm the reverted data locally before you publish. Build first.
+   The check runs against the serving layout, and a check against the
+   canonical tree reports missing files.
+
+   ```bash
+   .venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
+   npm run check-data -- site/data
+   ```
+
+   The gate must exit 0.
+3. Dispatch Deploy from `main`. The build job checks out the `data`
+   tip, so the revert reaches the site on that run. Read the gate
+   result in the workflow log as a second confirmation.
+
+Pre-cutover status: no rollback drill has run against production. The
+legacy site on `main` is the fallback until Sprint 23 cutover gates
+pass. Sprint 23 task 4 owns the rollback tag and the restore drill.
+Record the drill result there before you rely on this section.
+
+## What a publish cannot do
+
+- Publish data that fails `check-data`. The gate runs before upload in
+  Deploy and before commit in Update data.
+- Publish from a branch other than `main` plus `data`. Both checkouts
+  pin those refs.
+- Change the live site with a failed workflow run. Pages keeps the last
+  successful deployment.
