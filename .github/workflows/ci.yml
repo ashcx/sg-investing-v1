@@ -49,9 +49,9 @@ jobs:
       - run: npm run lint
       - if: hashFiles('tests/engine/**') != ''
         run: npm test
-      - if: hashFiles('tests/e2e/**') != ''
+      - if: hashFiles('tests/e2e/*.spec.mjs') != ''
         run: npx playwright install --with-deps chromium
-      - if: hashFiles('tests/e2e/**') != ''
+      - if: hashFiles('tests/e2e/*.spec.mjs') != ''
         run: npm run e2e
       - uses: actions/upload-artifact@v4
         if: failure()
