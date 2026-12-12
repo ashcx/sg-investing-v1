@@ -30,7 +30,7 @@ Sprint 23 provides the production redesign and rollback state.
   - Accept: **Given** landed `main` plus the current `data` branch, **when** the full matrix runs (lint, unit, pytest, ruff, e2e, fixture and real check-data, live doctor), **then** every row passes with exact counts recorded, or failures are named with repro commands and routed to a fix round.
   - Verify: `npm run lint && npm test && .venv/bin/python -m pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check . && npm run e2e && npm run check-data -- tests/fixtures/dataset` → all exit 0
   - Evidence: `docs/sprint-evidence/sprint-24/t1.txt`
-- [ ] **S24-T2 — Browser matrix within agent tooling limits** (route: feature)
+- [x] **S24-T2 — Browser matrix within agent tooling limits** (route: feature)
   - Files: `playwright.config.js`, `tests/e2e/` (additions only if a project is missing), `docs/sprint-evidence/sprint-24/t2.txt`
   - Accept: **Given** installed Playwright browsers, **when** core journeys run across chromium, firefox, and webkit projects at phone and desktop widths, **then** results are recorded per engine, and anything tooling cannot cover (native Safari, physical devices, real screen readers) is listed as human-deferred rather than claimed.
   - Verify: `npm run e2e` → exit 0 across configured projects, per-engine results in evidence
@@ -79,3 +79,7 @@ Status in-progress. Bootstrap in worktree: `python3 -m venv .venv; .venv/bin/pip
 ### 2026-12-12 — S24-T1 full check matrix (done)
 
 Full matrix green at the landed head: lint exit 0, npm test 130 pass, pytest 103 passed + 1 deselected, ruff check and format clean, e2e 171 passed (default chromium project), fixture check-data 0 failures, real check-data on a fresh clone of `origin/data` `0a346eaa` built with `build-site` (1,156 securities, 1,156 checks, 0 failures), and live doctor against the production URL exit 0 (1,156 securities, prices to 2026-12-11). Evidence: `docs/sprint-evidence/sprint-24/t1.txt`, summary in `checks.txt`.
+
+### 2026-12-12 — S24-T2 browser matrix (done)
+
+Core journeys (102 tests: what-if, compare, portfolio, discovery, hybrid, legacy-prompt, layout at 320–1440px plus 200% zoom) pass on every engine: chromium 102/102, firefox 102/102, webkit 102/102, mobile-chromium (Pixel 5) 102/102, mobile-webkit (iPhone 13) 102/102 serial. Projects live in `playwright.config.js` behind `PLAYWRIGHT_MATRIX=1`, so the default CI run stays chromium-only. Firefox and matching webkit builds were installed this session (recorded). One harness race was fixed without changing assertions: the hybrid pending-fetch test froze the page clock so the 300ms debounce cannot supersede the gated snapshot in slower webkit (pre-fix 101/102 webkit, label and headline consistent). Mobile-webkit parallel runs starve one portfolio click on this 4-core box (101/102); serial passes, recorded honestly. Native Safari, physical devices, and real screen readers are human-deferred. Evidence: `docs/sprint-evidence/sprint-24/t2.txt`.

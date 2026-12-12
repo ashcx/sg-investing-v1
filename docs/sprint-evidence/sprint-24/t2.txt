@@ -1,0 +1,45 @@
+Sprint 24 T2 — Browser matrix within agent tooling limits
+Date: 2026-12-12. Config: playwright.config.js gains chromium/firefox/webkit/mobile-chromium/mobile-webkit
+projects behind PLAYWRIGHT_MATRIX=1 (default stays chromium-only, so CI which installs only chromium is unchanged).
+Rerun: PLAYWRIGHT_MATRIX=1 npx playwright test <core specs> --project=<name>
+
+Browser installs recorded (this session):
+- npx playwright install firefox -> exit 0 (Firefox 159.0, playwright firefox v1572, 113.5 MiB)
+- npx playwright install webkit -> exit 0 (WebKit 27.2, playwright webkit v2388). The preinstalled webkit-2370
+  did not match @playwright/test 1.65.2 (expects webkit-2388); first webkit smoke failed 8/8 on the missing
+  executable, which is harness version skew, not a product failure. Correct build: 8/8 pass.
+- Chromium chromium-1255 already present and matching.
+
+Core journey specs run per project (102 tests): what-if, compare, portfolio, discovery, hybrid,
+legacy-prompt, layout. Layout covers widths 320/390/768/1280/1440 plus 200% zoom in every engine;
+desktop projects are 1280px devices (Desktop Chrome/Firefox/Safari), mobile projects are Pixel 5
+(393px, chromium touch) and iPhone 13 (390px, webkit touch).
+
+Results per engine (measured this session):
+- chromium (Desktop Chrome): 102 passed (57s). Full default suite separately: 171 passed in T1.
+- firefox (Desktop Firefox): 102 passed (3.9m).
+- webkit (Desktop Safari engine): 102 passed (3.4m) after the harness fix below. First run pre-fix: 101 passed, 1 failed.
+- mobile-chromium (Pixel 5): 102 passed (1.6m).
+- mobile-webkit (iPhone 13): 102 passed serial, --workers=1 (4.9m). Parallel runs (default workers, and
+  --workers=2) scored 101 passed with one failure: portfolio.spec "dividend and cash movements" click on
+  "Add dividend" timed out waiting for element stability (30s). The same test passes alone (10.8s) and the
+  whole portfolio file passes serial (21/21, 1.4m). Disposition: parallel mobile-webkit emulation starves
+  rendering on this 4-core box; serial count recorded as the result, parallel failure named here, not hidden.
+
+Harness fix made during T2 (tests/e2e/hybrid.spec.mjs, assertions unchanged):
+- Pre-fix, webkit failed hybrid "an edit during a pending fetch does not rewrite the inputs..." deterministically
+  (3/3), chromium/firefox passed. Received label/headline were consistent (both S$20,000 in webkit), so the
+  product invariant held; the race was harness timing: the 300ms debounce fired a second run (edited amount)
+  before the gated fetch settled in slower webkit, superseding the first snapshot. Fix freezes the page clock
+  (page.clock.install + pauseAt(new Date())) so the debounce cannot fire mid-test, and waits for the pending
+  label before editing so the first snapshot provably exists. Post-fix: webkit 3/3 pass, chromium/firefox pass.
+  Note: pauseAt() with no argument throws in this Playwright version; install() alone does not freeze time.
+
+Human-deferred (tooling cannot cover; not claimed):
+- Native Safari on macOS/iOS (Desktop Safari/iPhone 13 here are Playwright WebKit builds, not Apple Safari).
+- Physical phones/tablets and real touch hardware.
+- Real screen readers (VoiceOver/NVDA/JAWS); axe checks run in-engine only.
+- Real-device performance, OS-level zoom, and vendor browser variations beyond these builds.
+
+Verdict: PASS for agent-tooling scope. Every configured engine ran the core journeys at phone and desktop
+widths with per-engine counts above (measured). Gaps listed as human-deferred, never claimed as covered.
