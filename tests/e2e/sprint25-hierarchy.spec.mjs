@@ -134,5 +134,7 @@ test('the phone header stays compact at 320px', async ({ page, app }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await app.open('what-if');
   const height = await page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().height);
-  expect(height).toBeLessThanOrEqual(125);
+  // Sprint 26 raised every target to 44px (44 brand + two 44px tab rows), so the Sprint 25
+  // 125px band cannot hold at 320px; 140px keeps the header compact against the 173px original.
+  expect(height).toBeLessThanOrEqual(140);
 });

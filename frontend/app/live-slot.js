@@ -32,15 +32,14 @@ function landRescue(retention, announcer) {
 
 const FOCUSABLE = 'button, a[href], input, select, textarea, summary, [tabindex]';
 
-function describeFocus(el, stage) {
+function describeFocus(el) {
   if (!(el instanceof HTMLElement) || el === document.body) return null;
-  const ordinal = stage ? [...stage.querySelectorAll(FOCUSABLE)].indexOf(el) : -1;
   return {
     tag: el.tagName,
     label: el.getAttribute('aria-label'),
     text: el.textContent?.trim().slice(0, 80) ?? '',
     id: el.id || '',
-    ordinal,
+    className: el.className || '',
   };
 }
 
@@ -50,12 +49,12 @@ function findEquivalent(stage, key) {
   const byLabel = candidates.find((el) => key.label && el.getAttribute('aria-label') === key.label);
   const byPrefix = candidates.find((el) => key.label && el.tagName === key.tag
     && el.getAttribute('aria-label')?.startsWith(key.label.slice(0, 48)));
-  const structural = key.ordinal >= 0 ? candidates[key.ordinal] : null;
   return byLabel || byPrefix
     || candidates.find((el) => key.id && el.id === key.id)
     || candidates.find((el) => key.text && el.tagName === key.tag
       && el.textContent?.trim().slice(0, 80) === key.text)
-    || (structural && structural.tagName === key.tag ? structural : null);
+    || candidates.find((el) => key.className && el.tagName === key.tag && el.className === key.className)
+    || null;
 }
 
 function landFocus(stage, retention, announcer) {
@@ -102,7 +101,7 @@ function syncPrevious({ stage, retention, previous, extra, kind }) {
     && (previous.node?.contains?.(document.activeElement)
       || retention.extra?.contains?.(document.activeElement));
   if (hadFocus && document.activeElement !== retention.label) {
-    retention.focusKey = describeFocus(document.activeElement, stage);
+    retention.focusKey = describeFocus(document.activeElement);
   }
   if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
   if (hadFocus) { retention.rescue = true; retention.label.focus({ preventScroll: true }); }
@@ -117,7 +116,7 @@ function settleValue(ctx, value, requestInputs, label) {
     ctx.setPrevious({ node, label });
     if (ctx.snapshot && !sameInputs(ctx.snapshot(), requestInputs)) {
       if (ctx.stage.contains(document.activeElement)) {
-        ctx.retention.focusKey ??= describeFocus(document.activeElement, ctx.stage);
+        ctx.retention.focusKey ??= describeFocus(document.activeElement);
         ctx.retention.rescue = true;
       }
       ctx.stage.replaceChildren(node);
@@ -144,7 +143,7 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
   function show(node, announcement = null) {
     const focusInside = stage.contains(document.activeElement); retention.extra = null;
     if (focusInside && document.activeElement !== retention.label) {
-      retention.focusKey ??= describeFocus(document.activeElement, stage);
+      retention.focusKey ??= describeFocus(document.activeElement);
     }
     if (node instanceof HTMLElement) node.inert = false;
     if (stage.className !== '') stage.className = '';
