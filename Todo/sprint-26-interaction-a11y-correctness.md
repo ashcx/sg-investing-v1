@@ -1,11 +1,11 @@
 ---
 sprint: 26
 name: interaction-a11y-correctness
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: [25]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/33"
 ---
 
 # Sprint 26 — Interaction and accessibility correctness
@@ -79,7 +79,7 @@ Sprint 25 (headline/announcer contract). No data or engine dependency.
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-26/deslop.txt`.
 - [x] Interrogate completed, `docs/sprint-evidence/sprint-26/interrogate.md` saved with a verdict.
 - [x] Swarm live lanes passed at the sprint head: keyboard lane, AX/announcement lane, regression lane each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on Sprint 25, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] PR opened ready stacked on Sprint 25 (#33), CI observed green at the head (javascript, python, workflows pass after CI-regression fix a9d15411), URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
