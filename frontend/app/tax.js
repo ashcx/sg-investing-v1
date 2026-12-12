@@ -1,11 +1,11 @@
+import { isDecimalText } from '../engine/index.js';
 import { percent } from './format.js';
 
 const LISTING = { US: 'US', SG: 'Singapore', GB: 'London' };
 const UNKNOWN_SOURCE_COUNTRY = 'The country the dividend income comes from is not stored, so it is unknown here.';
 
 function validWithholding(value) {
-  if (typeof value !== 'string' || !/^\d+(\.\d+)?$/.test(value)) return false;
-  if (value.replace('.', '').replace(/^0+/, '').length > 28) return false;
+  if (!isDecimalText(value)) return false;
   return Number(value) <= 1;
 }
 

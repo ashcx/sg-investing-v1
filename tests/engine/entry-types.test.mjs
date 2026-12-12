@@ -41,6 +41,12 @@ describe('frozen v1 buy and sale entries survive checkEntry', () => {
     assert.equal(entry, undefined);
     assert.equal(errors.shares, 'Enter how many shares, above zero.');
   });
+
+  it('rejects a year-0000 date with the shared date words', () => {
+    const { entry, errors } = checkEntry({ side: 'buy', symbol: 'USAETF', date: '0000-01-01', shares: '1', price: '10', fees: '' });
+    assert.equal(entry, undefined);
+    assert.equal(errors.date, 'Enter a date, for example 2024-03-15.');
+  });
 });
 
 describe('new entry shapes', () => {

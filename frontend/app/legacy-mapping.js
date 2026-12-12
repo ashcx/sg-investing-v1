@@ -1,26 +1,9 @@
-const TYPES = {
-  BUY: 'buy',
-  SELL: 'sell',
-  DIVIDEND: 'dividend',
-  CASH_DEPOSIT: 'cash_deposit',
-  CASH_WITHDRAWAL: 'cash_withdrawal',
-};
-const CURRENCY = /^[A-Z]{3}$/;
-const DECIMAL = /^\d+(\.\d+)?$/;
+import { MAX_SIGNIFICANT_DIGITS, TRADE_TYPES, isCurrencyCode, isDecimalText, isIsoDate, significantDigits } from '../engine/index.js';
 
-function validDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
-  const parsed = new Date(`${text}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === text;
-}
-
-function decimalText(text) {
-  return typeof text === 'string' && DECIMAL.test(text)
-    && text.replace('.', '').replace(/^0+/, '').length <= 28;
-}
+const TYPES = Object.fromEntries([...TRADE_TYPES].map((type) => [type.toUpperCase(), type]));
 
 function positive(text) {
-  return decimalText(text) && /[1-9]/.test(text);
+  return isDecimalText(text) && /[1-9]/.test(text);
 }
 
 function decimalParts(text) {
@@ -64,8 +47,7 @@ export function priceFromGross(cashText, quantityText) {
   }
   if (remainder !== 0n) return null;
   const price = fraction ? `${whole}.${fraction}` : `${whole}`;
-  const significant = price.replace('.', '').replace(/^0+/, '').length;
-  return significant <= 28 ? price : null;
+  return significantDigits(price) <= MAX_SIGNIFICANT_DIGITS ? price : null;
 }
 
 function canonical(value) {
@@ -101,7 +83,7 @@ function withId(row, trade) {
 
 function zeroQuantity(row) {
   const quantity = row.quantity ?? '0';
-  return decimalText(quantity) && !/[1-9]/.test(quantity);
+  return isDecimalText(quantity) && !/[1-9]/.test(quantity);
 }
 
 function cashTrade(row, type, fees) {
@@ -148,13 +130,13 @@ function commonFields(row) {
   if (row === null || typeof row !== 'object' || Array.isArray(row)) return { error: 'row is not an object' };
   const type = TYPES[row.transaction_type];
   if (!type) return { error: `unknown transaction_type ${row.transaction_type}` };
-  if (!validDate(row.transaction_date)) return { error: 'transaction_date must be a YYYY-MM-DD date' };
+  if (!isIsoDate(row.transaction_date)) return { error: 'transaction_date must be a YYYY-MM-DD date' };
   if (!positive(row.cash_amount)) return { error: 'cash_amount must be a positive decimal string' };
-  if (typeof row.currency !== 'string' || !CURRENCY.test(row.currency)) {
+  if (!isCurrencyCode(row.currency)) {
     return { error: 'currency must be a three-letter code' };
   }
   const fees = row.fees ?? '0';
-  if (!decimalText(fees)) return { error: 'fees must be a decimal string' };
+  if (!isDecimalText(fees)) return { error: 'fees must be a decimal string' };
   return { type, fees };
 }
 
@@ -173,18 +155,3 @@ export function mapLegacyRow(row, resolveSymbol) {
   return type === 'dividend' ? dividendTrade(row, symbol, fees) : buySellTrade(row, type, symbol, fees);
 }
 
-/** Maps a whole legacy ledger; skipped rows carry a plain reason (migration reports them). */
-export function mapLegacyLedger(rows, resolveSymbol) {
-  const trades = [];
-  const skipped = [];
-  rows.forEach((row, index) => {
-    try {
-      const mapped = mapLegacyRow(row, resolveSymbol);
-      if (mapped.trade) trades.push(mapped.trade);
-      else skipped.push({ row: index + 1, reason: mapped.error });
-    } catch {
-      skipped.push({ row: index + 1, reason: 'This old row could not be read.' });
-    }
-  });
-  return { trades, skipped };
-}

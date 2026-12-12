@@ -142,6 +142,26 @@ test('importing a damaged file explains the problem and keeps the current list',
   await expect(rows(page)).toHaveCount(1);
 });
 
+test('import preview rejects a year-0000 date at preview time and keeps the current list', async ({ page, app }) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10' });
+  await expect(rows(page)).toHaveCount(1);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'zero.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([
+      'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd',
+      '0000-01-01,buy,buy,AAPL,USD,10,150,,,',
+    ].join('\n')),
+  });
+  await expect(page.locator('.import-preview')).toContainText('Nothing in that file can be imported.');
+  await expect(page.locator('.import-preview')).toContainText('Enter a date, for example 2024-03-15.');
+  await expect(page.getByRole('button', { name: 'Import these entries' })).toHaveCount(0);
+  await expect(page.locator('[data-view="portfolio"] .status-line'))
+    .toContainText('nothing in that file can be imported');
+  await expect(rows(page)).toHaveCount(1);
+});
+
 test('the sample portfolio shows the engine total for the entries it added', async ({ page, app }) => {
   await app.open('portfolio');
   await page.getByRole('button', { name: 'Try a sample portfolio' }).click();

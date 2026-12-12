@@ -156,7 +156,7 @@ describe('sprint 17 legacy-style sequence', () => {
 describe('sprint 17 entry and csv', () => {
   catalog.bySymbol.set('AAA', { symbol: 'AAA', name: 'AAA', currency: 'USD' });
 
-  it('accepts pre-Sprint-17 stored buy/sell rows and gains a type', () => {
+  it('accepts stored buy/sell rows without a type and gains one', () => {
     const stored = { id: 'old-1', side: 'buy', symbol: 'AAA', date: '2024-01-02', shares: '10', price: '', fees: '' };
     const { entry, errors } = checkEntry(stored);
     assert.equal(errors, undefined);

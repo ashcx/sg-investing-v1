@@ -1,9 +1,9 @@
 import { isIsoDate } from './dates.js';
+import { isCurrencyCode } from './ledger.js';
 import { Dec, isDecimalText } from './num.js';
 import { failure } from './result.js';
 
 const SYMBOL = /^[A-Z0-9][A-Z0-9.-]*$/;
-const CURRENCY = /^[A-Z]{3}$/;
 const ISIN = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
 const EVENT_TYPES = new Set(['split', 'dividend']);
 
@@ -99,7 +99,7 @@ function securityError(security) {
   if (security === null || typeof security !== 'object') return 'universe entries must be objects';
   if (typeof security.symbol !== 'string' || !SYMBOL.test(security.symbol)) return 'invalid symbol';
   if (security.isin !== undefined && security.isin !== null && !isIsin(security.isin)) return 'invalid isin';
-  if (typeof security.currency !== 'string' || !CURRENCY.test(security.currency)) return 'invalid currency';
+  if (!isCurrencyCode(security.currency)) return 'invalid currency';
   if (!isDecimalText(security.withholding) || new Dec(security.withholding).gt(1)) return 'invalid withholding';
   return null;
 }
