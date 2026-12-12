@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { engineLedger, expect, sgd, signedSgd, test } from './support.mjs';
+import {
+  engineLedger, expect, readLegacyLedger, seedLegacyLedger, sgd, signedSgd, test,
+} from './support.mjs';
 
 const STORAGE_KEY = 'sg-invest.portfolio.v1';
 
@@ -137,6 +139,26 @@ test('importing a damaged file explains the problem and keeps the current list',
     name: 'wrong.csv', mimeType: 'text/csv', buffer: Buffer.from('hello\nworld\n'),
   });
   await expect(page.locator('.import-preview')).toContainText('The first line has a column we do not know: hello.');
+  await expect(rows(page)).toHaveCount(1);
+});
+
+test('import preview rejects a year-0000 date at preview time and keeps the current list', async ({ page, app }) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10' });
+  await expect(rows(page)).toHaveCount(1);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'zero.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([
+      'date,type,side,symbol,currency,shares,price,fees,cashAmount,amountSgd',
+      '0000-01-01,buy,buy,AAPL,USD,10,150,,,',
+    ].join('\n')),
+  });
+  await expect(page.locator('.import-preview')).toContainText('Nothing in that file can be imported.');
+  await expect(page.locator('.import-preview')).toContainText('Enter a date, for example 2024-03-15.');
+  await expect(page.getByRole('button', { name: 'Import these entries' })).toHaveCount(0);
+  await expect(page.locator('[data-view="portfolio"] .status-line'))
+    .toContainText('nothing in that file can be imported');
   await expect(rows(page)).toHaveCount(1);
 });
 
@@ -284,24 +306,7 @@ test('old ledger migration imports entries, reports skipped rows and leaves the 
       { transaction_type: 'CASH_DEPOSIT', security_id: 'AAPL', transaction_date: '2023-03-17', quantity: '0', cash_amount: '100', currency: 'SGD', fees: '0' },
     ],
   };
-  await page.evaluate(async (seeded) => {
-    const openDb = () => new Promise((resolve, reject) => {
-      const request = indexedDB.open('sg-invest-cache', 1);
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains('ledger')) request.result.createObjectStore('ledger');
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    const db = await openDb();
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction('ledger', 'readwrite');
-      transaction.objectStore('ledger').put(seeded, 'current');
-      transaction.oncomplete = resolve;
-      transaction.onerror = () => reject(transaction.error);
-    });
-    db.close();
-  }, record);
+  await seedLegacyLedger(page, record);
 
   await page.getByRole('button', { name: 'Import old ledger' }).click();
   await expect(rows(page)).toHaveCount(2);
@@ -314,17 +319,7 @@ test('old ledger migration imports entries, reports skipped rows and leaves the 
   ]);
   await expect(headline(page)).toContainText(worth(expected));
 
-  const stored = await page.evaluate(async () => new Promise((resolve, reject) => {
-    const request = indexedDB.open('sg-invest-cache');
-    request.onsuccess = () => {
-      const db = request.result;
-      const get = db.transaction('ledger', 'readonly').objectStore('ledger').get('current');
-      get.onsuccess = () => { db.close(); resolve(get.result); };
-      get.onerror = () => reject(get.error);
-    };
-    request.onerror = () => reject(request.error);
-  }));
-  expect(stored).toEqual(record);
+  expect(await readLegacyLedger(page)).toEqual(record);
 });
 
 test('complete result labelling shows realised and unrealised gains, cash by currency and dividends, on mobile too', async ({ page, app }) => {

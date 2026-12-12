@@ -33,8 +33,22 @@ function syncExtra(stage, currentExtra, previousNode, extra) {
   return extra;
 }
 
-function syncPrevious({ stage, retention, previous, extra, failed }) {
-  const labelText = previousResultLabel(previous.label, failed);
+function sameInputs(left, right) {
+  if (Object.is(left, right)) return true;
+  if (Array.isArray(left) || Array.isArray(right)) {
+    return Array.isArray(left) && Array.isArray(right) && left.length === right.length
+      && left.every((value, index) => sameInputs(value, right[index]));
+  }
+  if (left && right && typeof left === 'object' && typeof right === 'object') {
+    const keys = Object.keys(left);
+    return keys.length === Object.keys(right).length
+      && keys.every((key) => Object.hasOwn(right, key) && sameInputs(left[key], right[key]));
+  }
+  return false;
+}
+
+function syncPrevious({ stage, retention, previous, extra, kind }) {
+  const labelText = previousResultLabel(previous.label, kind);
   if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status' });
   if (retention.label.textContent !== labelText) retention.label.textContent = labelText;
   if (stage.className !== 'previous-result') stage.className = 'previous-result';
@@ -59,8 +73,8 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
     setAnnouncer(announcer, announcement);
   }
 
-  function showPrevious(extra = null, failed = false, announcement = null) {
-    syncPrevious({ stage, retention, previous, extra, failed });
+  function showPrevious(extra = null, kind = 'updating', announcement = null) {
+    syncPrevious({ stage, retention, previous, extra, kind });
     setAnnouncer(announcer, announcement);
   }
 
@@ -69,7 +83,7 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
     const blocked = idle();
     if (blocked) {
       if (blocked.classList?.contains('idle')) blocked.setAttribute('role', 'status');
-      if (previous) showPrevious(blocked, true);
+      if (previous) showPrevious(blocked, 'blocked');
       else show(blocked);
       return;
     }
@@ -91,11 +105,12 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
     const node = render(value, requestInputs);
     if (isGood(value)) {
       previous = { node, label };
-      show(node, nodeText(node.querySelector?.('.headline')) || label);
+      if (snapshot && !sameInputs(snapshot(), requestInputs)) { stage.replaceChildren(node); showPrevious(); }
+      else show(node, nodeText(node.querySelector?.('.headline')) || label);
       return;
     }
     const announcement = node.querySelector?.('[role="alert"]') ? null : nodeText(node);
-    if (previous) showPrevious(node, true, announcement);
+    if (previous) showPrevious(node, 'failed', announcement);
     else show(node, announcement);
   }
 
@@ -105,14 +120,14 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
       ? describeLoadError(error)
       : { title: 'Something went wrong', text: 'Please try again.' };
     const node = problem({ ...parts, actionLabel: 'Retry', onAction: run });
-    if (previous) showPrevious(node, true);
+    if (previous) showPrevious(node, 'failed');
     else show(node);
   }
 
   function fail(node) {
     ticket += 1;
     const announcement = node.querySelector?.('[role="alert"]') ? null : nodeText(node);
-    if (previous) showPrevious(node, true, announcement);
+    if (previous) showPrevious(node, 'failed', announcement);
     else show(node, announcement);
   }
 

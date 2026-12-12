@@ -1,0 +1,30 @@
+Deslop + no-comments author audit, 2026-12-12 (nested comment-sicko spawn refused: subagent depth limit reached, so this is a labelled author audit, not an independent review).
+
+Scope: git diff 8858c664...HEAD code files (generated JSON data and evidence text excluded).
+
+Deslop findings acted on:
+- tools/generate-legacy-map.mjs: dropped the unused output wrapper (source object only is serialized into the header); switched duplicate detection to Object.hasOwn. Regenerated catalog is byte-identical (sha256 0cbe3a30... unchanged). Lint exit 0, legacy-catalog tests 3/3 pass after the edit.
+
+Comments reviewed, kept with reasons:
+- storage.js JSDoc on legacyPromptHandled/markLegacyPromptHandled/resolveLegacySymbol: matches the file's per-export doc style; the resolver doc carries the fallback and provenance facts the code does not show.
+- storage.js catch comment in markLegacyPromptHandled: explains the empty catch, matching the file's blocked-store pattern.
+- legacyIndexedDbSource doc: corrected a false claim (readonly transaction wording).
+- generator usage comment: CLI contract for a rerunnable tool.
+No comments deleted. No suppressions added.
+
+Reruns after cleanup: npm run lint exit 0; node --test tests/engine/legacy-catalog.test.mjs 3 pass. Full gates recorded in checks.txt.
+
+## Final-stack gate fix round (author audit, nested spawn refused)
+Deslop and no-comments ran as a labelled author audit on diff 74d2badb..HEAD: no comments deleted, no slop edits. Retained doc comments are exported-function boundary contracts in storage.js and the reworded alias notes. Full record: fix-final.txt.
+
+## Fix-exclusions round (author audit, nested spawn refused)
+Deslop and no-comments ran as a labelled author audit on the uncommitted diff
+(src/sg_investing/pipeline.py, tests/test_pipeline.py) for the scheduled-update
+resurrection fix: the comment-sicko spawn was refused with "Subagent depth limit
+reached (1)", so this is not an independent review. No comments deleted and no slop
+edits resulted. The diff adds no `#` comments (grep over added lines finds none); the
+one added docstring on _persistent_exclusion matches the file's per-function docstring
+style and states the carry-forward contract the string patterns alone do not show.
+No defensive checks, casts, suppressions, or new nesting were added; classification
+lives in one helper consumed once in update(). Reruns after the audit: pytest
+tests/test_pipeline.py exit 0, ruff check and format --check clean.

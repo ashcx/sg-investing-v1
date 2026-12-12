@@ -167,7 +167,8 @@ test('blocked guidance clears the stale success headline from the announcer', as
   await expect(slotOf(page, 'what-if').locator('.sr-only[role="status"]')).not.toHaveText('');
 
   await page.getByLabel('Amount', { exact: true }).fill('0');
-  await expect(slotOf(page, 'what-if').locator('.previous-label')).toContainText('Previous result — the update did not work');
+  await expect(slotOf(page, 'what-if').locator('.previous-label')).toContainText('Previous result — inputs changed');
+  await expect(slotOf(page, 'what-if').locator('.previous-label')).not.toContainText('the update did not work');
   await expect(slotOf(page, 'what-if').locator('.idle')).toContainText('Enter an amount above zero');
   expect(await slotOf(page, 'what-if').locator('.sr-only[role="status"]').evaluate((el) => el.textContent)).toBe('');
 });

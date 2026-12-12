@@ -1,0 +1,101 @@
+T2 retirement audit 2026-12-11T17:50:00Z base origin/main=70fee98088185086884d3bf9789b88ed5943afa0 head=c5724c74845fec6bd634ef9f93007847d97ae789
+
+== git diff --stat origin/main...HEAD -- .github/workflows scripts src frontend/data
+ .github/workflows/ci.yml                           |   64 +
+ .github/workflows/data-packs.yml                   |   62 -
+ .github/workflows/deploy-tier1.yml                 |  130 --
+ .github/workflows/deploy.yml                       |   57 +
+ .github/workflows/frontend-engine.yml              |   69 -
+ .github/workflows/static-checks.yml                |   40 -
+ .github/workflows/sync-r2.yml                      |   70 -
+ .github/workflows/test.yml                         |   19 -
+ .github/workflows/update-data.yml                  |   85 +-
+ .github/workflows/update-incremental.yml           |   98 --
+ frontend/data/analyses/index.json                  |   13 -
+ frontend/data/analyses/qqq-2024.json               |  126 --
+ frontend/data/catalog.json                         |    1 -
+ frontend/data/comparisons/qqq-smh-soxx-2024.json   |  380 -----
+ frontend/data/data-status.json                     |  167 ---
+ frontend/data/dca/qqq-2024-monthly.json            |  109 --
+ frontend/data/portfolios/demo-qqq.json             |   45 -
+ .../2024-01-02_2025-01-02.json                     | 1552 --------------------
+ scripts/.DS_Store                                  |  Bin 6148 -> 0 bytes
+ scripts/audit_dividend_coverage.py                 |   47 -
+ scripts/audit_dividend_price_behavior.py           |   57 -
+ scripts/backfill_dividends.py                      |   95 --
+ scripts/backfill_fx_history.py                     |  787 ----------
+ scripts/build_data_packs.py                        |  302 ----
+ scripts/build_frontend_data.py                     |  141 --
+ scripts/check_static_site.py                       |  296 ----
+ scripts/frontend_server.py                         |  379 -----
+ scripts/generate_parity_fixtures.py                | 1059 -------------
+ scripts/generate_portfolio_fixtures.py             |  576 --------
+ scripts/migrate_dividend_classifications.py        |   72 -
+ scripts/migrate_dividend_source_ids.py             |   38 -
+ scripts/prune_packs_for_pages.py                   |  254 ----
+ scripts/rebuild_dividend_backfill_summary.py       |   66 -
+ scripts/reconcile_price_backfill_state.py          |   32 -
+ scripts/refresh_universe.py                        |   52 -
+ scripts/remove_excluded_listings.py                |  105 --
+ scripts/repair_verified_corporate_actions.py       |   42 -
+ scripts/run_price_backfill.py                      |   40 -
+ scripts/update_data.py                             |   99 --
+ scripts/update_incremental.py                      | 1308 -----------------
+ src/sg_investing/__init__.py                       |    8 +-
+ src/sg_investing/__main__.py                       |    5 +
+ src/sg_investing/analysis.py                       |  437 ------
+ src/sg_investing/calculations/__init__.py          |    5 -
+ src/sg_investing/calculations/dca.py               |  287 ----
+ src/sg_investing/calculations/portfolio.py         |  142 --
+ src/sg_investing/canonical.py                      |  234 +++
+ src/sg_investing/cli.py                            |  110 ++
+ src/sg_investing/data/__init__.py                  |    1 -
+ src/sg_investing/data/backfill.py                  |  433 ------
+ src/sg_investing/data/dividend_backfill.py         |  356 -----
+ src/sg_investing/data/dividend_quality.py          |  501 -------
+ src/sg_investing/data/ingestion.py                 |  167 ---
+ src/sg_investing/data/packs.py                     |  871 -----------
+ src/sg_investing/data/price_quality.py             |  600 --------
+ src/sg_investing/data/providers/__init__.py        |    6 -
+ src/sg_investing/data/providers/base.py            |   42 -
+ src/sg_investing/data/providers/guarded.py         |  122 --
+ src/sg_investing/data/providers/yahoo.py           |  428 ------
+ src/sg_investing/data/storage.py                   |  348 -----
+ src/sg_investing/data/validation.py                |  136 --
+ src/sg_investing/dataset.py                        |  267 ++++
+ src/sg_investing/engine.py                         |   68 -
+ src/sg_investing/models.py                         |  291 +---
+ src/sg_investing/pipeline.py                       |  446 ++++++
+ src/sg_investing/provider.py                       |  234 +++
+ src/sg_investing/site.py                           |  120 ++
+ src/sg_investing/universe.py                       |   89 ++
+ src/sg_investing/universe/__init__.py              |    5 -
+ src/sg_investing/universe/catalog.py               |  101 --
+ src/sg_investing/universe/sources.py               |  225 ---
+ src/sg_investing/validate.py                       |  135 ++
+ 72 files changed, 1891 insertions(+), 14263 deletions(-)
+
+== workflow name-status
+A	.github/workflows/ci.yml
+D	.github/workflows/data-packs.yml
+D	.github/workflows/deploy-tier1.yml
+A	.github/workflows/deploy.yml
+D	.github/workflows/frontend-engine.yml
+D	.github/workflows/static-checks.yml
+D	.github/workflows/sync-r2.yml
+D	.github/workflows/test.yml
+M	.github/workflows/update-data.yml
+D	.github/workflows/update-incremental.yml
+
+== scheduled triggers at head
+.github/workflows/update-data.yml:7:    - cron: "30 22 * * 1-5"
+ci.yml
+deploy.yml
+update-data.yml
+
+== stray legacy publisher files at head (expect none)
+none
+
+== legacy refs in workflows/src/tools (expect none)
+none
+no r2/lfs refs

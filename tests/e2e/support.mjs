@@ -117,3 +117,37 @@ export async function showState(page, app, view, state) {
   }
   if (view !== 'about') await expect(slot.locator('.empty-state, .idle').first()).toBeVisible();
 }
+
+export async function seedLegacyLedger(page, record) {
+  await page.evaluate(async (seeded) => {
+    const openDb = () => new Promise((resolve, reject) => {
+      const request = indexedDB.open('sg-invest-cache', 2);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('ledger')) request.result.createObjectStore('ledger');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const db = await openDb();
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('ledger', 'readwrite');
+      transaction.objectStore('ledger').put(seeded, 'current');
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    db.close();
+  }, record);
+}
+
+export async function readLegacyLedger(page) {
+  return page.evaluate(async () => new Promise((resolve, reject) => {
+    const request = indexedDB.open('sg-invest-cache');
+    request.onsuccess = () => {
+      const db = request.result;
+      const get = db.transaction('ledger', 'readonly').objectStore('ledger').get('current');
+      get.onsuccess = () => { db.close(); resolve(get.result); };
+      get.onerror = () => reject(get.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+}

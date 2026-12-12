@@ -105,8 +105,12 @@ export function describeNotes(result, { requestedStart, requestedEnd } = {}) {
   return out;
 }
 
-export function previousResultLabel(inputsLabel, failed = false) {
-  const head = failed ? 'Previous result — the update did not work' : 'Previous result — inputs changed, updating now';
+export function previousResultLabel(inputsLabel, kind = 'updating') {
+  const head = kind === 'failed'
+    ? 'Previous result — the update did not work'
+    : kind === 'blocked'
+      ? 'Previous result — inputs changed'
+      : 'Previous result — inputs changed, updating now';
   return inputsLabel ? `${head}. Calculated from ${inputsLabel.replace(/\.$/, '')}.` : `${head}.`;
 }
 

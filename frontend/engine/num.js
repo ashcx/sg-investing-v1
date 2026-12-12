@@ -1,18 +1,19 @@
 import Decimal from '../vendor/decimal.mjs';
 
-export const Dec = Decimal.clone({ precision: 28, rounding: Decimal.ROUND_HALF_EVEN });
+export const MAX_SIGNIFICANT_DIGITS = 28;
+export const Dec = Decimal.clone({ precision: MAX_SIGNIFICANT_DIGITS, rounding: Decimal.ROUND_HALF_EVEN });
 export const ZERO = new Dec(0);
 export const ONE = new Dec(1);
 
 const DECIMAL_TEXT = /^\d+(\.\d+)?$/;
 
 /** Significant digits in a decimal text; leading zeros do not count. */
-function significantDigits(text) {
+export function significantDigits(text) {
   return text.replace('.', '').replace(/^0+/, '').length;
 }
 
 export function isDecimalText(value) {
-  return typeof value === 'string' && DECIMAL_TEXT.test(value) && significantDigits(value) <= 28;
+  return typeof value === 'string' && DECIMAL_TEXT.test(value) && significantDigits(value) <= MAX_SIGNIFICANT_DIGITS;
 }
 
 function fixed(value, places) {

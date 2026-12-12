@@ -1,0 +1,14 @@
+Sprint 23 checks at sprint head (redesign/sprint-23, pre-PR; landing pending, T5/T6 BLOCKED-LANDING)
+Date: 2026-12-12. Bootstrap: Python 3.12.3 / pytest 9.2.0 / ruff 0.17.7, Node v22.23.2 / npm 10.9.8.
+
+- npm run lint -> exit 0
+- npm test -> 126 tests, 126 pass, 0 fail (includes new legacy-catalog provenance/count tests)
+- .venv/bin/python -m pytest -q -> exit 0, 99 passed (100 collected, 1 live test deselected by default marker)
+- .venv/bin/ruff check . -> exit 0, all checks passed
+- .venv/bin/ruff format --check . -> exit 0, 85 files already formatted
+- npm run e2e -> 167 passed, exit 0 (includes 2 new legacy-prompt specs and the existing migration spec)
+- npm run check-data -- tests/fixtures/dataset -> exit 0 (10 securities, 0 failures)
+- real data: clone of origin data branch 9758f301ad245582ad05f6af852ddaed8121f77c,
+  build-site exit 0, npm run check-data -- site/data -> exit 0 (1156 securities, 1156 total-return checks, 0 failures)
+- verify skill doctor on local fixture server -> PASS exit 0; browser journey BLOCKED-HARNESS (tools do not resolve in this session), e2e specs are the interim browser evidence
+- production doctor baseline (legacy, pre-landing) -> exit 1 as recorded in entry.txt; post-landing run is T5, BLOCKED-LANDING

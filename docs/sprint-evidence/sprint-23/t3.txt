@@ -1,0 +1,34 @@
+S23-T3 first-visit migration prompt + UUID resolver 2026-12-11T17:59:46Z
+
+Generator (Build the Lever): tools/generate-legacy-map.mjs
+- Input: git show origin/main:frontend/data/catalog.json (commit 70fee98088185086884d3bf9789b88ed5943afa0)
+- Output: frontend/app/legacy-catalog.json, sha256 of input catalog 19cd395f6f29723647539b79cb3a3836c6914f9c55899e078d6090fdc7184e3c
+- Wrote 3170 security_ids, 87 duplicate rows (agree on ticker), 2 excluded ids recorded unmapped
+- Determinism: rerun produced identical output sha256
+- Known-bad control: catalog with one security_id naming two tickers -> generator exits 1, writes nothing trusted
+
+Resolver: frontend/app/storage.js resolveLegacySymbol maps UUID -> ticker via bundled legacy-catalog.json,
+ticker fallback for seeded fixtures, null when ticker not in redesign catalog. Prompt state in localStorage
+sg-invest.legacy-migration-prompt.v1 (legacyPromptHandled/markLegacyPromptHandled).
+
+Prompt: frontend/app/views/portfolio.js offerLegacyMigration on mount. Populated legacy store -> one offer
+(Import my old ledger / Not now). Decline or import marks handled. Legacy store only read (readonly txn).
+
+Verification:
+- npm run lint -> exit 0 (eslint ecmaVersion bumped to 2025 for JSON import attributes)
+- npm test -> see checks.txt at head (126+ passing, new legacy-catalog.test.mjs asserts provenance/counts/pairs)
+- npx playwright test tests/e2e/legacy-prompt.spec.mjs tests/e2e/portfolio.spec.mjs -> 22 passed
+  First run failed 3: the mount probe creates an empty IDB v1 shell on a fresh origin, so the seed helper's
+  v1 upgrade never created the store. Fixed seed helper to open v2 (root cause in test seeding, probe itself
+  only reads). Rerun: 22 passed, exit 0.
+- E2E prompt spec: UUID AAPL row resolves, totals equal direct-ticker engineLedger worth, unknown UUID
+  reported as Row 3 skip, legacy record byte-identical after import and after decline, decline remembered
+  across reload, no prompt without a legacy ledger.
+
+Browser journey via verify skill: see final verification section (attempted, result recorded there).
+
+Verify-skill surface (2026-12-12): launch.sh + doctor.sh against the local fixture server PASS
+(last_price_date 2026-12-04, 10 securities, legacy-catalog.json HTTP 200). Browser driving tools do not
+resolve in this session (Code Mode search for browser tools returned no items), so the verify-skill browser
+journey is BLOCKED-HARNESS. Interim evidence: the Playwright e2e prompt specs above (22 passed) drive the
+same served app in Chromium.

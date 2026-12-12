@@ -5,11 +5,7 @@ export const monthOf = (iso) => iso.slice(0, 7);
 
 export const dayOf = (iso) => iso.slice(8, 10);
 
-export function isIsoDate(iso) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso ?? '')) return false;
-  const date = new Date(`${iso}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso;
-}
+export { isIsoDate } from '../engine/index.js';
 
 export function lastDayOfMonth(ym) {
   const [year, month] = ym.split('-').map(Number);

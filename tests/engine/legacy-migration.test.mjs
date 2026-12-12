@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { catalog } from '../../frontend/app/data.js';
-import { migrateLegacyLedger } from '../../frontend/app/storage.js';
+import { commitLegacyLedger, migrateLegacyLedger, planLegacyLedger } from '../../frontend/app/storage.js';
 import { replay } from '../../frontend/engine/index.js';
 import { assertOk, buildMarket } from './support.mjs';
 
@@ -40,6 +40,24 @@ function fakeTarget(initial = []) {
 }
 
 describe('legacy migration with injected adapters', () => {
+  it('plans without writing, then commits only the planned candidate', async () => {
+    const target = fakeTarget();
+    const plan = await planLegacyLedger({
+      source: fakeSource(structuredClone(fixture.legacy_transactions)),
+      target,
+      resolveSymbol: (id) => byId.get(id),
+    });
+    assert.equal(target.entries.length, 0);
+    assert.equal(plan.added.length, 7);
+    assert.equal(plan.candidate.length, 7);
+
+    const report = await commitLegacyLedger(plan, target);
+    assert.equal(report.saved, true);
+    assert.equal(report.added.length, 7);
+    assert.equal(report.total, 7);
+    assert.equal(target.entries.length, 7);
+  });
+
   it('imports every seeded legacy type, leaves the source untouched, and replays to the golden totals', async () => {
     const rows = structuredClone(fixture.legacy_transactions);
     const source = fakeSource(rows);

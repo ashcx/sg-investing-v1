@@ -290,6 +290,58 @@ def test_a_previously_excluded_symbol_is_retried_by_update(tmp_path):
     assert set(universe(dataset.root)) == {"AAA", "LATE"}
 
 
+def test_a_provider_check_exclusion_is_not_refetched_by_update(tmp_path):
+    fake = provider(AAA=truth(), GATE=truth(), DIV=truth())
+    dataset, _ = boot(tmp_path, fake, "AAA", "GATE", "DIV")
+    differs = "total return 0.1 differs from provider 0.2 by more than 0.5%"
+    dividend = (
+        "total-return check failed: invalid_data: "
+        "A dividend on 2026-01-06 is at least the prior close."
+    )
+    exclude(dataset, [Exclusion("GATE", differs), Exclusion("DIV", dividend)], NOW)
+    fake.history_calls.clear()
+    dataset, status = run_update(tmp_path, fake, "AAA", "GATE", "DIV")
+    fetched = {symbol for symbols, _start in fake.history_calls for symbol in symbols}
+    assert "GATE" not in fetched
+    assert "DIV" not in fetched
+    assert {e.symbol: e.reason for e in status.excluded} == {"DIV": dividend, "GATE": differs}
+    assert list(universe(dataset.root)) == ["AAA"]
+
+
+def test_a_short_history_exclusion_retries_and_publishes_when_history_grows(tmp_path):
+    short = Truth(closes=tuple(wavy_closes(DAYS[:10])))
+    fake = provider(AAA=truth(), SHORT=short)
+    _, status = boot(tmp_path, fake, "AAA", "SHORT")
+    assert [(e.symbol, e.reason) for e in status.excluded] == [
+        ("SHORT", "fewer than 20 trading days")
+    ]
+    fake.truths["SHORT"] = truth()
+    dataset, status = run_update(tmp_path, fake, "AAA", "SHORT")
+    assert status.excluded == ()
+    assert set(universe(dataset.root)) == {"AAA", "SHORT"}
+
+
+def test_an_excluded_symbol_removed_from_the_universe_drops_out_of_status(tmp_path):
+    fake = provider(AAA=truth(), GONE=truth())
+    dataset, _ = boot(tmp_path, fake, "AAA", "GONE")
+    differs = "total return 0.1 differs from provider 0.2 by more than 0.5%"
+    exclude(dataset, [Exclusion("GONE", differs)], NOW)
+    dataset, status = run_update(tmp_path, fake, "AAA")
+    assert status.excluded == ()
+    assert list(universe(dataset.root)) == ["AAA"]
+
+
+def test_a_new_symbol_fetches_and_publishes_on_update(tmp_path):
+    fake = provider(AAA=truth(), NEW=truth())
+    boot(tmp_path, fake, "AAA")
+    fake.history_calls.clear()
+    dataset, status = run_update(tmp_path, fake, "AAA", "NEW")
+    fetched = {symbol for symbols, _start in fake.history_calls for symbol in symbols}
+    assert "NEW" in fetched
+    assert status.excluded == ()
+    assert set(universe(dataset.root)) == {"AAA", "NEW"}
+
+
 def test_bootstrapping_a_subset_keeps_the_rest_of_the_dataset(tmp_path):
     fake = provider(AAA=truth(), BBB=truth())
     boot(tmp_path, fake, "AAA", "BBB")

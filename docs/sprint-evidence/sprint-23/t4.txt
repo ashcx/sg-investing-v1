@@ -1,0 +1,55 @@
+S23-T4 rollback drill 2026-12-11T18:04:55Z
+
+Scratch only: /tmp/opencode/sg-s23-rollback + /tmp/opencode/sg-s23-rollback-data. No real branches touched, no push, no force-push.
+
+Commands (per docs/deployment.md Rollback):
+  git switch main
+  git merge --no-ff origin/redesign/sprint-22  (M1, integrated stack landing simulation)
+  git merge --no-ff origin/redesign/sprint-23  (M2)
+  <python> -m sg_investing build-site --data <scratch-data> --out site
+  node tools/check-data.mjs site/data   (local deploy-build equivalent of npm run check-data -- site/data)
+  git switch -c revert/bad-merge; git revert --no-edit -m 1 <M2>
+  build+check again at reverted tip
+  git -C <scratch-data> revert --no-edit HEAD; rebuild; check again
+
+Corrected drill run:
+
+== clone scratch repo and data 2026-12-11T18:03:14Z
+Your branch is up to date with 'origin/data'.
+data tip: 9758f301ad245582ad05f6af852ddaed8121f77c
+events
+fx
+prices
+status.json
+universe.json
+
+== scratch landing: integrated -> scratch main (merge M1), then sprint-23 tip (merge M2) 2026-12-11T18:03:16Z
+M1=ffa744e05acccd78c7d594588ddebe97d77761b9
+M2=dc857b51a789ce580fd9f5dba3cc8db8c8beead7
+
+== build+check at landed tip M2 2026-12-11T18:03:17Z
+landed-M2 build-site exit:0
+landed-M2 check-data exit:0 (check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures)
+landed-M2 seconds: 29
+
+== code rollback: revert -m 1 M2 on revert branch (documented commands, no force-push) 2026-12-11T18:03:46Z
+revert exit:0
+reverted tip: 5ba0a8e1345e39b8c6d1304554148c395437290d
+legacy-catalog.json absent after revert (expected: M2 added it)
+deploy.yml present after revert (expected: M1 kept)
+reverted-code build-site exit:0
+reverted-code check-data exit:0 (check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures)
+reverted-code seconds: 29
+
+== data rollback: revert data tip in scratch data clone, rebuild, check 2026-12-11T18:04:15Z
+data revert exit:0 new tip: 68fc6e73b31a89c90bdec1ddb18f8b67f8a8213b
+reverted-data-on-M2-tree build-site exit:0
+reverted-data-on-M2-tree check-data exit:0 (check-data: 1158 securities, 1153 total-return checks, 5 without a check, 0 failures)
+reverted-data-on-M2-tree seconds: 29
+
+== done total seconds: 90 2026-12-11T18:04:44Z
+scratch only under /tmp/opencode/sg-s23-rollback and /tmp/opencode/sg-s23-rollback-data; no push performed: ## main...origin/main [ahead 162]
+
+First-attempt note: an initial drill reverted the whole sprint-22+23 landing back to integrated-only code, which fails check-data against the current data branch (O08.SI window). Deployment rollback reverts the one bad merge, so the drill was corrected to M1=sprint-22 tip, M2=sprint-23 tip, revert M2 only. That run is above, all green.
+
+Correction (appended 2026-12-12, gate fix round 1): the command list above originally read `git switch -c main origin/main`. That form fails verbatim on a fresh default clone, where the main branch already exists (`fatal: a branch named 'main' already exists`, exit 128; reproduced in gate23-fix1 before/after runs). The list now shows the deployment.md form, `git switch main`, which exits 0 on a fresh clone. The original wording is recorded here rather than silently rewritten away.

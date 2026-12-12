@@ -1,8 +1,10 @@
 import { catalog } from './data.js';
 import { checkEntry } from './entry.js';
+import legacyCatalog from './legacy-catalog.json' with { type: 'json' };
 import { mapLegacyRow } from './legacy-mapping.js';
 
 const KEY = 'sg-invest.portfolio.v1';
+const LEGACY_PROMPT_KEY = 'sg-invest.legacy-migration-prompt.v1';
 
 /** Saved entries. Anything unreadable is skipped, and a blocked browser store gives an empty list. */
 export function loadEntries() {
@@ -29,13 +31,37 @@ export function localStorageTarget() {
   return { read: () => loadEntries(), write: (entries) => saveEntries(entries) };
 }
 
+/** True once the first-visit migration offer has been answered or imported. */
+export function legacyPromptHandled() {
+  try {
+    return localStorage.getItem(LEGACY_PROMPT_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Remembers the offer is done, so it is not shown again. */
+export function markLegacyPromptHandled() {
+  try {
+    localStorage.setItem(LEGACY_PROMPT_KEY, 'handled');
+  } catch {
+    // A blocked store just means the offer may show again next visit.
+  }
+}
+
 /**
- * Resolves a legacy security_id against the redesign catalog. Legacy ids are
- * tickers in seeded fixtures; production UUID ids resolve in Sprint 23, where
- * the first-visit migration prompt owns the legacy catalog mapping.
+ * Resolves a legacy security_id against the redesign catalog. Production ids
+ * are UUIDs mapped through the bundled legacy catalog (generated from the
+ * legacy `main` catalog, provenance in legacy-catalog.json `source`); a
+ * plain ticker id still resolves for seeded fixtures. Unknown ids and ids
+ * whose ticker is not in the redesign catalog return null.
  */
 export function resolveLegacySymbol(securityId) {
-  return typeof securityId === 'string' && catalog.bySymbol.has(securityId) ? securityId : null;
+  if (typeof securityId !== 'string' || !securityId) return null;
+  const mapped = Object.hasOwn(legacyCatalog.ticker_by_security_id, securityId)
+    ? legacyCatalog.ticker_by_security_id[securityId]
+    : securityId;
+  return catalog.bySymbol.has(mapped) ? mapped : null;
 }
 
 function requestToPromise(request) {
@@ -47,7 +73,8 @@ function requestToPromise(request) {
 
 /**
  * Reads the legacy ledger store (`sg-invest-cache`, store `ledger`, key `current`)
- * without ever writing to it. Opens without a version so it creates nothing.
+ * without ever writing to it. Opens without a version and runs only a
+ * readonly transaction, so the ledger contents are never changed.
  */
 export function legacyIndexedDbSource() {
   return {
@@ -73,12 +100,13 @@ export function legacyIndexedDbSource() {
 }
 
 /**
- * Migrates legacy rows into the current list through injected adapters, so Node
- * tests run without browser storage. The source is only read. Entries already
- * present by id are left alone, so running migration twice adds nothing twice.
- * Returns { added, skipped: [{ row, reason }], duplicates, saved, total }.
+ * Builds the migration candidate through injected adapters, so Node tests run
+ * without browser storage. The source is only read and nothing is written:
+ * the caller evaluates `candidate` first and commits only on success. Entries
+ * already present by id are left alone, so planning twice adds nothing twice.
+ * Returns { current, candidate, added, skipped: [{ row, reason }], duplicates, total }.
  */
-export async function migrateLegacyLedger({ source, target, resolveSymbol }) {
+export async function planLegacyLedger({ source, target, resolveSymbol }) {
   const rows = await source.readRows();
   const current = await target.read();
   const knownIds = new Set(current.map((entry) => entry.id).filter(Boolean));
@@ -107,7 +135,18 @@ export async function migrateLegacyLedger({ source, target, resolveSymbol }) {
       skipped.push({ row: index + 1, reason: 'This old row could not be read.' });
     }
   });
+  return { current, candidate: [...current, ...added], added, skipped, duplicates, total: rows.length };
+}
+
+/** Persists a planned candidate. Returns { added, skipped, duplicates, saved, total }. */
+export async function commitLegacyLedger(plan, target) {
+  const { added, skipped, duplicates, total } = plan;
   let saved = true;
-  if (added.length) saved = (await target.write([...current, ...added])) !== false;
-  return { added, skipped, duplicates, saved, total: rows.length };
+  if (added.length) saved = (await target.write(plan.candidate)) !== false;
+  return { added, skipped, duplicates, saved, total };
+}
+
+/** Plans and immediately commits a migration. Returns the commit report. */
+export async function migrateLegacyLedger({ source, target, resolveSymbol }) {
+  return commitLegacyLedger(await planLegacyLedger({ source, target, resolveSymbol }), target);
 }

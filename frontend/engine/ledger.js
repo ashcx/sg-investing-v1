@@ -2,9 +2,12 @@ import { isIsoDate } from './dates.js';
 import { Dec, isDecimalText } from './num.js';
 import { failure } from './result.js';
 
-const TYPES = new Set(['buy', 'sell', 'dividend', 'cash_deposit', 'cash_withdrawal']);
-const SYMBOL_TYPES = new Set(['buy', 'sell', 'dividend']);
-const CURRENCY = /^[A-Z]{3}$/;
+export const TRADE_TYPES = new Set(['buy', 'sell', 'dividend', 'cash_deposit', 'cash_withdrawal']);
+export const SYMBOL_TRADE_TYPES = new Set(['buy', 'sell', 'dividend']);
+
+export function isCurrencyCode(value) {
+  return typeof value === 'string' && /^[A-Z]{3}$/.test(value);
+}
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -45,17 +48,17 @@ function hasSymbol(trade) {
   return given(trade, 'symbol') && trade.symbol !== '';
 }
 
-/** The canonical type: `type` wins, `side` is the buy/sell alias kept for pre-Sprint-17 ledgers. */
+/** The canonical type: `type` wins; `side` is accepted as the buy/sell alias. */
 function typeOf(trade) {
   const hasType = given(trade, 'type');
   const hasSide = given(trade, 'side');
   if (hasType && hasSide && trade.type !== trade.side) return null;
-  if (hasType) return TYPES.has(trade.type) ? trade.type : null;
+  if (hasType) return TRADE_TYPES.has(trade.type) ? trade.type : null;
   return trade.side === 'buy' || trade.side === 'sell' ? trade.side : null;
 }
 
 function currencyError(trade) {
-  if (given(trade, 'currency') && (typeof trade.currency !== 'string' || !CURRENCY.test(trade.currency))) {
+  if (given(trade, 'currency') && !isCurrencyCode(trade.currency)) {
     return 'currency must be a three-letter code';
   }
   return null;
@@ -117,7 +120,7 @@ function tradeError(trade) {
   if (!isIsoDate(trade.date)) return 'date must be a YYYY-MM-DD date';
   const type = typeOf(trade);
   if (!type) return 'type must be buy, sell, dividend, cash_deposit or cash_withdrawal';
-  if (SYMBOL_TYPES.has(type) && typeof trade.symbol !== 'string') return 'symbol must be a string';
+  if (SYMBOL_TRADE_TYPES.has(type) && typeof trade.symbol !== 'string') return 'symbol must be a string';
   return amountError(trade, type);
 }
 
@@ -148,7 +151,7 @@ export function parseLedger(market, trades) {
     const error = tradeError(trade);
     if (error) return failure('invalid_input', `trade ${seq + 1}: ${error}`);
     const entry = entryOf(trade, seq);
-    if (SYMBOL_TYPES.has(entry.type)) {
+    if (SYMBOL_TRADE_TYPES.has(entry.type)) {
       const security = market.securities.get(trade.symbol);
       if (!security) return failure('unknown_symbol', `${trade.symbol} is not in the market`, { symbol: trade.symbol });
       if (security.prices.dates.length === 0) {

@@ -221,10 +221,16 @@ later.
 
    ```bash
    git fetch origin +refs/heads/data:refs/remotes/origin/data
+   git worktree remove --force ../sg-invest-baseline 2>/dev/null || true
+   git worktree prune
    git worktree add --detach ../sg-invest-baseline origin/data
    .venv/bin/python -m sg_investing build-site --data ../sg-invest-baseline --out site-baseline
    npm run check-data -- site-baseline/data
    ```
+
+   The remove and prune lines make the step re-runnable. An earlier
+   baseline worktree at the same path is discarded first, so
+   `worktree add` never fails on a leftover registration.
 
 2. Build the updated data and record the failures.
 
