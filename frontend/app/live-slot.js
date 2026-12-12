@@ -59,11 +59,12 @@ function syncPrevious({ stage, retention, previous, extra, kind }) {
   if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status', tabindex: '-1' });
   if (retention.label.textContent !== labelText) retention.label.textContent = labelText;
   if (stage.className !== 'previous-result') stage.className = 'previous-result';
-  const hadFocus = previous.node instanceof Node
-    && document.activeElement instanceof Node && previous.node.contains(document.activeElement);
+  const hadFocus = document.activeElement instanceof Node
+    && (previous.node?.contains?.(document.activeElement)
+      || retention.extra?.contains?.(document.activeElement));
   if (previous.node instanceof HTMLElement) previous.node.inert = true;
-  if (hadFocus) { retention.rescue = true; retention.label.focus({ preventScroll: true }); }
   if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
+  if (hadFocus) { retention.rescue = true; retention.label.focus({ preventScroll: true }); }
   retention.extra = syncExtra(stage, retention.extra, previous.node, extra);
 }
 
@@ -77,9 +78,10 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
   const retention = { label: null, extra: null };
 
   function show(node, announcement = null) {
-    retention.extra = null;
+    const focusInside = stage.contains(document.activeElement); retention.extra = null;
     if (node instanceof HTMLElement) node.inert = false;
     if (stage.className !== '') stage.className = '';
+    if (focusInside) retention.rescue = true;
     if (!(stage.childNodes.length === 1 && stage.firstChild === node)) stage.replaceChildren(node);
     shown = true;
     setAnnouncer(announcer, announcement);

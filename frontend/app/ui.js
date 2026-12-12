@@ -4,7 +4,6 @@ export function button(label, onClick, kind = 'secondary') {
   return h('button', { type: 'button', class: `btn btn-${kind}`, onClick }, label);
 }
 
-/** A calm "working on it" block sized like the result it precedes, so the page does not jump. */
 export function loading(text) {
   return h('div', { class: 'loading', role: 'status', 'aria-busy': 'true' },
     h('span', { class: 'loading-row' },

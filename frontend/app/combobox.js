@@ -53,14 +53,18 @@ function comboInput({ inputId, listId, placeholder, text }) {
   });
 }
 
+const watchedLists = new Set();
+let resizeWired = false;
+
 function recapList(input, list) {
-  if (!list.hidden) capListToViewport(input, list);
+  if (!list.hidden && list.isConnected) capListToViewport(input, list);
 }
 
 function capListToViewport(input, list) {
-  if (!list.dataset.watchResize) {
-    list.dataset.watchResize = '1';
-    window.addEventListener('resize', () => recapList(input, list));
+  watchedLists.add({ input, list });
+  if (!resizeWired) {
+    resizeWired = true;
+    window.addEventListener('resize', () => watchedLists.forEach((pair) => recapList(pair.input, pair.list)));
   }
   const box = input.getBoundingClientRect();
   const room = Math.max(140, window.innerHeight - box.bottom - 16);

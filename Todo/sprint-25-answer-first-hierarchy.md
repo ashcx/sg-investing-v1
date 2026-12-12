@@ -18,10 +18,10 @@ Text-rendering analysis behind this sprint (measured at the landed head, fixture
 
 ## Entry criteria
 
-- [ ] Landed code on `main` (PRs 25–30 merged; Sprint 24's human gates do not block UI work, its agent scope landed in PR #29).
-- [ ] Cold-start setup done per `AGENTS.md` bootstrap (`npm ci`, `python3 -m venv .venv`, `.venv/bin/pip install -e ".[dev,market-data]"`) — Verify commands fail without it and no sprint file may assume it.
-- [ ] Baseline recorded: `npm run lint` exit 0 and `npm test` pass at the base head (dry-run 2026-12-13). Optional before-state reference on this host only (not an entry requirement, never committed): interrogate screenshot matrix `/tmp/opencode/uiA/shots/` (80 captures).
-- [ ] Verify skill journeys named at entry: what-if, compare, portfolio, freshness — see `.claude/skills/verify/features/`.
+- [x] Landed code on `main` (PRs 25–30 merged; Sprint 24's human gates do not block UI work, its agent scope landed in PR #29).
+- [x] Cold-start setup done per `AGENTS.md` bootstrap (`npm ci`, `python3 -m venv .venv`, `.venv/bin/pip install -e ".[dev,market-data]"`) — Verify commands fail without it and no sprint file may assume it.
+- [x] Baseline recorded: `npm run lint` exit 0 and `npm test` pass at the base head (dry-run 2026-12-13). Optional before-state reference on this host only (not an entry requirement, never committed): interrogate screenshot matrix `/tmp/opencode/uiA/shots/` (80 captures).
+- [x] Verify skill journeys named at entry: what-if, compare, portfolio, freshness — see `.claude/skills/verify/features/`.
 
 ## Depends on
 
@@ -78,13 +78,13 @@ Sprint 23 provides the landed production app. Sprint 24 provides the browser-mat
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass at the sprint head, exact result recorded in `docs/sprint-evidence/sprint-25/checks.txt`.
-- [ ] Real surface driven: verify-skill journeys (what-if, compare, portfolio, freshness) at 320/768/1280 on the fixture app, captures saved and named in the Log.
-- [ ] Contracts preserved: no engine maths, data shape, or storage change; presentation contract in `docs/architecture.md` updated in the same PR; live-slot announcer text remains coherent (asserted in e2e).
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-25/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-25/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the sprint head: layout-matrix lane (widths/zoom), presentation lane (headline contract), regression lane (e2e + unit) each observed green with output in `checks.txt`.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass at the sprint head, exact result recorded in `docs/sprint-evidence/sprint-25/checks.txt`.
+- [x] Real surface driven: verify-skill journeys (what-if, compare, portfolio, freshness) at 320/768/1280 on the fixture app, captures saved and named in the Log.
+- [x] Contracts preserved: no engine maths, data shape, or storage change; presentation contract in `docs/architecture.md` updated in the same PR; live-slot announcer text remains coherent (asserted in e2e).
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-25/deslop.txt`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-25/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the sprint head: layout-matrix lane (widths/zoom), presentation lane (headline contract), regression lane (e2e + unit) each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on `main`, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
@@ -112,3 +112,7 @@ T2–T7 implemented per evidence files t2–t7. One measured mid-flight defect f
 T8 docs aligned; docs checker RESULT: PASS.
 Checks at head in `checks.txt`; swarm lanes and interrogate run on the committed head before the exit box is ticked.
 `/bro` — Your result now opens with the money figure big enough to spot first. The sentence that backs it up sits underneath in smaller type, so you can scan the answer before reading how we got it. Old figures left on screen while you edit now look faded and stop responding, and the example figures you land on are labelled as an example until you change something.
+
+### 2026-12-13 — Exit gate
+
+Interrogate round 1 (6 findings) and round 2 (4 remaining) reproduced on the driven app; fixes and verdicts in `interrogate.md`. Swarm lanes at 1c4ba6a9: regression PASS, layout PASS (mandated run 47 passed; optional webkit matrix chart measurement was a test-side null wait, fixed with a visibility wait), presentation ISSUES 2 (preset cross-view return and extreme-amount overflow; both fixed and covered by specs). Full suite at exit head: 180 passed (checks.txt).

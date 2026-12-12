@@ -123,7 +123,7 @@ test('an extreme amount still fits a 320px phone', async ({ page, app }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await app.open('what-if');
   await page.getByLabel('Amount', { exact: true }).fill('10000000000');
-  await expect(page.locator('[data-view="what-if"] .headline')).toContainText('S$');
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText('S$10,000,000,000');
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

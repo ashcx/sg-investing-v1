@@ -7,7 +7,7 @@ import { shortNameOf } from './names.js';
 import { startDate } from './calc.js';
 import { dayOf } from './dates.js';
 import { amountOf, snapshotInputs } from './state.js';
-import { withholdingText, withholdingToken } from './tax.js';
+import { WITHHOLDING_FOOTNOTE_MARKER, withholdingText, withholdingToken } from './tax.js';
 import { button, noteList } from './ui.js';
 
 const COUNT_WORDS = ['none', 'one', 'both', 'all three', 'all four'];
@@ -70,7 +70,7 @@ function table(good, snap) {
     h('tbody', null, good.map((row) => tableRow(row, snap)))));
   const sentences = [...new Set(good.map((r) => withholdingText(catalog.bySymbol.get(r.symbol))))];
   const footnote = h('p', { class: 'compare-footnote' },
-    h('strong', null, '* '), sentences.join(' '));
+    h('strong', null, `${WITHHOLDING_FOOTNOTE_MARKER} `), sentences.join(' '));
   return [wrap, footnote];
 }
 

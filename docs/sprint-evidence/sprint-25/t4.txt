@@ -6,3 +6,10 @@ keyboard reachability as current.
 Preset: what-if and compare forms carry "Example — change any field to see your own figures." until the
 first picker/form edit dismisses it. Measured in sprint25-hierarchy test 2 (visible on virgin landing,
 gone after Amount edit).
+Interrogate round 1 reproduced: label returning on remount/view-switch over edited figures, dismissal
+missed on result-side actions, and focus dropping to BODY when inert was applied. Fixes in 656c5c54:
+dismissal persisted in shared dismissed flag in state.js (exampleLabelDismissed) and fired from applyAction in both views; focus
+inside a node going inert is rescued to the previous label, then to the persistent announcer on settle.
+Regression specs: "example label stays dismissed after leaving and returning" and "activating a result
+button that goes stale lands focus on the previous label, not the body" both pass. Extreme amounts
+(S$10bn) at 320px also measured overflow-free after .hl-value gained overflow-wrap anywhere.

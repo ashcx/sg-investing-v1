@@ -33,10 +33,11 @@ export function withholdingText(security) {
   return '0% dividend withholding in this simple model for this listing.';
 }
 
-/** Short table token for the withholding rate, e.g. "30%*". The "*" points at the shared footnote. */
+export const WITHHOLDING_FOOTNOTE_MARKER = '*';
+
 export function withholdingToken(security) {
-  if (!validWithholding(security?.withholding)) return 'unknown*';
-  return `${percent(Number(security.withholding)).replace('.0', '')}*`;
+  if (!validWithholding(security?.withholding)) return `unknown${WITHHOLDING_FOOTNOTE_MARKER}`;
+  return `${percent(Number(security.withholding)).replace('.0', '')}${WITHHOLDING_FOOTNOTE_MARKER}`;
 }
 
 export function catalogWithholdingText(universe) {

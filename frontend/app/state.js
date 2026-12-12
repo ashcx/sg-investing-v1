@@ -3,8 +3,15 @@ import { POPULAR } from './popular.js';
 
 export const MAX_COMPARE = 4;
 
-/** True once the user changes any field this session; the landing figures stop being labelled an example. */
-export const presetState = { dismissed: false };
+let exampleDismissed = false;
+
+export function exampleLabelDismissed() {
+  return exampleDismissed;
+}
+
+export function dismissExampleLabel() {
+  exampleDismissed = true;
+}
 
 /** The choices shared by What if? and Compare. Carrying them across views is just reading this object. */
 export const inputs = {

@@ -8,7 +8,7 @@ import { nameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { renderResult } from '../result-card.js';
 import { go } from '../router.js';
-import { amountOf, inputs, presetState, snapshotInputs, validate } from '../state.js';
+import { amountOf, dismissExampleLabel, exampleLabelDismissed, inputs, snapshotInputs, validate } from '../state.js';
 import { catalog } from '../data.js';
 import { button, noteList } from '../ui.js';
 
@@ -23,8 +23,8 @@ function failureCard(failure, onAction) {
 export function mount(container) {
   let picker = null;
   let form = null;
-  const preset = presetState.dismissed ? null : h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
-  const dismissPreset = () => { presetState.dismissed = true; preset?.remove(); };
+  const preset = exampleLabelDismissed() ? null : h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
+  const dismissPreset = () => { dismissExampleLabel(); preset?.remove(); };
 
   function applyAction(action) {
     dismissPreset();

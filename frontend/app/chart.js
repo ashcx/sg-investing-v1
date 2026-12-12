@@ -4,7 +4,6 @@ import { compactSgd, longDate, sgd } from './format.js';
 
 const MARGIN = { top: 10, right: 14, bottom: 26, left: 54 };
 
-/** Chart height tracks width (about 48% of it, bounded), never a fixed height at every width. */
 function heightFor(width) {
   return Math.max(110, Math.min(320, Math.round(width * 0.48)));
 }
@@ -24,7 +23,7 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 function tickLabel(time, spanMs, inner) {
   const date = new Date(time);
   const month = MONTH_NAMES[date.getUTCMonth()];
-  if (spanMs < 70 * 86_400_000) return `${date.getUTCDate()} ${month}`;
+  if (spanMs < 70 * 86_400_000) return inner < 140 ? String(date.getUTCDate()) : `${date.getUTCDate()} ${month}`;
   if (spanMs > 2.5 * 365.25 * 86_400_000) {
     return inner < 140 ? `'${String(date.getUTCFullYear()).slice(2)}` : String(date.getUTCFullYear());
   }
@@ -55,6 +54,67 @@ function scalesFor(model, width) {
   };
 }
 
+function tickSpan(xAt, labelFor, time, anchor) {
+  const x = xAt(time);
+  const w = labelFor(time).length * 6.9 + 2;
+  if (anchor === 'start') return [x, x + w];
+  if (anchor === 'end') return [x - w, x];
+  return [x - w / 2, x + w / 2];
+}
+
+function greedyTicks(model, interior, xAt, labelFor) {
+  const endSpan = tickSpan(xAt, labelFor, model.maxTime, 'end');
+  const kept = [model.minTime];
+  const taken = new Set([labelFor(model.minTime)]);
+  for (const time of [...interior].sort((a, b) => a - b)) {
+    if (time === model.minTime || time === model.maxTime || taken.has(labelFor(time))) continue;
+    const [left, right] = tickSpan(xAt, labelFor, time, 'middle');
+    const prevRight = tickSpan(xAt, labelFor, kept.at(-1), kept.length === 1 ? 'start' : 'middle')[1];
+    if (left >= prevRight + 2 && right <= endSpan[0] - 2) {
+      kept.push(time);
+      taken.add(labelFor(time));
+    }
+  }
+  while (kept.length > 1 && tickSpan(xAt, labelFor, kept.at(-1), 'middle')[1] > endSpan[0] - 2) kept.pop();
+  if (labelFor(model.maxTime) !== labelFor(model.minTime)) {
+    while (kept.length > 1 && taken.has(labelFor(model.maxTime))) {
+      taken.delete(labelFor(kept.at(-1)));
+      kept.pop();
+    }
+    kept.push(model.maxTime);
+    taken.add(labelFor(model.maxTime));
+  }
+  return { kept, taken };
+}
+
+function fillTicks({ kept, taken, xAt, labelFor }) {
+  while (kept.length < 4) {
+    let best = null;
+    for (let i = 1; i < kept.length; i += 1) {
+      const at = Math.round((kept[i] + kept[i - 1]) / 2);
+      const [left, right] = tickSpan(xAt, labelFor, at, 'middle');
+      const beforeRight = tickSpan(xAt, labelFor, kept[i - 1], i === 1 ? 'start' : 'middle')[1];
+      const afterLeft = tickSpan(xAt, labelFor, kept[i], i === kept.length - 1 ? 'end' : 'middle')[0];
+      if (!taken.has(labelFor(at)) && left >= beforeRight + 2 && right <= afterLeft - 2) {
+        if (!best || afterLeft - beforeRight > best.room) best = { at, room: afterLeft - beforeRight };
+      }
+    }
+    if (!best) break;
+    kept.push(best.at);
+    kept.sort((a, b) => a - b);
+    taken.add(labelFor(best.at));
+  }
+  return kept;
+}
+
+function pickTicks(model, xAt, inner) {
+  const labelFor = (time) => tickLabel(time, model.maxTime - model.minTime, inner);
+  const wanted = Math.max(2, Math.floor(inner / 70));
+  const interior = timeTicks(model.minTime, model.maxTime, wanted).map((t) => t.time);
+  const { kept, taken } = greedyTicks(model, interior, xAt, labelFor);
+  return fillTicks({ kept, taken, xAt, labelFor });
+}
+
 function axes(model, width, { y, xAt, height }) {
   const rows = model.ticks.map((value) => {
     const at = y({ value });
@@ -62,45 +122,8 @@ function axes(model, width, { y, xAt, height }) {
       svg('line', { class: 'grid', x1: MARGIN.left, x2: width - MARGIN.right, y1: at, y2: at }),
       svg('text', { class: 'axis', x: MARGIN.left - 8, y: at + 4, 'text-anchor': 'end' }, compactSgd(value)));
   });
-  const inner = width - MARGIN.left - MARGIN.right;
-  const spanMs = model.maxTime - model.minTime;
-  const minGap = inner < 140 ? 20 : 34;
-  const labelFor = (time) => tickLabel(time, spanMs, inner);
-  const wanted = Math.max(2, Math.floor(inner / 90));
-  const interior = timeTicks(model.minTime, model.maxTime, wanted).map((t) => t.time);
-  const seenLabels = new Set();
-  const candidates = [model.minTime, ...interior, model.maxTime]
-    .filter((time, i, all) => all.indexOf(time) === i)
-    .sort((a, b) => a - b)
-    .filter((time) => {
-      const label = labelFor(time);
-      if (time !== model.maxTime && seenLabels.has(label)) return false;
-      seenLabels.add(label);
-      return true;
-    });
-  const kept = [];
-  for (const time of candidates) {
-    if (time === model.maxTime) {
-      while (kept.length > 1 && xAt(time) - xAt(kept.at(-1)) < minGap) kept.pop();
-      if (labelFor(time) !== labelFor(kept[0])) kept.push(time);
-      continue;
-    }
-    if (!kept.length || xAt(time) - xAt(kept.at(-1)) >= minGap) kept.push(time);
-  }
-  while (kept.length < 4 && kept.length > 1) {
-    const gaps = kept.slice(1)
-      .map((time, i) => ({ at: Math.round((time + kept[i]) / 2), size: time - kept[i] }))
-      .sort((a, b) => b.size - a.size);
-    const widest = gaps.find((gap) => !kept.includes(gap.at)
-      && xAt(gap.at) - xAt(kept[kept.indexOf(gap.at) - 1] ?? kept[0]) >= 0
-      && !kept.map(labelFor).includes(labelFor(gap.at)));
-    if (!widest) break;
-    const before = kept.filter((time) => time < widest.at).at(-1);
-    const after = kept.find((time) => time > widest.at);
-    if (xAt(widest.at) - xAt(before) < minGap || xAt(after) - xAt(widest.at) < minGap) break;
-    kept.push(widest.at);
-    kept.sort((a, b) => a - b);
-  }
+  const kept = pickTicks(model, xAt, width - MARGIN.left - MARGIN.right);
+  const labelFor = (time) => tickLabel(time, model.maxTime - model.minTime, width - MARGIN.left - MARGIN.right);
   const labels = kept.map((time, i) => svg('text', {
     class: 'axis',
     x: xAt(time),

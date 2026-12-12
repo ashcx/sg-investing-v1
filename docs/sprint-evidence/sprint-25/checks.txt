@@ -4,6 +4,7 @@ npm test -> pass (0 fail)
 .venv/bin/python -m pytest -q -> pass (all dots, 100%)
 npm run check-data -- tests/fixtures/dataset -> 10 securities, 0 failures
 python3 docs/sprint-evidence/sprint-22/check_docs.py -> RESULT: PASS
-npm run e2e -> 176 passed (2.3m; baseline at base head was 171 passed, +5 sprint25-hierarchy tests)
+npm run e2e -> 180 passed at exit head (baseline at base head was 171 passed)
 Baseline (pre-edit, base 75de39f7): lint 0, unit pass, e2e 171 passed, pytest pass.
 Swarm lanes and interrogate: run on the committed head; verdicts appended to interrogate.md / this file in the exit commit.
+Interrogate rounds 1-2 and swarm lanes: see interrogate.md and sprint Log.
