@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-11T07:41:47Z",
-  "last_price_date": "2026-12-10",
+  "generated_at": "2026-12-12T03:42:42Z",
+  "last_price_date": "2026-12-11",
   "securities": 1156,
   "currencies": {
     "EUR": {
       "first_date": "2003-12-01",
-      "last_date": "2026-12-10"
+      "last_date": "2026-12-11"
     },
     "GBP": {
       "first_date": "2003-12-01",
-      "last_date": "2026-12-10"
+      "last_date": "2026-12-11"
     },
     "HKD": {
       "first_date": "2003-12-01",
-      "last_date": "2026-12-10"
+      "last_date": "2026-12-11"
     },
     "USD": {
       "first_date": "2000-01-03",
-      "last_date": "2026-12-10"
+      "last_date": "2026-12-11"
     }
   },
   "excluded": [
@@ -452,7 +452,7 @@
     },
     {
       "symbol": "SO7.SI",
-      "reason": "no FX data for CNY"
+      "reason": "no data from provider"
     },
     {
       "symbol": "SPLG",
@@ -480,7 +480,7 @@
     },
     {
       "symbol": "TECH",
-      "reason": "stale: last price 2026-12-02"
+      "reason": "fewer than 20 trading days"
     },
     {
       "symbol": "TIP",
