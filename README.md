@@ -9,14 +9,13 @@ browser loads published data files and computes every result in the page.
 A Python pipeline refreshes the canonical data on a separate `data`
 branch. The deploy job builds one site from code and data together.
 
-This redesign is the successor product. It has not replaced the deployed
-site yet. Cutover to production is the last sprint in
-`Todo/orchestration-plan.md`. Until cutover, the deployed `main` branch
-remains the fallback. Do not use legacy `main` runbooks for this codebase.
-They describe data packs and an external data origin that this redesign
-does not have. The runbooks for this codebase are
-[`docs/deployment.md`](docs/deployment.md) and
-[`docs/data-updates.md`](docs/data-updates.md).
+This redesign is the production product. It landed on `main` at Sprint 23
+cutover and serves the live site from the `main` plus `data` branches.
+Do not use legacy `main` runbooks for this codebase. They describe data
+packs and an external data origin that this redesign does not have. The
+runbooks for this codebase are [`docs/deployment.md`](docs/deployment.md)
+and [`docs/data-updates.md`](docs/data-updates.md). What shipped and what
+is known to be limited live in [`docs/release-notes.md`](docs/release-notes.md).
 
 ## Prerequisites
 

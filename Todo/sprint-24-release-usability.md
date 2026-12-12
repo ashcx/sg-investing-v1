@@ -41,7 +41,7 @@ Sprint 23 provides the production redesign and rollback state.
   - Accept: **Given** the kit, **when** the user runs the sessions, **then** per-participant outcomes against targets are recorded verbatim in evidence, including misses. Until the user supplies session outcomes this task stays blocked on the human gate and is never marked passed by agent evidence.
   - Verify: `test -f docs/sprint-evidence/sprint-24/usability-kit.md` → exit 0 (kit exists; session outcomes appended by coordinator when supplied)
   - Evidence: `docs/sprint-evidence/sprint-24/t3.txt`
-- [ ] **S24-T4 — Release notes, known limitations, and acceptance record** (route: feature)
+- [x] **S24-T4 — Release notes, known limitations, and acceptance record** (route: feature)
   - Files: `docs/release-notes.md` (new), `README.md` (limitations pointer if needed)
   - Accept: **Given** the matrix and kit results, **when** release notes are written, **then** they state what shipped, known limitations (curated universe, explicit-fees-only, simple tax model, warm-cache offline, deferred TWR/benchmark), and the product-owner acceptance decision recorded verbatim from the user. No acceptance is inferred from green checks alone.
   - Verify: `test -f docs/release-notes.md` → exit 0
@@ -87,3 +87,7 @@ Core journeys (102 tests: what-if, compare, portfolio, discovery, hybrid, legacy
 ### 2026-12-12 — S24-T3 usability kit prepared (execution BLOCKED-HUMAN)
 
 Kit prepared at `docs/sprint-evidence/sprint-24/usability-kit.md`: moderator script, consent and recording notes, four tasks (first result, monthly, compare, portfolio import), targets (at least 4 of 5 unaided per task, median time-to-first-result under 60 seconds on Task A), definitions of unaided and timing, and a verbatim per-participant outcome template with an aggregate record. The sample import CSV in the kit was validated on the fixture app (preview clean, both entries listed). Sessions are user-run human gates: no participant was simulated and no outcome is recorded. T3 stays unticked and BLOCKED-HUMAN until the user supplies session outcomes. Evidence: `docs/sprint-evidence/sprint-24/t3.txt`.
+
+### 2026-12-12 — S24-T4 release notes draft (done, acceptance pending)
+
+Wrote `docs/release-notes.md` from the sprint reports: what shipped, measured agent verification on the landed head (T1 matrix and T2 browser counts), known limitations (curated universe, explicit-fees-only, simple tax model, warm-cache offline, funding modes, deferred TWR/benchmark/broker formats/service worker), and the retained rollback path. Corrected the stale pre-cutover paragraph in `README.md` and pointed it at the release notes. The acceptance section records PENDING explicitly; no verbatim user decision was supplied in-session and none was inferred from green checks. Evidence: `docs/sprint-evidence/sprint-24/t4.txt`.

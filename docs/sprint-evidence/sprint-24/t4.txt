@@ -1,0 +1,19 @@
+Sprint 24 T4 — Release notes, known limitations, and acceptance record (draft)
+Date: 2026-12-12. Status: DRAFT DONE. Acceptance PENDING (no verbatim user decision supplied in-session).
+
+Deliverables:
+- docs/release-notes.md (new): what shipped by capability (Sprints 15-23 outcomes), agent verification
+  summary with measured counts from T1/T2 on the landed head (main bbc389e0, data through 2026-12-11,
+  1156 published), known limitations (curated universe, explicit-fees-only, simple tax model,
+  warm-cache offline, two funding modes, deferred TWR/benchmark/broker formats/service worker,
+  rollback path retained until Sprint 24 closes by recorded decision).
+- README.md: stale pre-cutover paragraph ("has not replaced the deployed site yet") corrected to the
+  landed state, with a pointer to docs/release-notes.md. Limitations pointer satisfied by that link
+  plus the existing Methodology and limitations section.
+
+Acceptance section in release-notes.md states PENDING explicitly and contains only a placeholder
+for a verbatim user decision. No acceptance was inferred from green checks, and no user decision
+was supplied in this session, so none is recorded.
+
+Verdict: DRAFT PASS. T4 box ticked for the draft deliverable only; the acceptance record inside
+remains pending by design and the sprint does not verify while T3 remains BLOCKED-HUMAN.
