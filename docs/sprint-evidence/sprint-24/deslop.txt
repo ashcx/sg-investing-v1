@@ -1,0 +1,17 @@
+Sprint 24 deslop and no-comments audit
+Date: 2026-12-12. Diff inspected: origin/main (bbc389e0)...HEAD (redesign/sprint-24), 13 files, code changes in playwright.config.js and tests/e2e/hybrid.spec.mjs only.
+
+Method: LABELLED AUTHOR AUDIT. An independent nested reviewer spawn (pstack:comment-sicko) was attempted for this diff and refused by the runtime: "Subagent depth limit reached (1). Increase experimental.subagent_depth to allow nested subagents." Per the sprint brief, the author audit stands in and is labelled as such. It does not count as independent review; the coordinator gate (interrogate/swarm) remains separate and unticked.
+
+No-comments findings:
+- The diff adds no comments in code. playwright.config.js adds an env-gated project list with no comment; tests/e2e/hybrid.spec.mjs adds three lines (clock install, clock pause, pending-label wait) with no comment.
+- The only comments matched in touched files are pre-existing catch notes in hybrid.spec.mjs (lines 12 and 41), not added by this diff. Left alone: churn outside the change.
+- Rationale for the clock lines lives in the durable record (t2.txt root-cause section and the sprint Log), not in code comments. The test name plus the gated-fetch sequence carries the intent at the call site.
+
+Deslop findings (author pass over added prose and code):
+- Prose scan of added docs for common AI tells (delve, leverage, robust, seamless, furthermore, moreover, underscore, pivotal, crucial, tapestry): no hits in release-notes.md, README.md change, or usability-kit.md.
+- No workaround product code added. The env gate in playwright.config.js selects projects at config load; it does not alter product behavior and keeps the default CI run (chromium only, matching ci.yml installs) unchanged.
+- No belt-and-suspenders assertions added. The hybrid test change keeps every original expectation (exact S$10,000 snapshot label and headline) and only removes the wall-clock race by freezing the page clock and waiting for the pending label.
+- Release notes and kit use plain enumerations and recorded counts; no inflated claims. Agent verification is labelled agent verification throughout; human-deferred gaps are listed, not claimed.
+
+Verdict: PASS as labelled author audit (not independent review). No edits resulted. Checks rerun after the audit scope was frozen: lint exit 0, npm test 130 pass, pytest 103 passed, default e2e 171 passed (see checks.txt).

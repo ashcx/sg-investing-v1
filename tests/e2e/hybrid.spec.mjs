@@ -41,12 +41,15 @@ test('an edit during a pending fetch does not rewrite the inputs its result was 
     try { await route.fulfill({ status: 200, body: priceBody('D05.SI.csv'), contentType: 'text/csv' }); } catch { /* already handled */ }
   });
   await page.route('**/data/prices/ES3.SI.csv', (route) => route.abort());
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
   await app.open('what-if');
   await page.getByRole('button', { name: 'Nasdaq 100' }).click();
   const shown = page.locator('[data-view="what-if"] .headline');
   await expect(shown).toContainText('Invesco QQQ Trust');
 
   await page.getByRole('button', { name: 'DBS', exact: true }).click();
+  await expect(slot(page, 'what-if')).toContainText('Previous result — inputs changed, updating now');
   await page.getByLabel('Amount', { exact: true }).fill('20000');
   releaseDbs();
   await page.waitForFunction(() => document.querySelector('[data-view="what-if"] .headline')?.textContent.includes('DBS'));

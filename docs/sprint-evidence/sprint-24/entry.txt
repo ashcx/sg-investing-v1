@@ -1,0 +1,33 @@
+Sprint 24 entry baselines, 2026-12-12, landed head bbc389e0340947c02f8f0252a53aff310cae2dd6 (main @ bbc389e0)
+
+Bootstrap (this worktree /tmp/opencode/sg-redesign-s24, branch redesign/sprint-24 off origin/main)
+- python3 -m venv .venv && .venv/bin/pip install -e ".[dev,market-data]" -> exit 0
+  Python 3.12.3, pip 24.0, sg-investing 2.0.0 (editable, /tmp/opencode/sg-redesign-s24), pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0
+  Also installed: pandas 3.1.2, requests 2.34.2, peewee 4.5.3, numpy 2.5.5 (transitive)
+- npm ci -> exit 0, added 85 packages, 0 vulnerabilities
+  node v22.23.2, npm 10.9.8, @playwright/test 1.65.2
+- Playwright browsers present at entry: chromium-1255, chromium_headless_shell-1255, webkit-2370, ffmpeg-1013.
+  Firefox not installed at entry (installed later for T2, recorded in t2.txt).
+
+Production doctor (live, before any matrix work)
+- ./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/ -> exit 0
+  PASS page: serves SG / Invest
+  PASS status: last_price_date 2026-12-11, published securities 1156
+  PASS universe: 1156 securities
+  PASS freshness: prices up to 2026-12-11
+
+Landed-head check results at entry (before release matrix; full matrix is T1)
+- npm run lint -> exit 0
+- npm test -> 130 pass, 0 fail, 27 suites
+- .venv/bin/python -m pytest -> 103 passed, 1 deselected
+- .venv/bin/ruff check . -> exit 0, all checks passed
+- .venv/bin/ruff format --check . -> exit 0, 87 files already formatted
+
+Git heads at entry
+- HEAD / origin/main: bbc389e0340947c02f8f0252a53aff310cae2dd6
+- origin/data: 0a346eaaa8dc03dae46e06f107dd634025b44768 (data: update through 2026-12-11)
+- Sprint 23: verified, landed on main (PR #27 merged, Deploy green; see sprint-23/landing.txt). Production serving redesign with data through 2026-12-11 matches the coordinator brief for Sprint 24.
+
+Entry criteria disposition
+- Sprint 23 verified and landed: met (record above).
+- Baseline recorded before matrix: this file.

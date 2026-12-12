@@ -1,0 +1,23 @@
+Sprint 24 T3 — Usability session kit (preparation) and user-run sessions
+Date: 2026-12-12. Status: BLOCKED-HUMAN (execution). Kit prepared; no sessions run by agent.
+
+Kit: docs/sprint-evidence/sprint-24/usability-kit.md
+- Session script (greeting, consent wording, background questions, rules, debrief), moderator do/don't.
+- Four tasks: A first result (What if once, Nasdaq 100), B monthly (What if monthly), C compare
+  (Nasdaq 100 vs Singapore STI vs DBS), D portfolio import using the kit sample file.
+  Legacy migration is excluded for fresh participants (needs a pre-existing old ledger).
+- Targets: at least 4 of 5 unaided completions per task; median time-to-first-result (Task A)
+  under 60 seconds. Unaided and timing definitions stated in the kit.
+- Consent/recording notes: screen-only recording, anonymous ids P1-P5, recordings kept outside
+  the repository, deletion on request, no personal/financial data collected.
+- Verbatim outcome template: one block per participant plus aggregate record, to be appended
+  here by the coordinator only from user-supplied outcomes.
+
+Kit asset check (agent verification of the kit only, not a usability result):
+- Sample import CSV validated on the fixture app: preview listed "cash deposit of 10000 SGD" and
+  "purchase of 10 Apple Inc." with no line errors, import confirmed cleanly (probe spec, removed after run).
+
+Verdict: PREPARATION DONE. EXECUTION BLOCKED-HUMAN. T3 box stays unticked. No participant was
+simulated, no outcome was inferred, and agent evidence is not marked as session evidence.
+Unblock: the user runs five sessions per the kit and supplies the completed outcome blocks;
+the coordinator then appends them verbatim here and dispositions the targets.
