@@ -1,11 +1,11 @@
 ---
 sprint: 27
 name: flow-polish-closeout
-status: in-progress
+status: verified
 tier: M
 detail: full
 depends_on: [25, 26]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/34"
 ---
 
 # Sprint 27 — Flow polish and program closeout
@@ -69,7 +69,7 @@ Sprint 25 (headline contract — monthly subject line and Compare footnote token
 - [x] Full check matrix green at the sprint head recorded in `docs/sprint-evidence/sprint-27/checks.txt` (lint, unit, pytest, ruff check+format, fixture + real-data check-data, docs checker, e2e 200+, browser matrix 145, live doctor PASS baseline).
 - [x] Verify-skill journeys plus interrogate and swarm lanes passed with verdicts saved (`interrogate.md`); findings fixed in the exit commits.
 - [x] deslop/no-comments passed on the diff (audit PASS, zero introduced comments).
-- [ ] PR opened ready stacked on Sprint 26 with CI green at the head, URL recorded here and in `TODO.md`.
+- [x] PR opened ready stacked on Sprint 26 (#34), CI green at the head (javascript, python, workflows pass), URL recorded here and in `TODO.md`.
 - [x] Log carries the sprint `/bro` and the program-closeout paragraph.
 
 ## Out of scope
