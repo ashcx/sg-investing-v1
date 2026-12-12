@@ -49,11 +49,11 @@ Sprint 23 provides the production redesign and rollback state.
 
 ## Exit criteria
 
-- [ ] Every agent-executable task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass at the landed head, exact result recorded in `docs/sprint-evidence/sprint-24/checks.txt`.
-- [ ] Real surface driven: production journeys against the live URL plus browser-matrix results saved and named in the Log.
+- [x] Every agent-executable task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass at the landed head, exact result recorded in `docs/sprint-evidence/sprint-24/checks.txt`.
+- [x] Real surface driven: production journeys against the live URL plus browser-matrix results saved and named in the Log.
 - [ ] Contracts preserved: landed contracts intact and rollback path retained until this sprint closes by recorded decision.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-24/deslop.txt`.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-24/deslop.txt`.
 - [ ] Interrogate completed, `docs/sprint-evidence/sprint-24/interrogate.md` saved with a verdict.
 - [ ] Swarm live lanes passed at the landed head: matrix lane, browser lane, and regression lane against Sprint 23 production behaviour each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 23 record, CI observed green at the head, URL recorded here and in `TODO.md`. Human usability and acceptance outcomes are recorded verbatim, including misses; the sprint does not verify on agent evidence alone while T3 remains blocked.
@@ -91,3 +91,11 @@ Kit prepared at `docs/sprint-evidence/sprint-24/usability-kit.md`: moderator scr
 ### 2026-12-12 — S24-T4 release notes draft (done, acceptance pending)
 
 Wrote `docs/release-notes.md` from the sprint reports: what shipped, measured agent verification on the landed head (T1 matrix and T2 browser counts), known limitations (curated universe, explicit-fees-only, simple tax model, warm-cache offline, funding modes, deferred TWR/benchmark/broker formats/service worker), and the retained rollback path. Corrected the stale pre-cutover paragraph in `README.md` and pointed it at the release notes. The acceptance section records PENDING explicitly; no verbatim user decision was supplied in-session and none was inferred from green checks. Evidence: `docs/sprint-evidence/sprint-24/t4.txt`.
+
+### /bro (prep-scope, T3 blocked)
+
+The new site is live and this sprint was the final behind-the-scenes check before anyone calls it finished. Every part of the site was run through its full test suite on the exact version people are using, with fresh market data checked one security at a time, and the live site itself was opened and used to prove the numbers it shows are real. The site was also driven in five browser setups, covering desktop and phone-sized screens in the three browser engines the tools can simulate, and it passed in all of them. The final piece is the part only people can supply. A ready-to-use kit now exists for running five first-time users through the main jobs (finding a first result, monthly investing, comparing investments, and importing a portfolio), with the pass marks written down in advance. Running those five sessions, and saying whether you accept the release, are still your actions. Until you do them, this sprint stays open on purpose, and nothing here pretends otherwise.
+
+### 2026-12-12 — Final checks, live journey, and author audit (done locally, PR pending)
+
+Final default-config rerun at this head: lint exit 0, npm test 130 pass, pytest 103 passed plus 1 deselected, ruff check and format clean, e2e 171 passed, fixture check-data 0 failures. Live production journey rendered current headlines (QQQ S$52,626 and DBS S$63,708 for S$10,000 on 11 Dec 2026) with no page errors. Deslop and the comment audit ran as a labelled author audit because nested reviewer spawn was refused by the runtime depth limit; no edits resulted. Evidence: `checks.txt` and `deslop.txt` in this evidence folder. Contracts, interrogate, and swarm exit boxes stay unticked for the coordinator gate, and verified is not set while T3 remains BLOCKED-HUMAN.
