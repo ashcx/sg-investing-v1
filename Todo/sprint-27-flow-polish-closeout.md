@@ -60,7 +60,7 @@ Sprint 25 (headline contract — monthly subject line and Compare footnote token
   - Accept: Compare view itself defines Per year and Worst fall; when a fund constrains the common start after the picked From, a badge by the From control names the actual start; chart shows its currency unit.
   - Verify: sprint27 spec assertions on compare view.
   - Evidence: `docs/sprint-evidence/sprint-27/t6.txt`
-- [x] **S27-T7 — Program closeout gate** (route: feature)
+- [ ] **S27-T7 — Program closeout gate** (route: feature)
   - Shape: full matrix rerun on the stacked head (`npm run lint && npm test && .venv/bin/python -m pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check . && npm run e2e` including `PLAYWRIGHT_MATRIX=1` core journeys, `npm run check-data -- tests/fixtures/dataset`, real-data check-data from a detached `origin/data` build per AGENTS.md, live doctor via `./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/`), interrogate + swarm lanes over the combined 25–27 diff, release-notes addendum in `docs/release-notes.md`, Sprint 24 human-gate status rechecked and reported honestly (kit still awaiting user sessions). Files: evidence, release notes.
 
 ## Exit criteria
@@ -90,3 +90,9 @@ Sprints 25 (PR #32) and 26 (PR #33) verified with CI green; contracts frozen as 
 
 Implemented per evidence t1–t6. Two spec contracts moved deliberately: preview tax/check jargon (discovery/tax specs rewritten to the 3-line preview) and portfolio cash facts (one Cash line + reconciliation). Legacy-button visibility changed two specs to seed-then-reload so detection runs on mount.
 `/bro` — Searching now puts the fund you mean first and tells you its tax treatment right in the list. Switching between once and monthly tells you both amounts are kept. Your portfolio starts simpler, the import format is shown before you pick a file with a template to copy, the About page lines up neatly on tablets and desktops, and Compare explains its own terms and shows you when results had to start later than the date you picked.
+
+### 2026-12-13 — Closeout gate
+
+Full matrix measured (checks.txt): lint/unit/pytest/ruff/format/docs green, fixture + real-data check-data green (1,156 securities), e2e 200 passed, browser matrix 145 passed, live doctor PASS on production baseline. Swarm lanes and combined interrogate verdicts in interrogate.md; their findings (About-link targets, damaged-file Retry cache, legacy button after decline, stale mode note, search whitespace, exact-day badge, freshness years) fixed in the exit commit with regression specs.
+Program closeout: Sprints 25-27 together deliver the answer-first hierarchy, interaction/a11y correctness, and flow polish with no engine, data, storage, or oracle change across the combined diff. Sprint 24 human usability sessions and product acceptance remain user-owned and pending; nothing here claims them.
+`/bro` — The three-sprint tidy-up is done. Answers come first, everything responds to keyboard and touch properly, and the everyday flows (finding a fund, switching how you invest, loading your portfolio, comparing) explain themselves as you go. What is left is only the human sessions and sign-off, which are yours to run when ready.

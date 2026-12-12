@@ -23,12 +23,10 @@ export function mount(container) {
   const { status, universe } = catalog;
   const excluded = status.excluded ?? [];
   const updated = longDate(status.generated_at.slice(0, 10));
-  const shortWhenSameYear = (iso, refIso) => {
-    const text = longDate(iso);
-    return iso.slice(0, 4) === refIso.slice(0, 4) ? text.replace(/ \d{4}$/, '') : text;
-  };
+  const bothOrigYear = status.last_price_date.slice(0, 4) !== status.generated_at.slice(0, 4);
+  const shortWhenSameYear = (iso) => (bothOrigYear ? longDate(iso) : longDate(iso).replace(/ \d{4}$/, ''));
   const freshnessLine = `Prices to ${shortWhenSameYear(status.last_price_date, status.generated_at)}`
-    + ` · updated ${shortWhenSameYear(status.generated_at.slice(0, 10), status.generated_at)}.`;
+    + ` · updated ${shortWhenSameYear(status.generated_at.slice(0, 10))}.`;
   container.append(
     h('div', { class: 'intro' }, h('h1', null, 'About the data'),
       h('p', { class: 'lede' }, 'Where the numbers come from, how we use them, and what they cannot tell you.')),

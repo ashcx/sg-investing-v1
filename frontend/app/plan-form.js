@@ -15,7 +15,14 @@ function prettyAmount(text) {
   const clean = amountOf(text);
   if (!clean) return text;
   const [whole, cents] = clean.split('.');
-  return `${Number(whole).toLocaleString('en-US')}${cents === '00' ? '' : `.${cents}`}`;
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${grouped}${cents === '00' ? '' : `.${cents}`}`;
+}
+
+let modeNotePinned = false;
+
+function moneyText(text) {
+  return amountOf(text) ? `S$${prettyAmount(text)}` : 'not set yet';
 }
 
 function moneyField({ label, hint, id, errorId, onInput }) {
@@ -53,10 +60,7 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     current: inputs.mode,
     onPick: (value) => {
       inputs.mode = value;
-      modeNote.textContent = value === 'monthly'
-        ? `Now monthly: S$${prettyAmount(inputs.monthlyAmount)} each month. Your once amount stays S$${prettyAmount(inputs.onceAmount)}.`
-        : `Back to once: S$${prettyAmount(inputs.onceAmount)}. Your monthly amount stays S$${prettyAmount(inputs.monthlyAmount)} each month.`;
-      modeNote.hidden = false;
+      modeNotePinned = true;
       refresh();
       onChange();
     },
@@ -80,6 +84,7 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
   }
 
   function updateErrors() {
+    refreshNote();
     const found = validate(minSymbols);
     const show = { amount: found.amount, start: found.startAmount, range: found.range };
     for (const [key, node] of Object.entries(errors)) {
@@ -91,7 +96,16 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     return found;
   }
 
+  function refreshNote() {
+    if (!modeNotePinned) return;
+    modeNote.textContent = inputs.mode === 'monthly'
+      ? `Now monthly: ${moneyText(inputs.monthlyAmount)} each month. Your once amount stays ${moneyText(inputs.onceAmount)}.`
+      : `Back to once: ${moneyText(inputs.onceAmount)}. Your monthly amount stays ${moneyText(inputs.monthlyAmount)} each month.`;
+    modeNote.hidden = false;
+  }
+
   function refresh() {
+    refreshNote();
     const monthly = inputs.mode === 'monthly';
     amount.el.querySelector('label').textContent = monthly ? 'Amount each month' : 'Amount';
     amount.input.value = prettyAmount(monthly ? inputs.monthlyAmount : inputs.onceAmount);

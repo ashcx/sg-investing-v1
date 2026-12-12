@@ -64,7 +64,10 @@ export function taxRegimeBullets(universe) {
     return texts.length ? [`${label}: ${texts.join(' ')}`] : [];
   });
   const others = universe.filter((entry) => !['US', 'SG', 'GB'].includes(entry.country));
-  if (others.length) bullets.push(`Other listings: ${withholdingText(others[0])}`);
+  if (others.length) {
+    const texts = [...new Set(others.map((entry) => withholdingText(entry)))];
+    bullets.push(`Other listings: ${texts.join(' ')}`);
+  }
   return bullets;
 }
 

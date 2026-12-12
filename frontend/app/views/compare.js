@@ -54,7 +54,7 @@ export function mount(container) {
     render: (data, snap) => {
       const node = renderCompare(data, applyAction, snap);
       const common = data.common;
-      form.setFromBadge(common && common.start.slice(0, 7) !== snap.from.slice(0, 7)
+      form.setFromBadge(common && common.start !== snap.from.slice(0, 10)
         ? `Results start ${monthLabel(common.start)} — ${shortNameOf(common.symbol)} has no earlier prices.`
         : null);
       return node;

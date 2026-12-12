@@ -20,7 +20,7 @@ function score(security, query, isinQuery) {
 
 /** Investments matching what was typed, best first. With nothing typed, the popular picks. */
 export function searchSecurities(universe, text, limit = 8) {
-  const query = text.trim().toLowerCase();
+  const query = text.trim().replace(/\s+/g, ' ').toLowerCase();
   if (!query) {
     const bySymbol = new Map(universe.map((s) => [s.symbol, s]));
     return POPULAR.map((p) => bySymbol.get(p.symbol)).filter(Boolean);

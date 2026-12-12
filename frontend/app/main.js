@@ -57,8 +57,8 @@ async function boot() {
   }
   main.removeAttribute('aria-busy');
   const generated = catalog.status.generated_at.slice(0, 10);
-  const shortDate = (iso) => (iso.slice(0, 4) === generated.slice(0, 4)
-    ? longDate(iso).replace(/ \d{4}$/, '') : longDate(iso));
+  const sameYear = catalog.status.last_price_date.slice(0, 4) === generated.slice(0, 4);
+  const shortDate = (iso) => (sameYear ? longDate(iso).replace(/ \d{4}$/, '') : longDate(iso));
   document.getElementById('freshness').textContent =
     `Prices to ${shortDate(catalog.status.last_price_date)} · updated ${shortDate(generated)}`;
   initInputs(catalog);

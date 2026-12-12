@@ -165,7 +165,6 @@ async function importLegacyLedger(host, { refresh, say, slot }) {
 }
 
 async function offerLegacyMigration(host, { refresh, say, slot, onDetected }) {
-  if (legacyPromptHandled()) return;
   let rows;
   try {
     rows = await legacyIndexedDbSource().readRows();
@@ -174,6 +173,7 @@ async function offerLegacyMigration(host, { refresh, say, slot, onDetected }) {
   }
   if (!rows.length) return;
   onDetected?.();
+  if (legacyPromptHandled()) return;
   host.replaceChildren(h('section', { class: 'import-preview panel', 'aria-label': 'Old ledger import offer' },
     h('h3', null, 'Import your old ledger?'),
     h('p', null, `We found ${rows.length} ${rows.length === 1 ? 'entry' : 'entries'} in this browser `
