@@ -41,6 +41,7 @@ function buildControls(id, label) {
   });
   const exactErrorEl = fieldError(`${id}-exact-err`);
   exactErrorEl.classList.add('exact-date-error');
+  exactErrorEl.setAttribute('role', 'alert');
   const repair = h('button', { type: 'button', class: 'btn btn-quiet clamp-repair', hidden: true });
   const resolved = h('p', { class: 'resolved-date', id: `${id}-resolved` });
   return { month, year, exact, exactErrorEl, repair, resolved };

@@ -155,6 +155,39 @@ test('date fields are one Tab stop, render dd/mm/yyyy, state the resolved day, a
   await expect(page.locator('[data-view="what-if"] .exact-date-error:visible')).toHaveCount(0);
 });
 
+test('clicking a chip after typing an exact name picks the chip, not the typed text', async ({ page, app }) => {
+  await app.open('what-if');
+  const box = combo(page);
+  await box.fill('DBS');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  await expect(headline(page)).toContainText('Invesco QQQ Trust');
+  await expect(box).toHaveValue('Nasdaq 100');
+});
+
+test('Escape cancels the combobox edit and no stale status follows', async ({ page, app }) => {
+  await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  const box = combo(page);
+  await box.fill('dbs');
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveValue('Nasdaq 100');
+  await page.waitForTimeout(450);
+  await expect(page.locator('[data-view="what-if"] .combo [role="status"]')).not.toContainText('result');
+});
+
+test('chart stage focus survives an amount edit', async ({ page, app }) => {
+  await app.open('what-if');
+  await expect(headline(page)).toBeVisible();
+  await page.locator('[data-view="what-if"] .chart-stage').focus();
+  await page.evaluate(() => {
+    const input = document.querySelector('[data-view="what-if"] input[inputmode="decimal"]');
+    input.value = '7777';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(headline(page)).toContainText('S$7,777');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.className ?? '')).toContain('chart-stage');
+});
+
 test('every visible interactive element at 390px is at least 44px, checkbox input at least 24px', async ({ page, app }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const violationsFor = async (view) => page.evaluate((viewName) => {

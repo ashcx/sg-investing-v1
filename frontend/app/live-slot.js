@@ -30,19 +30,25 @@ function landRescue(retention, announcer) {
   announcer.focus({ preventScroll: true });
 }
 
-function describeFocus(el) {
+const FOCUSABLE = 'button, a[href], input, select, textarea, summary, [tabindex]';
+
+function describeFocus(el, stage) {
   if (!(el instanceof HTMLElement) || el === document.body) return null;
+  const ordinal = stage ? [...stage.querySelectorAll(FOCUSABLE)].indexOf(el) : -1;
   return {
     tag: el.tagName,
     label: el.getAttribute('aria-label'),
     text: el.textContent?.trim().slice(0, 80) ?? '',
     id: el.id || '',
+    ordinal,
   };
 }
 
 function findEquivalent(stage, key) {
   if (!key) return null;
-  const candidates = [...stage.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex]')];
+  const candidates = [...stage.querySelectorAll(FOCUSABLE)];
+  const structural = key.ordinal >= 0 ? candidates[key.ordinal] : null;
+  if (structural && structural.tagName === key.tag) return structural;
   return candidates.find((el) => key.label && el.getAttribute('aria-label') === key.label)
     || candidates.find((el) => key.id && el.id === key.id)
     || candidates.find((el) => key.text && el.tagName === key.tag
@@ -94,11 +100,11 @@ function syncPrevious({ stage, retention, previous, extra, kind }) {
     && (previous.node?.contains?.(document.activeElement)
       || retention.extra?.contains?.(document.activeElement));
   if (hadFocus && document.activeElement !== retention.label) {
-    retention.focusKey = describeFocus(document.activeElement);
+    retention.focusKey = describeFocus(document.activeElement, stage);
   }
-  if (previous.node instanceof HTMLElement) previous.node.inert = true;
   if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
   if (hadFocus) { retention.rescue = true; retention.label.focus({ preventScroll: true }); }
+  if (previous.node instanceof HTMLElement) previous.node.inert = true;
   retention.extra = syncExtra(stage, retention.extra, previous.node, extra);
 }
 
@@ -109,7 +115,7 @@ function settleValue(ctx, value, requestInputs, label) {
     ctx.setPrevious({ node, label });
     if (ctx.snapshot && !sameInputs(ctx.snapshot(), requestInputs)) {
       if (ctx.stage.contains(document.activeElement)) {
-        ctx.retention.focusKey ??= describeFocus(document.activeElement);
+        ctx.retention.focusKey ??= describeFocus(document.activeElement, ctx.stage);
         ctx.retention.rescue = true;
       }
       ctx.stage.replaceChildren(node);
@@ -125,7 +131,7 @@ function settleValue(ctx, value, requestInputs, label) {
 }
 
 export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, inputsLabel = () => '', isGood = (value) => value?.ok !== false }) {
-  const announcer = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  const announcer = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', tabindex: '-1' });
   const stage = h('div');
   const el = h('section', { class: 'panel slot' }, announcer, stage);
   let ticket = 0;
@@ -136,11 +142,12 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
   function show(node, announcement = null) {
     const focusInside = stage.contains(document.activeElement); retention.extra = null;
     if (focusInside && document.activeElement !== retention.label) {
-      retention.focusKey ??= describeFocus(document.activeElement);
+      retention.focusKey ??= describeFocus(document.activeElement, stage);
     }
     if (node instanceof HTMLElement) node.inert = false;
     if (stage.className !== '') stage.className = '';
     if (focusInside) retention.rescue = true;
+    if (focusInside && document.activeElement !== announcer) announcer.focus({ preventScroll: true });
     if (!(stage.childNodes.length === 1 && stage.firstChild === node)) stage.replaceChildren(node);
     shown = true;
     setAnnouncer(announcer, announcement);
@@ -156,7 +163,6 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
     const mine = ++ticket;
     const blocked = idle();
     if (blocked) {
-      if (blocked.classList?.contains('idle')) blocked.setAttribute('role', 'status');
       const guidance = blocked.classList?.contains('idle') ? nodeText(blocked) : '';
       if (previous) showPrevious(blocked, 'blocked', guidance);
       else show(blocked, guidance);

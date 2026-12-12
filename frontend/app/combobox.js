@@ -86,12 +86,17 @@ function exactMatches(typed) {
   ].some((candidate) => candidate?.toLowerCase() === q));
 }
 
-function createCommitment({ input, status, clearOnSelect, close, onCommit }) {
+let lastPointer = { target: null, at: 0 };
+let pointerWired = false;
+
+function createCommitment({ input, status, clearOnSelect, close, onCommit, root }) {
   let committedText = input.value;
   let timer = null;
+  let invalidOverride = null;
   function syncInvalid() {
-    if (input.value.trim() === committedText) input.removeAttribute('aria-invalid');
-    else input.setAttribute('aria-invalid', 'true');
+    const invalid = invalidOverride ?? input.value.trim() !== committedText;
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
   }
   function choose(security) {
     clearTimeout(timer);
@@ -102,6 +107,10 @@ function createCommitment({ input, status, clearOnSelect, close, onCommit }) {
     status.textContent = '';
     onCommit(security.symbol);
   }
+  function revert() {
+    input.value = committedText;
+    syncInvalid();
+  }
   function commitOrRevert() {
     const typed = input.value.trim();
     if (typed === committedText) return syncInvalid();
@@ -111,9 +120,31 @@ function createCommitment({ input, status, clearOnSelect, close, onCommit }) {
     syncInvalid();
     if (typed) status.textContent = `Pick '${typed}' from the list.`;
   }
+  function wireBlur() {
+    if (!pointerWired) {
+      pointerWired = true;
+      window.addEventListener('pointerdown', (event) => {
+        lastPointer = { target: event.target, at: Date.now() };
+      }, true);
+    }
+    root.addEventListener('focusout', (event) => {
+      if (root.contains(event.relatedTarget)) return;
+      const clicked = event.relatedTarget && event.relatedTarget === lastPointer.target
+        && Date.now() - lastPointer.at < 2000;
+      if (!clicked) { commitOrRevert(); close(); return; }
+      const land = () => {
+        window.removeEventListener('pointerup', land);
+        setTimeout(() => { commitOrRevert(); close(); }, 0);
+      };
+      window.addEventListener('pointerup', land);
+    });
+  }
+  wireBlur();
   return {
-    choose, commitOrRevert, syncInvalid,
-    setText: (value) => { committedText = value; input.value = value; syncInvalid(); },
+    choose, commitOrRevert, revert, syncInvalid,
+    cancelStatus: () => clearTimeout(timer),
+    setInvalidOverride: (value) => { invalidOverride = value; syncInvalid(); },
+    setText: (value) => { committedText = value; input.value = value; syncInvalid(); status.textContent = ''; },
     clearCommitted: () => { committedText = ''; },
     scheduleStatus: (query, count) => {
       clearTimeout(timer);
@@ -157,6 +188,7 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
   }
 
   function close() {
+    commitment?.cancelStatus();
     list.hidden = true;
     empty.hidden = true;
     preview.hidden = true;
@@ -165,7 +197,7 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
   }
 
   const commitment = createCommitment({
-    input, status, clearOnSelect, close, onCommit: onSelect,
+    input, status, clearOnSelect, close, onCommit: onSelect, root,
   });
 
   function open() {
@@ -202,6 +234,7 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
     },
     Escape: (event) => {
       if (!list.hidden) event.preventDefault();
+      commitment.revert();
       close();
     },
   };
@@ -209,11 +242,8 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
   input.addEventListener('keydown', (event) => keys[event.key]?.(event));
   input.addEventListener('input', open);
   input.addEventListener('focus', () => { input.select(); open(); });
-  root.addEventListener('focusout', (event) => {
-    if (root.contains(event.relatedTarget)) return;
-    commitment.commitOrRevert();
-    close();
-  });
-
-  return { el: root, input, focus: () => input.focus(), setText: commitment.setText };
+  return {
+    el: root, input, focus: () => input.focus(), setText: commitment.setText,
+    setInvalidOverride: commitment.setInvalidOverride,
+  };
 }

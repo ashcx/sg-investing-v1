@@ -248,12 +248,14 @@ test('the portfolio status line never shows a literal null', async ({ page, app 
   expect(await statusText()).toBe('Imported 1 entry. This replaced your list.Undo');
 });
 
-test('blocked what-if guidance is itself the live status', async ({ page, app }) => {
+test('blocked what-if guidance is announced by the slot announcer, not itself', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByLabel('Amount', { exact: true }).fill('0');
   const guidance = slotOf(page, 'what-if').locator('.idle');
   await expect(guidance).toContainText('Enter an amount above zero');
-  await expect(guidance).toHaveAttribute('role', 'status');
+  await expect(guidance).not.toHaveAttribute('role', 'status');
+  await expect(slotOf(page, 'what-if').locator('.sr-only[role="status"]'))
+    .toContainText('Enter an amount above zero');
 });
 
 test('every visible control on each view has an accessible name at phone width', async ({ page, app }) => {

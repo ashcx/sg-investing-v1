@@ -36,6 +36,7 @@ function typeChoice(id, onChange) {
 
 function markInvalid(inputByField, errors) {
   for (const [key, input] of Object.entries(inputByField)) {
+    if (key === 'symbol') continue;
     if (errors[key]) input.setAttribute('aria-invalid', 'true');
     else input.removeAttribute('aria-invalid');
   }
@@ -203,6 +204,7 @@ export function createEntryForm({ onSave, onCancel, hasTradesWithoutCash = () =>
     placeholder: 'Name, symbol or ISIN',
     describedBy: `${id}-symbol-err`,
     onSelect: (symbol) => {
+      combo.setInvalidOverride(null);
       state.symbol = symbol;
       const found = catalog.bySymbol.get(symbol)?.currency;
       if (found && state.type === 'dividend') currency.input.value = found;
@@ -255,9 +257,11 @@ export function createEntryForm({ onSave, onCancel, hasTradesWithoutCash = () =>
     event.preventDefault();
     const { entry, errors } = readEntry(state, { date, shares, price, fees, amount, currency });
     show(errors ?? {});
+    combo.setInvalidOverride(errors?.symbol ? true : null);
     if (!entry) {
       focusFirstInvalid(inputByField, errors ?? {});
       markInvalid(inputByField, errors ?? {});
+      combo.setInvalidOverride(errors?.symbol ? true : null);
       return;
     }
     markInvalid(inputByField, errors ?? {});
