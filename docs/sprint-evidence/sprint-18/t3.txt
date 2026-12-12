@@ -1,0 +1,8 @@
+S18-T3 Previous-state protection for portfolio recomputation — 2026-12-11
+Wiring: portfolio slot now passes isGood=(result)=>result.ok and inputsLabel=entriesLabel(entries) ("N entries: <describeEntry each>") to the T1 live slot, so a failing replay (ok:false) or a thrown load error keeps the previous rendered portfolio node (headline, holdings table, allocation, Sprint 17 warnings incl. cash-funded switch and negative-cash notes, all inside the retained node) under "Previous result — the update did not work. Calculated from <entries>." beside the plain describeFailure error. Import confirmation goes through the same commit()->slot.run() path, so it inherits this. Sprint 17 warning patterns are untouched code in portfolio-results.js.
+Non-mutation: evaluatePortfolio (calc.js) maps entries to a new trades array and sorts the copy; a failed recompute does not mutate entry objects. commit() still saves the user's own edit before computing (entry editing semantics from Sprint 17, unchanged); the test asserts the stored list still holds exactly the entered shares after the failed recompute.
+Housekeeping forced by the 80-line mount limit: emptyState moved to module level taking (form, commit); behaviour identical (portfolio spec 20 passed).
+Commands:
+- npx playwright test tests/e2e/hybrid.spec.mjs -g "portfolio keeps" -> 1 passed (buy 10 AAPL shown, then sale of 999 -> Previous label + previous headline verbatim + "You sold more Apple than you owned on 3 Apr 2023", localStorage still 2 entries with shares 999)
+- npx playwright test tests/e2e/portfolio.spec.mjs -> 20 passed
+- npm run lint -> pass (after mount extraction; initial draft also failed the test text twice, fixed from the error-context snapshot which proved retention already worked)

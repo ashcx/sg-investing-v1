@@ -1,30 +1,35 @@
 import { lineChart } from './chart.js';
 import { catalog } from './data.js';
 import { endDate, startDate } from './calc.js';
+import { dayOf } from './dates.js';
 import { h } from './dom.js';
 import { longDate, monthLabel, percent, sgd } from './format.js';
 import { describeNotes } from './messages.js';
 import { nameOf } from './names.js';
-import { amountOf, inputs } from './state.js';
+import { amountOf, snapshotInputs } from './state.js';
 import { hint, noteList } from './ui.js';
 
-function headline(symbol, result) {
+function startText(result, snap) {
+  return dayOf(startDate(snap)) === '01' ? monthLabel(result.start) : longDate(result.start);
+}
+
+function headline(symbol, result, snap) {
   const name = nameOf(symbol);
   const worth = h('strong', { class: 'big' }, sgd(result.valueSgd));
-  if (inputs.mode === 'monthly') {
-    const each = sgd(amountOf(inputs.monthlyAmount));
-    return h('h2', { class: 'headline' }, `Putting ${each} into ${name} every month from ${monthLabel(result.start)} `
+  if (snap.mode === 'monthly') {
+    const each = sgd(amountOf(snap.monthlyAmount));
+    return h('h2', { class: 'headline' }, `Putting ${each} into ${name} every month from ${startText(result, snap)} `
       + 'would have grown to ', worth, ` by ${longDate(result.end)}.`);
   }
-  return h('h2', { class: 'headline' }, `${sgd(result.investedSgd)} put into ${name} in ${monthLabel(result.start)} `
+  return h('h2', { class: 'headline' }, `${sgd(result.investedSgd)} put into ${name} in ${startText(result, snap)} `
     + 'would be worth ', worth, ` on ${longDate(result.end)}.`);
 }
 
-function gainLine(result) {
+function gainLine(result, snap) {
   const gain = Number(result.gainSgd);
   const word = gain < 0 ? 'a loss' : 'a gain';
   const perYear = result.annualReturn === null ? '' : `, about ${percent(result.annualReturn)} per year`;
-  const lead = inputs.mode === 'monthly' ? `You would have put in ${sgd(result.investedSgd)}, ` : 'That is ';
+  const lead = snap.mode === 'monthly' ? `You would have put in ${sgd(result.investedSgd)}, ` : 'That is ';
   return h('p', { class: 'gain-line' }, `${lead}${word} of ${sgd(Math.abs(gain))}${perYear}.`,
     result.annualReturn === null ? null : hint('What does per year mean?',
       'A steady yearly rate that would turn the money you put in, on the dates you put it in, into what you '
@@ -44,19 +49,19 @@ function dividendDetail(symbol, { taxSgd, netSgd }) {
   return 'no tax taken off';
 }
 
-function facts(symbol, result) {
+function facts(symbol, result, snap) {
   const items = [
     fact('Dividends received', sgd(result.dividends.netSgd), dividendDetail(symbol, result.dividends)),
     fact('Worst fall along the way', percent(result.maxDrawdown),
       'The biggest drop from a high point. Dips like this are normal.'),
   ];
-  if (inputs.mode === 'monthly') {
+  if (snap.mode === 'monthly') {
     items.push(fact('Times you invested', String(result.buys), 'one purchase each month'));
   }
   return h('dl', { class: 'facts' }, items);
 }
 
-function assumptions(symbol) {
+function assumptions(symbol, snap) {
   const security = catalog.bySymbol.get(symbol);
   const rate = Number(security?.withholding ?? 0);
   const tax = rate > 0
@@ -66,7 +71,7 @@ function assumptions(symbol) {
     ? `Prices are in ${security.currency}. We convert them to Singapore dollars using each day's exchange rate.`
     : 'Prices are already in Singapore dollars.';
   const lines = [
-    inputs.reinvest ? 'Dividends are reinvested, so they buy more of the same investment.' : 'Dividends are kept as cash and not reinvested.',
+    snap.reinvest ? 'Dividends are reinvested, so they buy more of the same investment.' : 'Dividends are kept as cash and not reinvested.',
     tax,
     'No broker fees or platform charges.',
     money,
@@ -77,13 +82,14 @@ function assumptions(symbol) {
 }
 
 /** The whole answer for one investment. */
-export function renderResult({ symbol, result, onAction }) {
+export function renderResult({ symbol, result, onAction, snap = snapshotInputs() }) {
   const chart = lineChart({
     series: [{ label: 'Worth', points: result.series.map((p) => ({ date: p.date, value: Number(p.valueSgd) })) }],
     baseline: { label: 'Money put in', points: result.series.map((p) => ({ date: p.date, value: Number(p.investedSgd) })) },
     summary: `Chart of what ${nameOf(symbol)} would be worth, from ${sgd(result.investedSgd)} put in to ${sgd(result.valueSgd)} on ${longDate(result.end)}.`,
   });
   return h('div', { class: 'result' },
-    noteList(describeNotes(result, { requestedStart: startDate(), requestedEnd: endDate() }), onAction),
-    headline(symbol, result), gainLine(result), chart, facts(symbol, result), assumptions(symbol));
+    noteList(describeNotes(result, { requestedStart: startDate(snap), requestedEnd: endDate(snap) }), onAction),
+    headline(symbol, result, snap), gainLine(result, snap), chart,
+    facts(symbol, result, snap), assumptions(symbol, snap));
 }

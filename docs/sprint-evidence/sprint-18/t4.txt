@@ -1,0 +1,5 @@
+S18-T4 Document retained simplifications in About — 2026-12-11
+About gains a "Kept simple on purpose" section stating plainly: monthly-only recurrence; compare at most four; SGD-only results; costs are explicit fees only (portfolio trades carry the entered fee, What-if/Compare add none and leave broker/platform/spread costs out); simple tax model (US 30%, SG/IE none, no other taxes). The "cannot tell you" fees bullet now carries the same explicit-fees exception. docs/architecture.md gains section 5 (hybrid interaction: previous-result protection, ISO date state, kept-simple list) mirroring the UI contract without touching engine sections.
+Commands:
+- npx playwright test tests/e2e/hybrid.spec.mjs -g "about states" -> 1 passed (all five copy assertions). First run failed on a missing parenthesis in the new section (parse error caught by lint); fixed and rerun green.
+- npm run lint -> pass

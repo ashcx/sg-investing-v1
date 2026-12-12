@@ -1,18 +1,18 @@
 import { evaluatePortfolio } from '../calc.js';
-import { ensureMarket, market } from '../data.js';
+import { DataLoadError, ensureMarket, market } from '../data.js';
 import { downloadCsv, entriesFromCsv } from '../csv-io.js';
 import { describeEntry } from '../entry.js';
 import { renderEntries } from '../entries-list.js';
 import { h } from '../dom.js';
 import { createLiveSlot } from '../live-slot.js';
-import { describeFailure } from '../messages.js';
+import { describeFailure, describeLoadError } from '../messages.js';
 import { createEntryForm } from '../portfolio-form.js';
 import { renderPortfolio } from '../portfolio-results.js';
 import { sampleEntries } from '../sample.js';
 import {
   legacyIndexedDbSource, loadEntries, localStorageTarget, migrateLegacyLedger, resolveLegacySymbol, saveEntries,
 } from '../storage.js';
-import { button, noteList } from '../ui.js';
+import { button, noteList, problem } from '../ui.js';
 import { securityView } from '../../engine/index.js';
 
 export const title = 'My portfolio';
@@ -64,7 +64,7 @@ function importPreview(result, currentCount, warnings, { onConfirm, onCancel }) 
   return h('section', { class: 'import-preview panel', 'aria-label': 'Import preview' }, children);
 }
 
-function createImportPreview(host, countEntries, commitEntries, say) {
+function createImportPreview(host, countEntries, commitImport, say) {
   let pending = null;
   function confirmPreview() {
     if (!pending) return;
@@ -72,7 +72,7 @@ function createImportPreview(host, countEntries, commitEntries, say) {
     pending = null;
     host.replaceChildren();
     const skipped = errors.length ? ` Skipped ${errors.length} ${errors.length === 1 ? 'row' : 'rows'} with problems.` : '';
-    commitEntries(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.${skipped}`);
+    commitImport(found, `Imported ${found.length} ${found.length === 1 ? 'entry' : 'entries'}. This replaced your list.${skipped}`);
   }
   function cancelPreview() {
     pending = null;
@@ -135,6 +135,45 @@ async function importLegacyLedger(host, { refresh, say }) {
   say(`Imported ${report.added.length} entries from your old ledger.`);
 }
 
+function entriesLabel(list) {
+  return `${list.length} ${list.length === 1 ? 'entry' : 'entries'}: ${list.map((e) => describeEntry(e)).join('; ')}`;
+}
+
+function emptyState(form, commit) {
+  return h('div', { class: 'empty-state' }, h('h2', { class: 'headline' }, 'Nothing here yet'),
+    h('p', { class: 'idle' }, 'Add what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.'),
+    h('div', { class: 'form-actions' },
+      button('Add a purchase', () => form.focus(), 'primary'),
+      button('Try a sample portfolio', () => commit(sampleEntries(), 'Added an example portfolio. Clear it any time.'))));
+}
+
+function renderValue(result, list) {
+  return result.ok
+    ? renderPortfolio(result, { cashFunded: executedCashFunded(list, result) })
+    : h('div', { class: 'result' }, noteList([describeFailure(result)], () => {}));
+}
+
+async function tryImport(candidate, message, { slot, commit, say }) {
+  let result;
+  try {
+    result = await evaluatePortfolio(candidate);
+  } catch (error) {
+    if (!(error instanceof DataLoadError)) console.error(error);
+    const parts = error instanceof DataLoadError
+      ? describeLoadError(error)
+      : { title: 'Something went wrong', text: 'Please try again.' };
+    slot.fail(problem({ ...parts, actionLabel: 'Retry', onAction: () => tryImport(candidate, message, { slot, commit, say }) }));
+    say('Import did not work. Your list is unchanged.');
+    return;
+  }
+  if (!result.ok) {
+    slot.fail(renderValue(result, candidate));
+    say('Import did not work. Your list is unchanged.');
+    return;
+  }
+  commit(candidate, message);
+}
+
 function executedCashFunded(entries, result) {
   const excluded = new Set((result.notes ?? [])
     .filter((n) => n.code === 'trade_after_end' && !n.symbol)
@@ -159,11 +198,12 @@ export function mount(container) {
 
   const slot = createLiveSlot({
     wait: 0,
-    idle: () => (entries.length ? null : emptyState()),
-    compute: () => evaluatePortfolio(entries),
-    render: (result) => (result.ok
-      ? renderPortfolio(result, { cashFunded: executedCashFunded(entries, result) })
-      : h('div', { class: 'result' }, noteList([describeFailure(result)], () => {}))),
+    idle: () => (entries.length ? null : emptyState(form, commit)),
+    snapshot: () => entries.map((entry) => ({ ...entry })),
+    isGood: (result) => result.ok,
+    inputsLabel: (snap) => entriesLabel(snap),
+    compute: (snap) => evaluatePortfolio(snap),
+    render: (result, snap) => renderValue(result, snap),
   });
 
   function say(text, undo) {
@@ -185,14 +225,6 @@ export function mount(container) {
       `Saved the ${describeEntry(entry)}.`);
   }
 
-  function emptyState() {
-    return h('div', { class: 'empty-state' }, h('h2', { class: 'headline' }, 'Nothing here yet'),
-      h('p', { class: 'idle' }, 'Add what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.'),
-      h('div', { class: 'form-actions' },
-        button('Add a purchase', () => form.focus(), 'primary'),
-        button('Try a sample portfolio', () => commit(sampleEntries(), 'Added an example portfolio. Clear it any time.'))));
-  }
-
   function redraw() {
     listHost.replaceChildren(entries.length ? renderEntries(entries, {
       onEdit: (entry) => form.load(entry),
@@ -201,7 +233,8 @@ export function mount(container) {
     slot.run();
   }
 
-  const preview = createImportPreview(previewHost, () => entries.length, commit, say);
+  const preview = createImportPreview(previewHost, () => entries.length,
+    (candidate, message) => tryImport(candidate, message, { slot, commit, say }), say);
 
   async function importFile() {
     const [file] = importInput.files;

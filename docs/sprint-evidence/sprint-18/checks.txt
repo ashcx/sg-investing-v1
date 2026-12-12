@@ -1,0 +1,9 @@
+Sprint 18 exit checks — 2026-12-11, head after deslop (see deslop.txt)
+Command set: npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e
+- npm run lint -> pass (eslint, no problems)
+- npm test -> exit 0: tests 113, pass 113, fail 0
+- .venv/bin/python -m pytest -q -> exit 0: 92 passed (93 collected, 1 deselected; summary line suppressed by repo pytest config, dot count 92, F 0)
+- npm run e2e -> 68 passed (all specs incl. new hybrid.spec.mjs 8)
+Also: .venv/bin/ruff check . -> All checks passed; .venv/bin/ruff format --check . -> 67 files already formatted.
+Contracts: git diff 5124df85..HEAD -- frontend/engine src -> 0 lines. Engine plan shapes and hash routes unchanged; frozen-fixture totals unchanged (engine suites pass unmodified: npm test 113, pytest 92).
+Real surface: doctor exit 0 (t5.txt). Browser-pane journeys BLOCKED-HARNESS in this session; Playwright Chromium specs are interim evidence, labelled in t5.txt and the Log.

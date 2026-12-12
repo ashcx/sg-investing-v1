@@ -1,7 +1,6 @@
 import { replay, simulate as runPlan } from '../engine/index.js';
 import { catalog, ensureMarket } from './data.js';
-import { lastDayOfMonth, monthOf } from './dates.js';
-import { amountOf, inputs } from './state.js';
+import { amountOf, snapshotInputs } from './state.js';
 
 const BROKEN = { ok: false, code: 'invalid_input', message: 'The calculation could not run.' };
 
@@ -15,53 +14,57 @@ function safely(run) {
   }
 }
 
-export function endDate() {
+export function endDate(snap = snapshotInputs()) {
   const latest = catalog.status.last_price_date;
-  return inputs.to >= monthOf(latest) ? latest : lastDayOfMonth(inputs.to);
+  return snap.to > latest ? latest : snap.to;
 }
 
-export const startDate = () => `${inputs.from}-01`;
+export function startDate(snap = snapshotInputs()) {
+  return snap.from;
+}
 
-export function planFor(symbol, start = startDate()) {
-  const amount = amountOf(inputs.mode === 'monthly' ? inputs.monthlyAmount : inputs.onceAmount);
-  if (inputs.mode === 'once') return { symbol, start, end: endDate(), initialSgd: amount };
+export function planFor(symbol, start, snap = snapshotInputs()) {
+  const from = start ?? snap.from;
+  const amount = amountOf(snap.mode === 'monthly' ? snap.monthlyAmount : snap.onceAmount);
+  if (snap.mode === 'once') return { symbol, start: from, end: endDate(snap), initialSgd: amount };
   return {
     symbol,
-    start,
-    end: endDate(),
-    initialSgd: amountOf(inputs.startAmount) ?? '0',
+    start: from,
+    end: endDate(snap),
+    initialSgd: amountOf(snap.startAmount) ?? '0',
     recurring: { amountSgd: amount, every: 'month' },
   };
 }
 
-function runOne(market, symbol, start) {
-  const result = safely(() => runPlan(market, planFor(symbol, start), {
-    reinvestDividends: inputs.reinvest,
+function runOne(market, symbol, snap = snapshotInputs(), start) {
+  const result = safely(() => runPlan(market, planFor(symbol, start, snap), {
+    reinvestDividends: snap.reinvest,
     applyWithholding: true,
   }));
   return result.ok ? result : { ...result, symbol: result.symbol ?? symbol };
 }
 
 /** Run one investment. Resolves to a Result or a Failure, and rejects only with DataLoadError. */
-export async function simulate(symbol) {
+export async function simulate(symbol, snap = snapshotInputs()) {
   const market = await ensureMarket([symbol]);
-  return runOne(market, symbol);
+  return runOne(market, symbol, snap);
 }
 
 /**
  * Run several investments over the same dates. When their histories differ, everything is run again
  * from the latest first date the engine reports, so the comparison is fair.
  */
-export async function simulateMany(symbols) {
+export async function simulateMany(symbols, snap = snapshotInputs()) {
   const market = await ensureMarket(symbols);
-  let runs = symbols.map((symbol) => ({ symbol, result: runOne(market, symbol) }));
+  let runs = symbols.map((symbol) => ({ symbol, result: runOne(market, symbol, snap) }));
   const good = runs.filter((r) => r.result.ok);
   const starts = new Set(good.map((r) => r.result.start));
   let common = null;
   if (starts.size > 1) {
     const limiting = good.reduce((a, b) => (b.result.start > a.result.start ? b : a));
     common = { start: limiting.result.start, symbol: limiting.symbol, count: good.length };
-    runs = runs.map((r) => (r.result.ok ? { symbol: r.symbol, result: runOne(market, r.symbol, common.start) } : r));
+    runs = runs.map((r) => (r.result.ok
+      ? { symbol: r.symbol, result: runOne(market, r.symbol, snap, common.start) } : r));
   }
   return { runs, common };
 }
@@ -69,7 +72,8 @@ export async function simulateMany(symbols) {
 const TRADE_ORDER = { cash_deposit: 0, buy: 1, dividend: 2, sell: 3, cash_withdrawal: 4 };
 
 /** Value the user's own purchases and sales up to the latest prices. */
-export async function evaluatePortfolio(entries) {
+export async function evaluatePortfolio(listed) {
+  const entries = listed.map((entry) => ({ ...entry }));
   const currencies = entries.map((e) => e.currency).filter(Boolean);
   const market = await ensureMarket([...new Set(entries.map((e) => e.symbol).filter(Boolean))], currencies);
   const trades = entries.map((e) => {

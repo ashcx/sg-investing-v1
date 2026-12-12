@@ -1,4 +1,4 @@
-import { monthOf, shiftMonths } from './dates.js';
+import { isIsoDate, lastDayOfMonth, monthOf, shiftMonths } from './dates.js';
 import { POPULAR } from './popular.js';
 
 export const MAX_COMPARE = 4;
@@ -15,6 +15,10 @@ export const inputs = {
   reinvest: true,
 };
 
+export function snapshotInputs(source = inputs) {
+  return Object.freeze({ ...source, symbols: Object.freeze([...source.symbols]) });
+}
+
 export function latestMonth(status) {
   return monthOf(status.last_price_date);
 }
@@ -24,8 +28,8 @@ export function initInputs(catalog) {
   const latest = latestMonth(catalog.status);
   const earliest = monthOf(catalog.universe.map((s) => s.first_date).sort()[0]);
   const tenYearsBack = shiftMonths(latest, -120);
-  inputs.to = latest;
-  inputs.from = tenYearsBack > earliest ? tenYearsBack : earliest;
+  inputs.to = catalog.status.last_price_date;
+  inputs.from = `${tenYearsBack > earliest ? tenYearsBack : earliest}-01`;
   const popular = POPULAR.find((p) => catalog.bySymbol.has(p.symbol));
   const first = popular?.symbol ?? catalog.universe[0]?.symbol;
   inputs.symbols = first ? [first] : [];
@@ -64,10 +68,18 @@ export function validate(minSymbols = 1) {
   if (inputs.mode === 'monthly' && inputs.startAmount.trim() !== '' && cents(inputs.startAmount) === null) {
     errors.startAmount = 'Enter a number such as 5000, or leave this empty.';
   }
-  if (inputs.from >= inputs.to) errors.range = 'Pick a start month that comes before the end month.';
+  if (inputs.from >= inputs.to) errors.range = 'Pick a start date that comes before the end date.';
   return errors;
 }
 
+/** Month selection keeps its old meaning per bound: From starts on day 01, To ends on the month's last day. */
 export function setMonth(which, value, latest) {
+  const ym = value > latest ? latest : value;
+  inputs[which] = which === 'from' ? `${ym}-01` : lastDayOfMonth(ym);
+}
+
+export function setDate(which, value, latest) {
+  if (!isIsoDate(value)) return false;
   inputs[which] = value > latest ? latest : value;
+  return true;
 }

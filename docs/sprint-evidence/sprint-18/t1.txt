@@ -1,0 +1,9 @@
+S18-T1 Previous-result protection in the live slot — 2026-12-11
+Baseline (before): pending showed previous headline dimmed with aria-busy but no Previous label or inputs; failed load replaced slot entirely and discarded previous (baseline.txt).
+After: createLiveSlot retains the last successful rendered node (moved, not re-rendered, so its figures and listeners still belong to its own inputs). Pending wraps it in .previous-result with messages.previousResultLabel(label,false) = "Previous result — inputs changed. Calculated from <label>."; thrown load errors and resolved ok:false failures (what-if) / all-failed compares show the previous node with the plain error node beside it (failed=true label); success stores the new node + its run-start inputsLabel and clears the label. Ticket identity still discards stale responses. Idle/invalid behaviour unchanged (existing amount-0 spec still passes in full e2e at checks).
+Labels wired in what-if (name, amount/how, startDate/endDate) and compare (names, amount/how, dates); isGood = result.ok (what-if), any run ok (compare).
+Commands:
+- npx playwright test tests/e2e/hybrid.spec.mjs -> 3 passed (pending retention what-if, failed-load retention + Retry what-if, pending retention compare)
+- npm run lint -> pass (after removing throwaway .audit baseline probe, which eslint had scanned)
+- npm test -> 113 pass, 0 fail
+Engine files untouched; frozen totals unchanged by construction (no engine/plan change in diff).

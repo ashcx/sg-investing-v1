@@ -1,12 +1,14 @@
-import { simulateMany } from '../calc.js';
+import { endDate, simulateMany, startDate } from '../calc.js';
 import { createComparePicker } from '../compare-picker.js';
 import { renderCompare } from '../compare-result.js';
 import { catalog } from '../data.js';
 import { h } from '../dom.js';
+import { longDate, sgd } from '../format.js';
 import { createLiveSlot } from '../live-slot.js';
+import { shortNameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { POPULAR } from '../popular.js';
-import { inputs, MAX_COMPARE, validate } from '../state.js';
+import { amountOf, inputs, MAX_COMPARE, snapshotInputs, validate } from '../state.js';
 
 export const title = 'Compare';
 
@@ -37,8 +39,16 @@ export function mount(container) {
       const first = errors.symbols ?? errors.amount ?? errors.startAmount ?? errors.range;
       return first ? h('p', { class: 'idle' }, first) : null;
     },
-    compute: () => simulateMany(inputs.symbols),
-    render: (data) => renderCompare(data, applyAction),
+    snapshot: snapshotInputs,
+    compute: (snap) => simulateMany(snap.symbols, snap),
+    isGood: (data) => data.runs.some((r) => r.result.ok),
+    inputsLabel: (snap) => {
+      const names = snap.symbols.map((s) => shortNameOf(s)).join(', ') || 'those investments';
+      const amount = sgd(amountOf(snap.mode === 'monthly' ? snap.monthlyAmount : snap.onceAmount));
+      const how = snap.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
+      return `${how} into ${names}, ${longDate(startDate(snap))} to ${longDate(endDate(snap))}`;
+    },
+    render: (data, snap) => renderCompare(data, applyAction, snap),
   });
   picker = createComparePicker({ onChange: slot.schedule });
   form = createPlanForm({ onChange: slot.schedule, minSymbols: 2 });

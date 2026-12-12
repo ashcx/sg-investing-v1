@@ -61,13 +61,20 @@ test('turning dividend reinvestment off changes the answer to the engine own fig
   await expect(headline(page)).toContainText(`would be worth ${sgd(expected.valueSgd)}`);
 });
 
-test('inputs that cannot run say what to fix instead of showing a result', async ({ page, app }) => {
+test('inputs that cannot run keep the previous result labelled beside the guidance, and recovery clears it', async ({ page, app }) => {
   await app.open('what-if');
+  await page.getByRole('button', { name: 'Nasdaq 100' }).click();
+  await expect(headline(page)).toContainText('Invesco QQQ Trust');
+  const before = await headline(page).innerText();
   await page.getByLabel('Amount', { exact: true }).fill('0');
   await expect(page.getByText('Enter an amount above zero, for example 500.').first()).toBeVisible();
-  await expect(headline(page)).toHaveCount(0);
+  await expect(page.locator('[data-view="what-if"] .slot')).toContainText('Previous result');
+  await expect(page.locator('[data-view="what-if"] .slot')).toContainText('Calculated from S$10,000 once into Invesco QQQ Trust');
+  await expect(headline(page)).toHaveCount(1);
+  await expect(headline(page)).toHaveText(before);
   await page.getByLabel('Amount', { exact: true }).fill('2,500');
   await expect(headline(page)).toContainText('S$2,500 put into');
+  await expect(page.locator('[data-view="what-if"] .slot')).not.toContainText('Previous result');
 });
 
 test('a start earlier than the data shows a help note whose action works', async ({ page, app }) => {

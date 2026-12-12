@@ -1,12 +1,14 @@
-import { simulate } from '../calc.js';
+import { endDate, simulate, startDate } from '../calc.js';
 import { h } from '../dom.js';
+import { longDate, sgd } from '../format.js';
 import { createInvestmentPicker } from '../investment-picker.js';
 import { createLiveSlot } from '../live-slot.js';
 import { describeFailure } from '../messages.js';
+import { nameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { renderResult } from '../result-card.js';
 import { go } from '../router.js';
-import { inputs, latestMonth, validate } from '../state.js';
+import { amountOf, inputs, snapshotInputs, validate } from '../state.js';
 import { catalog } from '../data.js';
 import { button, noteList } from '../ui.js';
 
@@ -24,8 +26,8 @@ export function mount(container) {
 
   function applyAction(action) {
     if (action.type === 'set-start') {
-      inputs.from = action.month;
-      if (inputs.to <= inputs.from) inputs.to = latestMonth(catalog.status);
+      inputs.from = `${action.month}-01`;
+      if (inputs.to <= inputs.from) inputs.to = catalog.status.last_price_date;
       form.refresh();
       slot.run();
     } else if (action.type === 'focus-search') picker.focus();
@@ -37,9 +39,17 @@ export function mount(container) {
       const first = errors.symbols ?? errors.amount ?? errors.startAmount ?? errors.range;
       return first ? h('p', { class: 'idle' }, first) : null;
     },
-    compute: () => simulate(inputs.symbols[0]),
-    render: (result) => (result.ok
-      ? renderResult({ symbol: inputs.symbols[0], result, onAction: applyAction })
+    snapshot: snapshotInputs,
+    compute: (snap) => simulate(snap.symbols[0], snap),
+    isGood: (result) => result.ok,
+    inputsLabel: (snap) => {
+      const symbol = snap.symbols[0] ? nameOf(snap.symbols[0]) : 'that investment';
+      const amount = sgd(amountOf(snap.mode === 'monthly' ? snap.monthlyAmount : snap.onceAmount));
+      const how = snap.mode === 'monthly' ? `${amount} every month` : `${amount} once`;
+      return `${how} into ${symbol}, ${longDate(startDate(snap))} to ${longDate(endDate(snap))}`;
+    },
+    render: (result, snap) => (result.ok
+      ? renderResult({ symbol: snap.symbols[0], result, onAction: applyAction, snap })
       : failureCard(result, applyAction)),
   });
   picker = createInvestmentPicker({ onPick: slot.run });

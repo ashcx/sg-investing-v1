@@ -40,11 +40,21 @@ export function mount(container) {
           h('li', null, 'Dividends are counted when they were paid. US-listed investments lose 30% of each dividend to tax. Singapore and Irish-listed ones do not.'),
           h('li', null, 'Everything is converted to Singapore dollars using each day’s exchange rate.'),
           h('li', null, 'The same calculation runs for every page, right here in your browser.'))),
+      section('Kept simple on purpose',
+        h('ul', null,
+          h('li', null, 'Regular investing is monthly only. There is no weekly, quarterly or yearly option.'),
+          h('li', null, 'Compare holds at most four investments at a time, over the same dates.'),
+          h('li', null, 'Results are shown only in Singapore dollars. There is no result view in the original currency.'),
+          h('li', null, 'Costs count only the fees you enter. In My portfolio, a trade carries the fee you type in, if any. '
+            + 'The What if? and Compare pages add no fees of their own, so their figures leave '
+            + 'broker fees, platform charges and the gap between buying and selling prices out.'),
+          h('li', null, 'Tax is a simple model: 30% taken off US dividends, none for Singapore and Irish listings, '
+            + 'and no other taxes worked out.'))),
       section('What this cannot tell you',
         h('ul', null,
           h('li', null, 'Past results do not predict the future.'),
           h('li', null, 'We use closing prices. A real purchase can happen at a slightly different price.'),
-          h('li', null, 'We leave out broker fees, platform charges and the gap between buying and selling prices.'),
+          h('li', null, 'Apart from the fees you enter yourself in My portfolio, we leave out broker fees, platform charges and the gap between buying and selling prices.'),
           h('li', null, 'We do not model other taxes, such as US estate tax on US-listed holdings above US$60,000.'),
           h('li', null, 'Free data can contain mistakes. We check each investment before showing it, but cannot catch everything.'))),
       section('Left out for data quality',

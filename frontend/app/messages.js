@@ -1,4 +1,4 @@
-import { daysBetween, monthOf } from './dates.js';
+import { dayOf, daysBetween, monthOf } from './dates.js';
 import { catalog } from './data.js';
 import { longDate, monthLabel } from './format.js';
 import { shortNameOf } from './names.js';
@@ -63,7 +63,7 @@ export function describeFailure(failure) {
 
 const NOTES = {
   start_adjusted: (n) => (n.requestedStart && monthOf(n.date) === monthOf(n.requestedStart) ? null : {
-    text: `We only have ${shortNameOf(n.symbol)} prices from ${monthLabel(n.date)}, so your result starts then.`,
+    text: `We only have ${shortNameOf(n.symbol)} prices from ${dayOf(n.requestedStart ?? '') === '01' || !n.requestedStart ? monthLabel(n.date) : longDate(n.date)}, so your result starts then.`,
     action: startFrom(n.symbol, n.date, `Use ${monthLabel(n.date)} as the start`),
   }),
   end_adjusted: (n) => {
@@ -99,6 +99,11 @@ export function describeNotes(result, { requestedStart, requestedEnd } = {}) {
     }
   }
   return out;
+}
+
+export function previousResultLabel(inputsLabel, failed = false) {
+  const head = failed ? 'Previous result — the update did not work' : 'Previous result — inputs changed';
+  return inputsLabel ? `${head}. Calculated from ${inputsLabel.replace(/\.$/, '')}.` : `${head}.`;
 }
 
 export function describeLoadError(error) {

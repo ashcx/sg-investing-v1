@@ -56,3 +56,30 @@ Preconditions:
   the resolved on-date in the headline, not today.
 - Live recalculation debounces. Wait for the headline text to contain the
   golden value instead of sleeping a fixed time.
+
+## Hybrid interaction (Sprint 18)
+
+Auto-recalculation stays. A pending or failed edit must never present stale
+figures as current.
+
+- **Pending retention.** Show a result (for example Nasdaq 100). Start an edit
+  whose data is slow (in the e2e harness, a delayed price file). The slot keeps
+  the previous headline and body under `Previous result — inputs changed.
+  Calculated from <amount, investment, dates>.` with `aria-busy=true`. When the
+  new result lands, the label is gone and the new figures stand alone.
+- **Failed-edit retention.** With a result shown, make the next load fail (in
+  e2e, abort the next price file). The previous result stays under `Previous
+  result — the update did not work.` beside the plain error (`We couldn't load
+  data for <symbol>` with Retry). Retry after restoring the file replaces the
+  result and clears the label. With no previous result, the error shows alone.
+- **Exact date.** Fill `From exact date` with `2019-03-15`. The engine receives
+  that day: for Nasdaq 100 at S$10,000 the headline reads `in 15 Mar 2019` (the
+  resolved first trading day on or after the 15th) and `From month`/`From year`
+  read `03`/`2019`. Picking a month afterwards resets the exact day to the 01
+  of that month. Month picks keep their old meaning: From is day 01, To is the
+  month's last day clamped to the latest price date.
+
+Interim evidence while browser tools are unavailable to the driver session
+(T5 record in `docs/sprint-evidence/sprint-18/t5.txt`): the Playwright specs in
+`tests/e2e/hybrid.spec.mjs` drive the same steps in Chromium and are labelled
+interim there, not a browser-pane journey.

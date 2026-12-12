@@ -3,7 +3,7 @@ sprint: 19
 name: discovery-coverage
 status: not-started
 tier: L
-detail: outline
+detail: full
 depends_on: [15, 16]
 pr: ""
 ---
@@ -12,11 +12,12 @@ pr: ""
 
 ## Goal
 
-Within the curated universe, a user can find a security by symbol, name, or ISIN where the provider supplies one, and can see its coverage, status, withholding, and distribution before selecting it.
+Within the curated universe, a user can find a security by symbol, name, or ISIN where the provider supplies one, and can see its coverage, check status, withholding, and distribution before selecting it. Symbols without a provider ISIN remain fully searchable by symbol and name, with the limitation stated where it matters.
 
 ## Entry criteria
 
-- [ ] Expanded at entry from the Sprint 15 exit, with provider ISIN availability probed on the curated universe.
+- [ ] Sprint 15 and Sprint 16 verified on the integrated stack, including the frozen serving layout and published dataset schema.
+- [ ] Baseline recorded: provider ISIN availability probed across a recorded sample of the curated universe (field present, absent, and reliable counts saved as evidence before any schema change).
 
 ## Depends on
 
@@ -24,25 +25,50 @@ Sprint 15 provides the integrated app, serving layout, and search surface. Sprin
 
 ## Tasks
 
-- [ ] **S19-T1 — ISIN through pipeline, schema, oracle, and search** (route: feature)
-- [ ] **S19-T2 — Search states: popular picks, no-match reset, keyboard selection** (route: feature)
+- [ ] **S19-T1 — ISIN end to end where the provider supplies it** (route: feature)
+  - Files: `config/universe.csv`, `src/sg_investing/provider.py`, `src/sg_investing/canonical.py`, `src/sg_investing/models.py`, `src/sg_investing/dataset.py`, `src/sg_investing/site.py`, `frontend/engine/csv.js`, `docs/architecture.md`
+  - Shape: `Security.isin` is a nullable plain string in the canonical and serving schemas. Pipeline records ISIN only from a probed reliable provider field; absent stays null, never invented. Engine universe parsing validates shape when present and ignores absence. Architecture §1.4 updated in the same change.
+  - Accept: **Given** the recorded provider probe, **when** the dataset rebuilds and the engine parses the serving universe, **then** probed symbols carry their ISIN through pipeline, serving JSON, and engine with oracle agreement, and symbols without one carry null with all existing totals unchanged.
+  - Verify: `.venv/bin/python -m pytest -q && npm test` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-19/t1.txt`
+- [ ] **S19-T2 — Search by symbol, name, and ISIN with honest empty states** (route: feature)
+  - Files: `frontend/app/search.js`, `frontend/app/combobox.js`, `frontend/app/investment-picker.js`
+  - Accept: **Given** the search surface, **when** the user types a symbol fragment, a name fragment, or a full ISIN of a carried security, **then** matching ordered results appear with keyboard selection preserved, and a no-match query shows a clear empty state with a reset action that restores popular picks.
+  - Verify: `npm run e2e` → exit 0, search specs pass including ISIN and no-match reset
+  - Evidence: `docs/sprint-evidence/sprint-19/t2.txt`
 - [ ] **S19-T3 — Per-security coverage preview before selection** (route: feature)
-- [ ] **S19-T4 — Verify-skill explore journey on the integrated app** (route: feature)
+  - Files: `frontend/app/search.js`, `frontend/app/combobox.js`, `frontend/app/views/about.js`
+  - Shape: Preview shows first and last price dates, check status (checked with window, or without a check), withholding rate, and inferred distribution label, all from serving data already loaded. No new network family.
+  - Accept: **Given** a picked security such as QQQ in the fixture dataset, **when** the preview renders, **then** it shows the correct coverage span, checked status, 30% withholding, and distributing label. A without-check security shows that plainly instead of implying verification.
+  - Verify: `npm run e2e` → exit 0, preview assertions pass
+  - Evidence: `docs/sprint-evidence/sprint-19/t3.txt`
+- [ ] **S19-T4 — Verify the explore journey through the verify skill** (route: feature)
+  - Files: `.claude/skills/verify/features/explore.md` (new), `.claude/skills/verify/SKILL.md` (index pointer if needed)
+  - Accept: **Given** the fixture-served integrated app, **when** the explore journey searches by name fragment and by full ISIN and opens a coverage preview, **then** rendered results and preview fields match the journey expectations with evidence saved, or BLOCKED-HARNESS is recorded with labelled interim e2e evidence.
+  - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-19/t4.txt`
 
 ## Exit criteria
 
-- [ ] Defined at expansion. Must include verify-skill evidence, interrogate, swarm live lanes, observed CI, an opened PR, and a `/bro` Log paragraph.
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass, exact result recorded in `docs/sprint-evidence/sprint-19/checks.txt`.
+- [ ] Real surface driven: verify-skill explore journey on the integrated app, captures saved and named in the Log.
+- [ ] Contracts preserved: serving-layout change is additive (`isin` nullable), verified by fixture totals unchanged, old serving files without `isin` still parsing, and differential suites green.
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-19/deslop.txt`.
+- [ ] Interrogate completed, `docs/sprint-evidence/sprint-19/interrogate.md` saved with a verdict.
+- [ ] Swarm live lanes passed at the code-ready head: search lane, preview lane, and regression lane against Sprint 18 behaviour each observed green with output in `checks.txt`.
+- [ ] PR opened ready stacked on Sprint 18, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
-Universe breadth restoration (user decision: curated universe). Facet filters beyond the curated set unless expansion proves them cheap.
+Universe breadth restoration (user decision: curated universe). Facet filters beyond the curated set. ISIN invention for symbols whose provider supplies none.
 
 ## References
 
-Legacy discovery contract: archived `Todo/sprint-10-workspace-and-discovery.md`. Current schema gap: no ISIN field in `docs/architecture.md` §1.4.
+Legacy discovery contract: archived `Todo/sprint-10-workspace-and-discovery.md`. Current schema gap: no ISIN field in `docs/architecture.md` §1.4. Provider probe requirement is S19 entry criterion 2.
 
 ## Log
 
 ### 2026-12-11 — Planning
 
-Outline sprint. Expand at entry.
+Outline expanded at entry. Tier L because the sprint changes the pipeline-to-engine serving contract.
