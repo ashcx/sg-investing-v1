@@ -5,7 +5,7 @@ status: in-progress
 tier: M
 detail: full
 depends_on: [23]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/29"
 ---
 
 # Sprint 24 — Release hardening and recorded usability evidence
@@ -99,3 +99,7 @@ The new site is live and this sprint was the final behind-the-scenes check befor
 ### 2026-12-12 — Final checks, live journey, and author audit (done locally, PR pending)
 
 Final default-config rerun at this head: lint exit 0, npm test 130 pass, pytest 103 passed plus 1 deselected, ruff check and format clean, e2e 171 passed, fixture check-data 0 failures. Live production journey rendered current headlines (QQQ S$52,626 and DBS S$63,708 for S$10,000 on 11 Dec 2026) with no page errors. Deslop and the comment audit ran as a labelled author audit because nested reviewer spawn was refused by the runtime depth limit; no edits resulted. Evidence: `checks.txt` and `deslop.txt` in this evidence folder. Contracts, interrogate, and swarm exit boxes stay unticked for the coordinator gate, and verified is not set while T3 remains BLOCKED-HUMAN.
+
+### 2026-12-12 — Sprint 24 PR opened
+
+PR #29 stacked on `main`: https://github.com/ashcx/sg-investing-v1/pull/29. CI observed green at the PR head when opened (python, javascript, workflows pass). Status stays in-progress. Not verified, not merged. T3 remains BLOCKED-HUMAN and the acceptance record remains PENDING, so this sprint does not verify on agent evidence alone.
