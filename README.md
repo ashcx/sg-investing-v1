@@ -1,32 +1,19 @@
 # SG / Invest
 
-SG / Invest answers one question for Singapore investors. What would the
-money be worth today in SGD, after prices, dividends, US withholding tax,
-and currency moves?
+**[Open the live site](https://ashcx.github.io/sg-investing-v1/)** — no account, no install. It runs entirely in your browser.
 
-The site is a static web app. It runs on GitHub Pages with no server. The
-browser loads published data files and computes every result in the page.
-A Python pipeline refreshes the canonical data on a separate `data`
-branch. The deploy job builds one site from code and data together.
+SG / Invest answers one question for Singapore investors: *what would the money be worth today in SGD, after prices, dividends, withholding tax, and currency moves?* Most calculators show one return. This one shows the fund's return in its own currency beside the return that actually reaches a Singapore wallet.
 
-This redesign is the production product. It landed on `main` at Sprint 23
-cutover and serves the live site from the `main` plus `data` branches.
-Do not use legacy `main` runbooks for this codebase. They describe data
-packs and an external data origin that this redesign does not have. The
-runbooks for this codebase are [`docs/deployment.md`](docs/deployment.md)
-and [`docs/data-updates.md`](docs/data-updates.md). What shipped and what
-is known to be limited live in [`docs/release-notes.md`](docs/release-notes.md).
+## What you can do
 
-## Prerequisites
+- **What if?** Replay a one-time investment or a monthly savings plan and see the result in SGD, with dividends, withholding tax, and reinvestment shown separately. Monthly plans report a money-weighted return (XIRR), not a misleading annualised figure.
+- **Compare.** Run two to four investments through identical money, dates, and assumptions, with a common window when histories differ. This is the tool for the classic choice: the US-listed fund, or its Ireland-domiciled twin.
+- **My portfolio.** Rebuild your holdings from buys, sells, dividends, and cash movements stored privately in your browser, with average cost, cash by currency, and current value. Your old ledger imports once, with anything unrecognised reported rather than dropped.
+- **About the data.** Coverage counts, exclusions with reasons, freshness, and every assumption behind the numbers.
 
-- Node.js 22 or newer. `package.json` sets `engines.node` to `>=22`.
-- Python 3.12 or newer. `pyproject.toml` sets `requires-python` to
-  `>=3.12`.
-- git, for a checkout of the `data` branch when you build the real site.
+## Quick start
 
-## Install
-
-Run these commands from the repository root.
+You need Node.js 22 or newer and Python 3.12 or newer.
 
 ```bash
 npm ci
@@ -34,84 +21,31 @@ python3 -m venv .venv
 .venv/bin/pip install -e ".[dev,market-data]"
 ```
 
-`npm ci` installs the Node dependencies from `package-lock.json`.
-The pip command installs the pipeline, the test tools, and the market
-data client. There is no Python lockfile, so pip resolves the versions
-in `pyproject.toml` at install time.
-
-## Run the fixture site locally
-
-The fixture dataset holds 10 securities. It needs no network access and
-no data-branch checkout. Serve the frontend with the fixture data mounted
-at `data/`.
+Run the site locally against the bundled fixture dataset (10 securities, no network needed):
 
 ```bash
 node tools/serve.mjs --root frontend --data tests/fixtures/dataset --port 4173 --base /sg-investing-v1/
 ```
 
-Open <http://127.0.0.1:4173/sg-investing-v1/>. The base path matches the
-GitHub Pages subpath. Stop the server with Ctrl-C.
-
-For verification work, the project verify skill starts the same server
-and waits for its doctor to pass. It records the server PID for cleanup.
-
-```bash
-./.claude/skills/verify/launch.sh 4173
-./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/
-```
-
-`launch.sh` prints the URL when the doctor passes. Read
-`.claude/skills/verify/SKILL.md` before driving the app in a browser.
+Then open <http://127.0.0.1:4173/sg-investing-v1/>. The `/sg-investing-v1/` base path matches production.
 
 ## Build the real site
 
-The real dataset lives on the `data` branch, not in this checkout. You
-need a local checkout of that branch first. The commands below create a
-detached worktree beside this repository at the current `origin/data`
-tip. Run the fetch first. The fetch updates `origin/data`. It does not
-move a local `data` branch. A local `data` branch can lag behind
-`origin/data` by several publishes, and building from the local branch
-name silently builds that older snapshot. In the Sprint 16 evidence, a
-stale local branch built 1,158 securities while the `origin/data` tip
-built 1,156. Always detach from `origin/data`.
+The real dataset lives on the separate `data` branch. Always build from the current `origin/data` tip in a detached worktree. A stale local `data` branch silently builds an older snapshot, so never build from the local branch name.
 
 ```bash
 git fetch origin +refs/heads/data:refs/remotes/origin/data
 git worktree add --detach ../sg-invest-data origin/data
-```
-
-If `../sg-invest-data` already exists as a worktree, update it instead
-of creating a second one. After the fetch, run
-`git -C ../sg-invest-data checkout --detach origin/data`. Run that
-command only when the worktree has no uncommitted changes you still
-need. A detached checkout is enough for builds and updates. The publish
-commands in [`docs/data-updates.md`](docs/data-updates.md) push
-`HEAD:data`, so a detached HEAD does not block a publish.
-
-Build the serving layout from the data checkout, then check the built
-data with the engine.
-
-```bash
 .venv/bin/python -m sg_investing build-site --data ../sg-invest-data --out site
 npm run check-data -- site/data
-```
-
-`build-site` copies the frontend into `site/` and writes the serving
-layout under `site/data/`. The `site/` directory is gitignored. Serve the
-built site from its own data directory.
-
-```bash
 node tools/serve.mjs --root site --data site/data --base /sg-investing-v1/ --port 4173
 ```
 
-Open <http://127.0.0.1:4173/sg-investing-v1/>. The built site publishes
-well over a thousand securities. The doctor distinguishes it from the
-fixture site by the security count it reports.
+The published set holds well over a thousand securities. Open the About view on the live site for the exact current count and the prices-through date.
 
 ## Checks
 
-Run the full check set from the repository root. Each command exits
-non-zero on failure.
+Run these from the repository root. Every command exits non-zero on failure.
 
 ```bash
 npm run lint
@@ -120,77 +54,51 @@ npm test
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 npm run check-data -- tests/fixtures/dataset
-```
-
-The e2e suite drives a real browser against the fixture site. Playwright
-starts the fixture server itself, so no manual serve step is needed. On a
-new machine, install the browser once. CI installs it with operating
-system dependencies. Locally, Chromium alone is enough for most machines.
-
-```bash
-npx playwright install chromium
+npx playwright install chromium   # once per machine
 npm run e2e
 ```
 
-`npm run check-data -- <serving-data-dir>` runs the data gates in
-`docs/architecture.md` section 4 against a serving-layout directory. Point
-it at `tests/fixtures/dataset` for the fixture gate. Point it at
-`site/data` for the real-data gate after a build.
+## How the numbers work
 
-## Data updates and deployment
+The short version. The full contract is [`docs/architecture.md`](docs/architecture.md).
 
-Operators refresh and publish data from the data branch, not from this
-checkout. Read [`docs/data-updates.md`](docs/data-updates.md) before you
-run an update. It covers the weekday update, the exclusion-cap procedure,
-manual dispatch, and the local replay of the publish pipeline.
+- Prices are unadjusted daily closes on the home exchange. Purchases resolve to the next trading day; valuations resolve to the previous one. Splits are modelled as separate events, so later splits never rewrite history.
+- Dividends credit on the ex-date in this model. No pay-date field is stored, and nothing claims pay-date timing.
+- Currency conversion is explicit. Rates are SGD per one unit of foreign currency, so US$100 at 1.34 means S$134.
+- Tax is deliberately simple. US listings carry 30% dividend withholding for a Singapore investor. SG and GB listings carry 0% in this model. No other tax enters any result.
+- Accumulating funds pay no investor cash dividend. That label is inferred from an absence of dividends in stored history, and surfaces say so.
+- Portfolio trades subtract the fee you enter. The simulator and Compare add no fee, so their results assume zero costs.
 
-Read [`docs/deployment.md`](docs/deployment.md) before you deploy or roll
-back. It covers the Pages deploy path, the checks that gate a publish,
-and which workflow files do nothing until cutover registers them.
+## Data freshness
 
-## Methodology and limitations
+A scheduled workflow refreshes the dataset on weekday evenings Singapore time, runs the full data gate, and publishes only if every check passes. Securities that fail a data check leave the published set with a recorded reason you can read in the About view. The freshness date on the site header is the last price date in the published data. Operating procedures live in [`docs/data-updates.md`](docs/data-updates.md) and [`docs/deployment.md`](docs/deployment.md).
 
-Read [`docs/architecture.md`](docs/architecture.md) for the full rules.
-The short version matters before you trust a number.
+## Limitations
 
-- Costs are explicit fees only. Portfolio trades subtract the fee you
-  enter. The simulator and Compare add no fee at all. There is no broker
-  commission or FX-spread estimate.
-- Tax uses a simple model. US listings carry 30% dividend withholding.
-  SG and GB listings carry 0% in this model. Dividends credit on the
-  ex-date. A security with no dividend in its stored history shows as
-  accumulating, and that label is inferred from the stored history. No
-  income-source country is stored, so no surface claims a US-versus-Ireland
-  withholding advantage. See architecture sections 1.4 and 2.3.
-- The universe is curated. `config/universe.csv` lists roughly 1,289
-  symbols. Published listing countries are US, SG, and GB. Russell 2000
-  constituent stocks are not in the universe. The IWM Russell 2000 ETF
-  is in the universe and is published. One `.SW` candidate sits in the
-  config and is excluded at publish because its listing country is not
-  supported. EUR is a currency, not a listing country. `8U7U.SI` has an
-  SG listing and EUR currency, and it is published. Securities that fail
-  a data check leave the published set with a recorded reason. See
-  architecture sections 1.4 and 4.
-- Offline use depends on a warm browser cache. There is no service
-  worker. A cold visit needs the network. A repeat visit may serve data
-  and code from cache, but that is browser behaviour, not an offline
-  guarantee.
-- Portfolio results depend on the funding mode. Adding the first cash
-  deposit or withdrawal to a trade-funded ledger reclassifies its buys
-  as internal transfers. Invested, gain, and return figures change with
-  that switch. See architecture section 2.4.
+Read these before trusting a number. The governing text is architecture section 6.
+
+- The universe is curated by design: roughly 1,289 configured symbols across US, SG, and GB listings. Russell 2000 constituent stocks are not included; the IWM ETF is.
+- Simulator and Compare results assume zero transaction costs. Real returns after brokerage and currency conversion will be a little lower.
+- Offline use relies on a warm browser cache. There is no service worker, and a cold first visit needs the network.
+- Portfolio figures depend on the funding mode. Adding your first cash deposit reclassifies earlier buys from money-in to internal transfers, so invested and return figures change by design. The result screens warn when that happens.
+- Portfolio return uses weighted-average cost. It is a reporting convention, not tax-lot accounting.
 
 ## Project layout
 
-- `frontend/engine/` holds the only production calculation engine.
-- `frontend/app/` holds the interface. It contains no financial rules.
-- `src/sg_investing/` holds the Python data pipeline. It fetches,
-  converts, validates, and builds the serving layout. It never
-  calculates user returns.
-- `tests/oracle/` holds a second implementation of the engine rules for
-  tests only. Differential tests require both implementations to agree.
-- `tools/` holds the local server, the data checker, and test harnesses.
-- `config/universe.csv` lists the symbols the pipeline fetches.
-- `docs/architecture.md` governs data shapes, engine rules, updates,
-  data checks, and interface interaction. Code, tests, and the oracle
-  change with that document, not before it.
+- `frontend/engine/` — the only production calculation engine. Decimal-safe, tested against an independent Python oracle.
+- `frontend/app/` — the interface. It renders engine results and contains no financial rules.
+- `src/sg_investing/` — the Python pipeline. It fetches and validates data and builds the serving layout. It never calculates user returns.
+- `tests/oracle/` — the second engine implementation, used only by tests so the two must agree.
+- `tools/` — the local server, the data checker, and test harnesses.
+- `config/universe.csv` — the symbols the pipeline publishes from.
+- `docs/` — the architecture contract, deployment and data runbooks, and release notes.
+
+## Documentation
+
+- Architecture and methodology: [`docs/architecture.md`](docs/architecture.md)
+- Deployment: [`docs/deployment.md`](docs/deployment.md)
+- Data updates: [`docs/data-updates.md`](docs/data-updates.md)
+- Release notes: [`docs/release-notes.md`](docs/release-notes.md)
+- Agent instructions and repo conventions: [`AGENTS.md`](AGENTS.md)
+
+Historical analysis only. Not financial advice, and nothing here places a trade.
