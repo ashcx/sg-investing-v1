@@ -25,7 +25,7 @@ Sprint 23 provides the production redesign and rollback state.
 
 ## Tasks
 
-- [ ] **S24-T1 — Full check matrix on the production head** (route: feature)
+- [x] **S24-T1 — Full check matrix on the production head** (route: feature)
   - Files: `docs/sprint-evidence/sprint-24/checks.txt` (evidence), no product changes expected
   - Accept: **Given** landed `main` plus the current `data` branch, **when** the full matrix runs (lint, unit, pytest, ruff, e2e, fixture and real check-data, live doctor), **then** every row passes with exact counts recorded, or failures are named with repro commands and routed to a fix round.
   - Verify: `npm run lint && npm test && .venv/bin/python -m pytest -q && .venv/bin/ruff check . && .venv/bin/ruff format --check . && npm run e2e && npm run check-data -- tests/fixtures/dataset` → all exit 0
@@ -75,3 +75,7 @@ Outline expanded at entry. Tier M because release evidence spans matrix, browser
 ### 2026-12-12 — Entry (owner)
 
 Status in-progress. Bootstrap in worktree: `python3 -m venv .venv; .venv/bin/pip install -e ".[dev,market-data]"` exit 0 (Python 3.12.3, pip 24.0, sg-investing 2.0.0 editable, pytest 9.2.0, ruff 0.17.7, yfinance 1.8.0); `npm ci` exit 0 (node v22.23.2, npm 10.9.8, 85 packages, @playwright/test 1.65.2). Entry baselines before any matrix work: live production doctor exit 0 (1,156 securities, prices to 2026-12-11); landed-head lint exit 0, npm test 130 pass, pytest 103 passed + 1 deselected, ruff check and format clean. Heads: main `bbc389e0`, data `0a346eaa` (through 2026-12-11). Evidence: `docs/sprint-evidence/sprint-24/entry.txt`.
+
+### 2026-12-12 — S24-T1 full check matrix (done)
+
+Full matrix green at the landed head: lint exit 0, npm test 130 pass, pytest 103 passed + 1 deselected, ruff check and format clean, e2e 171 passed (default chromium project), fixture check-data 0 failures, real check-data on a fresh clone of `origin/data` `0a346eaa` built with `build-site` (1,156 securities, 1,156 checks, 0 failures), and live doctor against the production URL exit 0 (1,156 securities, prices to 2026-12-11). Evidence: `docs/sprint-evidence/sprint-24/t1.txt`, summary in `checks.txt`.

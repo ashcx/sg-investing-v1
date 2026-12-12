@@ -1,0 +1,23 @@
+Sprint 24 T1 — Full check matrix on the production head
+Date: 2026-12-12. Head: bbc389e0 (main) + entry commit 972b904b (docs only, no product change).
+Data tip fetched fresh: origin/data 0a346eaaa8dc03dae46e06f107dd634025b44768 (update through 2026-12-11).
+Fresh clone: /tmp/opencode/sg-s24-data (depth 1, --branch data). Fresh build: site/ via build-site. No reuse of any prior site tree.
+
+Commands and results (exact, observed this session):
+- npm run lint -> exit 0 (eslint, no findings)
+- npm test -> exit 0. tests 130, pass 130, fail 0, suites 27
+- .venv/bin/python -m pytest -q -> exit 0
+- .venv/bin/python -m pytest -> exit 0. 103 passed, 1 deselected (16s)
+- .venv/bin/ruff check . -> exit 0, All checks passed
+- .venv/bin/ruff format --check . -> exit 0, 87 files already formatted
+- npm run e2e -> exit 0. 171 passed (4.3m), project chromium (Desktop Chrome), default config
+- npm run check-data -- tests/fixtures/dataset -> exit 0. 10 securities, 0 total-return checks, 10 without a check, 0 failures
+- Real data: .venv/bin/python -m sg_investing build-site --data /tmp/opencode/sg-s24-data --out site -> exit 0 (~1s)
+  npm run check-data -- site/data -> exit 0 (28s). 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+  Built status.json: last_price_date 2026-12-11, securities 1156, generated_at 2026-12-12T03:42:42Z
+- Live doctor: ./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/ -> exit 0
+  PASS page; PASS status (last_price_date 2026-12-11, 1156 published); PASS universe (1156); PASS freshness
+
+Verdict: PASS. Every matrix row green with exact counts above (measured). No failures to route.
+Note: pytest -q suppresses the summary line; the companion full run records 103 passed, 1 deselected.
+Note: e2e here is the default single-project (chromium desktop) run; the multi-browser/width matrix is T2.

@@ -1,0 +1,15 @@
+Sprint 24 checks at landed head (main bbc389e0, data 0a346eaa through 2026-12-11)
+Date: 2026-12-12. Bootstrap: Python 3.12.3 / pytest 9.2.0 / ruff 0.17.7 / yfinance 1.8.0, Node v22.23.2 / npm 10.9.8.
+
+T1 matrix (docs/sprint-evidence/sprint-24/t1.txt):
+- npm run lint -> exit 0
+- npm test -> exit 0, 130 pass / 0 fail
+- .venv/bin/python -m pytest -> exit 0, 103 passed, 1 deselected
+- .venv/bin/ruff check . -> exit 0
+- .venv/bin/ruff format --check . -> exit 0, 87 files formatted
+- npm run e2e (default chromium project) -> exit 0, 171 passed
+- npm run check-data -- tests/fixtures/dataset -> exit 0, 10 securities, 0 failures
+- Real: fresh clone of origin/data 0a346eaa, build-site exit 0, npm run check-data -- site/data -> exit 0, 1156 securities / 1156 checks / 0 failures
+- Live doctor vs production URL -> exit 0 (1156 securities, prices to 2026-12-11)
+
+T2 browser matrix: see t2.txt (appended when run).
