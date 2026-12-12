@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { adjustedCloseReturn, parseEvents, parsePrices } from '../../frontend/engine/index.js';
 
 const SYNTHETIC = 'tests/fixtures/synthetic';
 const run = (dir) => spawnSync(process.execPath, ['tools/check-data.mjs', dir], { encoding: 'utf8' });
@@ -45,11 +46,29 @@ describe('check-data', () => {
   it('fails on a split the prices do not show and on a check outside the published window', () => {
     cpSync(SYNTHETIC, broken, { recursive: true });
     edit('events/AAA.csv', (text) => text.replace('2021-08-02,split,4\n', '2021-08-02,split,40\n'));
-    edit('universe.json', (text) => text.replace('"from": "2020-01-02",\n      "to": "2022-06-30",\n      "provider_total_return": "0.329634"', '"from": "2020-01-03",\n      "to": "2022-06-30",\n      "provider_total_return": "0.329634"'));
+    edit('universe.json', (text) => text.replace('"from": "2020-01-02",\n      "to": "2022-06-30",\n      "provider_total_return": "0.329634"', '"from": "2019-12-30",\n      "to": "2022-06-30",\n      "provider_total_return": "0.329634"'));
     const { status, stdout } = run(broken);
     assert.equal(status, 1, stdout);
     assert.match(stdout, /AAA: split of 40 on 2021-08-02 is not reflected in the prices/);
-    assert.match(stdout, /S1A\.SI: check window 2020-01-03 to 2022-06-30 is not the published window/);
+    assert.match(stdout, /S1A\.SI: check window 2019-12-30 to 2022-06-30 is not inside the published window 2020-01-02 to 2022-06-30/);
+  });
+
+  it('passes a check over a covered sub-window when the provider return matches the engine', () => {
+    const dir = fresh();
+    const from = '2021-01-04';
+    const aaa = JSON.parse(readFileSync(join(dir, 'universe.json'), 'utf8')).find((s) => s.symbol === 'AAA');
+    const prices = parsePrices(readFileSync(join(dir, 'prices/AAA.csv'), 'utf8'), 'AAA');
+    const events = parseEvents(readFileSync(join(dir, 'events/AAA.csv'), 'utf8'), 'AAA');
+    const market = { securities: new Map([['AAA', { security: aaa, prices: prices.value, events: events.value }]]), fx: new Map() };
+    const result = adjustedCloseReturn(market, 'AAA', from, aaa.last_date);
+    assert.equal(result.ok, true, result.message);
+    assert.notEqual(result.totalReturn, aaa.check.provider_total_return, 'the sub-window must differ from the full window');
+    editIn(dir, 'universe.json', (text) => text.replace(
+      '"from": "2020-01-02",\n      "to": "2022-06-30",\n      "provider_total_return": "-0.035424"',
+      `"from": "${from}",\n      "to": "${aaa.last_date}",\n      "provider_total_return": "${result.totalReturn}"`));
+    const { status, stdout } = run(dir);
+    assert.equal(status, 0, stdout);
+    assert.match(stdout, /6 securities, 5 total-return checks, 1 without a check, 0 failures/);
   });
 
   it('fails on a security with fewer than 20 trading days', () => {

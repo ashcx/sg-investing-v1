@@ -1,0 +1,35 @@
+S16-T5 freshness through the verify skill against the built real site
+BLOCKED-HARNESS (interim): no browser tools resolve in this session (catalog search for browser returned 0 items); doctor plus HTTP/status assertions used as interim evidence, labelled interim per coordinator instruction. The rendered About journey was NOT driven in a browser.
+serve command: node tools/serve.mjs --root /tmp/opencode/sg-site-check --data /tmp/opencode/sg-site-check/data --base /sg-investing-v1/ --port 4173
+server log: Serving /tmp/opencode/sg-site-check and /data/ from /tmp/opencode/sg-site-check/data at http://127.0.0.1:4173/sg-investing-v1/
+
+doctor:
+PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-10, published securities 1158
+PASS universe: 1158 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-10
+DOCTOR_EXIT:0
+
+exact sprint verify command (second part):
+1158
+
+HTTP/status assertions (interim, same inputs the About view renders from catalog.status/catalog.universe):
+index http 200 title SG/Invest: True
+served status http 200
+served last_price_date 2026-12-10 ref 2026-12-10 served==ref status.json: True
+served securities 1158 universe len 1158 four-digit True
+about renders: Investments covered = 1,158 | Left out for quality = 131 | Prices up to = 2026-12-10 | Last refreshed = 2026-12-11
+sample prices http 200 1A0.SI last row 2026-12-10,0.058
+fx USD http 200 data rows 6985 last 2026-12-10,1.29144
+run date 2026-12-11 Fri weekdays after last_price_date 1 within five: True
+HTTP_ASSERT_EXIT:0
+
+assertions: doctor exit 0; published count 1158 matches refreshed status.json securities and served universe length (four-digit, fixture is 10); freshness 1 weekday (2026-12-10 vs run 2026-12-11) within five; About-rendered values derived from the same served status/universe: Investments covered 1,158, Left out for quality 131, Prices up to 2026-12-10, Last refreshed 2026-12-11
+
+--- addendum 2026-12-11: browser harness became available, real journey driven ---
+Browser tools appeared in the session catalog after the interim run above (browser skill loaded before first browser call). The built real site was served again with the sprint command and the About journey was driven in a real browser tab at http://127.0.0.1:4173/sg-investing-v1/#about:
+- wait for "Investments covered" met
+- rendered stats: Prices up to "10 Dec 2026"; Last refreshed "11 Dec 2026"; Investments covered "1,158"; Left out for quality "131"; disclosure "See the 131 investments left out"
+- console errors: none
+- screenshot: docs/sprint-evidence/sprint-16/freshness-about.jpg
+These rendered values match the refreshed status.json (last_price_date 2026-12-10, securities 1158, excluded 131) and the doctor output above. The interim section above is retained as history; the browser journey supersedes it as the T5 evidence. Tab closed and server stopped after capture.

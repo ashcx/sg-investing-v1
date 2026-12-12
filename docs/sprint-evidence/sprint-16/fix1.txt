@@ -1,0 +1,99 @@
+Sprint 16 gate-fix round 1 (fix1) evidence, 2026-12-11
+Base head: 7e15b80b6ab57da5c84269a993de660fc2dece4d (redesign/sprint-16)
+Code commit: c534b3a2 fix(pipeline): check total return over the adjclose-covered window
+Arena verdict: base B (covered-window checks), graft A's annotated DU4/STG exclusion reasons.
+B scratch code: /tmp/opencode/arena-ds-b ; A reasons: /tmp/opencode/arena-ds-a-exclusions.json
+
+== code port (step 1) ==
+Scratch-vs-tree diff (excluding .venv, node_modules, .git, test-results, caches, __pycache__) differed in exactly the 5 files below. Only that delta was copied. Each copied file verified byte-identical to the B scratch file (cmp).
+ docs/architecture.md             | 20 ++++++++++++--------
+ src/sg_investing/canonical.py    | 11 +++++------
+ tests/engine/check-data.test.mjs | 23 +++++++++++++++++++++--
+ tests/test_canonical.py          | 13 ++++++++++---
+ tools/check-data.mjs             |  6 +++---
+ 5 files changed, 51 insertions(+), 22 deletions(-)
+Per file:
+- src/sg_investing/canonical.py: total_return returns the adjclose-covered sub-window [start,end] inside [first,last] instead of None when adjcloses do not span the full published window; docstring rewritten to the covered-window contract. None only when fewer than 2 adjcloses lie inside.
+- tools/check-data.mjs: check window must lie inside the published window (from<=to, from>=first_date, to<=last_date) instead of equalling it; failure text now reads "is not inside the published window".
+- tests/test_canonical.py: the two span tests now assert covered-window Check values; one new test asserts None when no adjclose lies inside the window.
+- tests/engine/check-data.test.mjs: outside-window fixture now starts before first_date (2019-12-30) with matching failure text; one new test passes a covered sub-window check whose provider return matches the engine.
+- docs/architecture.md sections 1.4/4: [from,to] is the covered part of the published window; check.from/to must lie inside first/last and cover exactly what adjclose spans.
+
+== dataset fix (step 2) ==
+Fresh copy: cp -a /tmp/opencode/sg-dataset-refresh /tmp/opencode/sg-dataset-fix1 (refresh original untouched).
+fix1 pre-bootstrap status: 1158 securities, 131 excluded, last_price_date 2026-12-10; the five symbols all check:null.
+Bootstrap (fixed code): PYTHONPATH=src .venv/bin/python -m sg_investing bootstrap --data /tmp/opencode/sg-dataset-fix1 --symbols 5QY.SI,BLS.SI,DU4.SI,O08.SI,STG.SI
+-> exit 0, "published 1158, excluded 131; 5 files written (526620 bytes), 0 removed"
+Covered checks after bootstrap:
+ 5QY.SI 2005-10-05..2026-12-10 check 2012-05-04..2026-12-10 provider -0.708505
+ BLS.SI 2000-01-03..2026-12-10 check 2011-05-06..2026-12-10 provider 2.509086
+ DU4.SI 2007-10-16..2026-12-10 check 2011-02-25..2026-12-10 provider 1.722354
+ O08.SI 2000-01-03..2026-12-10 check 2009-03-13..2026-12-10 provider 2.764899
+ STG.SI 2021-05-17..2026-12-10 check 2024-04-18..2026-12-10 provider 28.74246
+Interim gate (site built from fix1 before exclusion, npm run check-data -- /tmp/opencode/sg-site-fix1/data, exit 1):
+check-data: 1158 securities, 1158 total-return checks, 0 without a check, 2 failures
+  DU4.SI: total return -0.824903 differs from provider 1.722354 by more than 0.5%
+  STG.SI: total return 0.288458 differs from provider 28.74246 by more than 0.5%
+Split rows in fixed events: DU4.SI splits=0, STG.SI splits=0 (5QY.SI=1, BLS.SI=1, O08.SI=0).
+Exclusion reasons (A annotation grafted onto B covered-window probe numbers recomputed on the 2026-12-10 windows; arena source recorded in each reason):
+ DU4.SI: total return -0.824903 differs from provider 1.722354 by more than 0.5% on adjclose-covered window 2011-02-25 to 2026-12-10 (93.6% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)
+ STG.SI: total return 0.288458 differs from provider 28.74246 by more than 0.5% on adjclose-covered window 2024-04-18 to 2026-12-10 (95.7% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)
+The 2 entries were appended to docs/sprint-evidence/sprint-16/exclusions.json (original 60 entries preserved verbatim, verified by identical re-dump and entry comparison; git diff is append-only). The merged 62-entry file was passed to: PYTHONPATH=src .venv/bin/python -m sg_investing exclude --data /tmp/opencode/sg-dataset-fix1 --file docs/sprint-evidence/sprint-16/exclusions.json
+-> exit 0, "published 1156, excluded 133; 2 files written (525334 bytes), 28 removed"
+Fixed status: securities 1156, excluded 133, last_price_date 2026-12-10. DU4.SI/STG.SI absent from universe and price/event files removed.
+
+== window-five probe against fixed data (step 5) ==
+Probe logic: frontend engine adjustedCloseReturn over each symbol's check window vs check.provider_total_return, tolerance 0.5% of (1+provider), against /tmp/opencode/sg-site-fix1/data. Exit 0.
+5QY.SI: MATCH window 2012-05-04 to 2026-12-10 (published 2005-10-05 to 2026-12-10) engine -0.708505 provider -0.708505 rel diff 0.000%
+BLS.SI: MATCH window 2011-05-06 to 2026-12-10 (published 2000-01-03 to 2026-12-10) engine 2.509086 provider 2.509086 rel diff 0.000%
+DU4.SI: ABSENT from universe (excluded)
+O08.SI: MATCH window 2009-03-13 to 2026-12-10 (published 2000-01-03 to 2026-12-10) engine 2.764898 provider 2.764899 rel diff 0.000%
+STG.SI: ABSENT from universe (excluded)
+Result: 3 MATCH checked, DU4.SI/STG.SI absent from universe.
+
+== gate before/after ==
+Before fix (old null-check design): check-data: 1158 securities, 1153 total-return checks, 5 without a check, 0 failures
+After fix: check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+Cap accounting corrected: 60 + 2 = 62 gate exclusions, at the 62 cap (earlier entries counted only the 60 and left DU4.SI/STG.SI published without a check).
+
+== data branch republish (step 3) ==
+Scratch clone /tmp/opencode/sg-data-scratch2 cloned --branch data from origin. Contents replaced with sg-dataset-fix1 root layout, committed, pushed HEAD:data (fast-forward, no force-push).
+Remote data before: 73223b9a67f3db7af21a556b55129bf1eac64e91
+Remote data after:  9758f301ad245582ad05f6af852ddaed8121f77c ("data: update through 2026-12-10, covered-window restore, DU4.SI and STG.SI excluded")
+ls-remote after: 9758f301ad245582ad05f6af852ddaed8121f77c refs/heads/data
+Remote status.json (FETCH_HEAD:status.json): 1156 published, 133 excluded, last_price_date 2026-12-10, generated_at 2026-12-11T07:41:47Z; DU4.SI and STG.SI present in excluded with the annotated reasons.
+Diff vs old data tree: 31 files (DU4.SI/STG.SI prices+events removed, events/BLS.SI.csv restated by provider on the fix1 bootstrap refetch, status.json, universe.json).
+Tree equality (per-file git blob hash compare, remote FETCH_HEAD tree vs sg-dataset-fix1):
+remote files 24494 local files 24494
+path sets equal True
+blob mismatches 0
+tree c98bf70176c4631e7b5dda919a0615b076cfe63d
+
+== honesty corrections (step 4) ==
+Sprint Log gained a Gate-fix round 1 entry and checks.txt gained a Gate-fix addendum (append-only, history not rewritten). Both correct the T4 "at this head" phrase: T1 ran 2026-12-11T06:41:10Z-06:42:50Z on pre-fix code, fix 1109bd1 landed 06:45:45Z, and post-fix live coverage is the five-symbol bootstrap on fixed code plus the covered-window unit tests. A full post-fix update rerun did not happen and is not claimed anywhere. Cap corrected to 62 at cap (see above). Contracts/interrogate/swarm boxes untouched, verified unset.
+
+== full rerun (step 5) ==
+npm run lint -> exit 0
+npm test -> tests 75, pass 75, fail 0, exit 0
+.venv/bin/python -m pytest -q -> exit 0; plain run summary: 77 passed, 1 deselected (76 at b363543b = 74 Sprint-15 tests + 2 window tests from 1109bd1; arena B rewrites those 2 into covered-window assertions and adds 1 no-adjclose-inside test; addopts -q suppresses the summary line on the -q run)
+.venv/bin/ruff check . -> All checks passed, exit 0
+.venv/bin/ruff format --check . -> 57 files already formatted, exit 0
+npm run e2e -> 49 passed, exit 0
+npm run check-data -- tests/fixtures/dataset -> check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures, exit 0
+npm run check-data -- /tmp/opencode/sg-site-fix1/data -> check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures, exit 0
+Doctor against fixed site served on 4173 with the sprint serve command adapted to sg-site-fix1:
+ node tools/serve.mjs --root /tmp/opencode/sg-site-fix1 --data /tmp/opencode/sg-site-fix1/data --base /sg-investing-v1/ --port 4173 (own PID only, killed after; port verified free after)
+ ./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/ -> exit 0
+PASS page: http://127.0.0.1:4173/sg-investing-v1/ serves SG / Invest
+PASS status: last_price_date 2026-12-10, published securities 1156
+PASS universe: 1156 securities (fixture dataset has 10; real dataset has far more)
+PASS freshness: prices up to 2026-12-10
+Served status.json read back over HTTP: 1156 published, 133 excluded, last_price_date 2026-12-10.
+
+== deslop / no-comments ==
+Labelled author audit. Nested comment-sicko spawn was refused (Subagent depth limit reached (1)), so no independent reviewer ran; this audit does not count as one.
+Code diff: canonical.py total_return docstring retained (contract for the covered-window behaviour, points at architecture section 4); check-data.mjs one-line section comment retained with window wording corrected; tests and docs add no code comments. Deslop: the span-equality guard is deleted outright, equality check replaced by bounds check, no new abstraction, wrapper, or dead code; tests renamed in place plus one case each side.
+Docs diff: exclusions.json reason strings are data, not comments; Log/checks appends add no stale claim (cap and head corrections recorded, gate boxes untouched).
+
+== limitations ==
+Full post-fix update rerun not done (see honesty correction). BLS.SI events restated again by the provider on the fix1 bootstrap refetch (early dividends moved about 0.1 percent); disclosed for the contracts gate, box left unticked. Bootstrap/exclude/gate numbers above are measured on the live provider responses at run time and may drift on a later refetch.

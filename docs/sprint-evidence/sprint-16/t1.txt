@@ -1,0 +1,106 @@
+S16-T1 refresh into scratch
+run date (UTC): 2026-12-11 (Friday)
+command: cp -a /home/user/sgi-wt/dataset /tmp/opencode/sg-dataset-refresh
+command: .venv/bin/python -m sg_investing update --data /tmp/opencode/sg-dataset-refresh
+started: 2026-12-11T06:41:10Z finished: 2026-12-11T06:42:50Z
+exit: 0
+stdout final line: published 1218, excluded 71; 1263 files written (5558070 bytes), 0 removed
+before generated_at 2026-12-06T16:27:37Z last_price_date 2026-12-04 securities 1217 excluded 72
+after generated_at 2026-12-11T06:41:10Z last_price_date 2026-12-10 securities 1218 excluded 71
+freshness: last_price_date 2026-12-10 is 1 weekday before run date 2026-12-11, within five weekdays
+provider block signals in log: none (no 429/rate-limit/circuit lines; per-symbol delisted errors are for previously excluded symbols)
+append check (old bytes are a prefix of new bytes per changed CSV):
+prices same=23044 append_only_changed=1217 appended_rows=4769 rewritten_or_missing=0 new_files=1
+ NEW prices/SHD.SI/2026.csv
+fx same=95 append_only_changed=4 appended_rows=16 rewritten_or_missing=0 new_files=0
+events same=1179 append_only_changed=37 appended_rows=37 rewritten_or_missing=1 new_files=1
+ BAD ('events/BVA.SI.csv', 'rewritten')
+ NEW events/SHD.SI.csv
+note: events/BVA.SI.csv is the single refetch rewrite (provider restated dividend amounts by about 0.55 percent); prices and fx have zero rewritten files. BVA disposition is decided in T2.
+--- full update log ---
+2026-12-11T06:41:10Z
+2026-12-11 14:41:17,147 INFO tail batch of 60 done
+2026-12-11 14:41:20,940 INFO tail batch of 60 done
+2026-12-11 14:41:24,318 INFO tail batch of 60 done
+2026-12-11 14:41:28,091 INFO tail batch of 60 done
+2026-12-11 14:41:32,089 INFO tail batch of 60 done
+2026-12-11 14:41:35,768 INFO BVA.SI: restated dividend on 2026-11-24, refetching full history
+2026-12-11 14:41:35,932 INFO tail batch of 60 done
+2026-12-11 14:41:39,810 INFO tail batch of 60 done
+2026-12-11 14:41:43,534 INFO tail batch of 60 done
+2026-12-11 14:41:50,376 INFO tail batch of 60 done
+2026-12-11 14:41:54,087 INFO tail batch of 60 done
+2026-12-11 14:41:57,915 INFO tail batch of 60 done
+2026-12-11 14:42:01,667 INFO tail batch of 60 done
+2026-12-11 14:42:05,416 INFO tail batch of 60 done
+2026-12-11 14:42:09,296 INFO tail batch of 60 done
+2026-12-11 14:42:12,994 INFO tail batch of 60 done
+2026-12-11 14:42:16,846 INFO tail batch of 60 done
+2026-12-11 14:42:20,526 INFO tail batch of 60 done
+2026-12-11 14:42:27,400 INFO tail batch of 60 done
+2026-12-11 14:42:30,965 INFO tail batch of 60 done
+2026-12-11 14:42:34,657 INFO tail batch of 60 done
+2026-12-11 14:42:37,122 INFO tail batch of 17 done
+2026-12-11 14:42:37,122 INFO 1 symbols need a full refetch, 72 are new or were excluded
+2026-12-11 14:42:39,310 INFO full fetch batch 1 of 1: 1217 published, 0 excluded so far
+2026-12-11 14:42:39,379 ERROR $5VJ.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,444 ERROR HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: 41H.SI"}}}
+2026-12-11 14:42:39,444 ERROR $EYZR.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,446 ERROR HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: 5WG.SI"}}}
+2026-12-11 14:42:39,492 ERROR $5WG.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,503 ERROR $41H.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,504 ERROR $5VI.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,539 ERROR $O6Z.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,551 ERROR $600.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,621 ERROR $LIW.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,626 ERROR $5RF.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,689 ERROR $40F.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,750 ERROR $BMT.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,759 ERROR $5GJ.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,790 ERROR $42S.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,791 ERROR $B0Z.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,818 ERROR $BGO.SI: possibly delisted; no timezone found
+2026-12-11 14:42:39,965 ERROR $BTF.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,017 ERROR $S2D.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,087 ERROR $5DN.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,087 ERROR $AZR.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,158 ERROR $RC5.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,160 ERROR $AZG.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,225 ERROR $BWCU.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,227 ERROR $BQF.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,416 ERROR $P11.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,421 ERROR $5TI.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,466 ERROR $A78.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,468 ERROR $5IE.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,526 ERROR $LUY.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,542 ERROR $RDR.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,595 ERROR $AZT.SI: possibly delisted; no timezone found
+2026-12-11 14:42:40,596 ERROR 
+30 Failed downloads:
+2026-12-11 14:42:40,596 ERROR ['5VJ.SI', 'EYZR.SI', '5WG.SI', '41H.SI', '5VI.SI', 'O6Z.SI', '600.SI', 'LIW.SI', '5RF.SI', '40F.SI', 'BMT.SI', '5GJ.SI', '42S.SI', 'B0Z.SI', 'BGO.SI', 'BTF.SI', 'S2D.SI', '5DN.SI', 'AZR.SI', 'RC5.SI', 'AZG.SI', 'BWCU.SI', 'BQF.SI', 'P11.SI', '5TI.SI', 'A78.SI', '5IE.SI', 'LUY.SI', 'RDR.SI', 'AZT.SI']: possibly delisted; no timezone found
+2026-12-11 14:42:43,200 ERROR $BRS.SI: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:43,225 ERROR $BKW.SI: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:43,235 ERROR $EA: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:43,305 ERROR $KVUE: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:43,328 ERROR $M12.SI: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:43,331 ERROR $PSKY: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:43,337 ERROR $N33.SI: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:43,613 INFO SHD.SI: dropped isolated spikes on ['2026-11-23']
+2026-12-11 14:42:43,617 INFO full fetch batch 1 of 2: 1223 published, 54 excluded so far
+2026-12-11 14:42:43,683 ERROR $UV1.SI: possibly delisted; no timezone found
+2026-12-11 14:42:43,684 ERROR $T4B.SI: possibly delisted; no timezone found
+2026-12-11 14:42:43,686 ERROR $V8VU.SI: possibly delisted; no timezone found
+2026-12-11 14:42:43,758 ERROR $VVL.SI: possibly delisted; no timezone found
+2026-12-11 14:42:43,759 ERROR $X5N.SI: possibly delisted; no timezone found
+2026-12-11 14:42:43,780 ERROR $SPLG: possibly delisted; no price data found  (1d 2000-01-01 -> 2026-12-11)
+2026-12-11 14:42:43,801 ERROR $XYFR.SI: possibly delisted; no timezone found
+2026-12-11 14:42:43,889 ERROR 
+7 Failed downloads:
+2026-12-11 14:42:43,889 ERROR ['UV1.SI', 'T4B.SI', 'V8VU.SI', 'VVL.SI', 'X5N.SI', 'XYFR.SI']: possibly delisted; no timezone found
+2026-12-11 14:42:43,889 ERROR ['SPLG']: possibly delisted; no price data found  (1d 2000-01-01 -> 2026-12-11)
+2026-12-11 14:42:46,063 ERROR $TECH: possibly delisted; no price data found  (period=5d)
+2026-12-11 14:42:46,133 INFO full fetch batch 2 of 2: 1226 published, 63 excluded so far
+2026-12-11 14:42:48,188 WARNING rejecting FX data for CNY: no data from provider
+published 1218, excluded 71; 1263 files written (5558070 bytes), 0 removed
+UPDATE_EXIT:0
+2026-12-11T06:42:50Z

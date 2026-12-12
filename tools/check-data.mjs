@@ -116,11 +116,11 @@ function seriesProblems(security, prices, events) {
   return problems;
 }
 
-/** The provider's adjusted-close return over the published window against the engine's (section 2.6). */
+/** The provider's adjusted-close return over the check window against the engine's (section 2.6). */
 function totalReturnProblems(security, prices, events) {
   const { check } = security;
-  if (check.from !== security.first_date || check.to !== security.last_date) {
-    return [`check window ${check.from} to ${check.to} is not the published window ` +
+  if (check.from > check.to || check.from < security.first_date || check.to > security.last_date) {
+    return [`check window ${check.from} to ${check.to} is not inside the published window ` +
       `${security.first_date} to ${security.last_date}`];
   }
   const market = { securities: new Map([[security.symbol, { security, prices, events }]]), fx: new Map() };
