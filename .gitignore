@@ -4,14 +4,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-/*.md
-!/README.md
-!/TODO.md
-!/AGENTS.md
-!/product_design_document.md
-!/frontend_application_specification.md
-!data/.gitkeep
-frontend/data/packs/
-
-# Interrupted refresh diagnostics are uploaded separately, never canonical data.
-update-diagnostics/
+node_modules/
+/site/
+/data/
+/test-results/
+/playwright-report/
+.playwright-cli/
+.audit/
+.DS_Store
