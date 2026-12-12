@@ -199,17 +199,10 @@ stay open and take no part in this sequence.
 The landing diff against `main` deletes every legacy publisher. Nothing
 below survives on the integrated stack.
 
-- Workflows deleted: `data-packs.yml`, `deploy-tier1.yml`,
-  `frontend-engine.yml`, `static-checks.yml`, `sync-r2.yml`, `test.yml`,
-  and `update-incremental.yml`. The legacy `update-data.yml` is replaced
-  by the redesign weekday workflow of the same file name.
-- Scripts deleted: the whole `scripts/` tree, including
-  `build_data_packs.py`, `prune_packs_for_pages.py`, `update_data.py`,
-  and `update_incremental.py`.
-- Legacy pipeline deleted under `src/sg_investing/`: `data/packs.py` and
-  the legacy data, calculation, analysis, engine, and universe packages.
-- Data packs deleted: the whole `frontend/data/` tree, including the
-  legacy `catalog.json` packs.
+- Removed workflows: `data-packs.yml`, `deploy-tier1.yml`, `frontend-engine.yml`, `static-checks.yml`, `sync-r2.yml`, `test.yml`, and `update-incremental.yml`. The legacy `update-data.yml` is replaced by the redesign weekday workflow of the same file name.
+- Removed scripts: the whole `scripts/` tree, including `build_data_packs.py`, `prune_packs_for_pages.py`, `update_data.py`, and `update_incremental.py`.
+- Removed legacy pipeline under `src/sg_investing/`: `data/packs.py` and the legacy data, calculation, analysis, engine, and universe packages.
+- Removed data packs: the whole `frontend/data/` tree, including the legacy `catalog.json` packs.
 
 After landing, the only scheduled publisher is Update data on its
 weekday cron. Deploy publishes on a push to `main`, on manual dispatch,
