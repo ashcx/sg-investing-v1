@@ -1,0 +1,233 @@
+S15-T2 post-merge 2026-12-11T13:13:58+08:00 HEAD b043f58
+--- baseline note: pre-merge npm test 57 pass (ui recovery had aliased runLedger->simulate/replay); committed ui @6d3f001 had runLedger import with no export (grep in t0)
+--- merge ---
+Merge made by the 'ort' strategy.
+ docs/architecture.md             | 54 +++++++++++++++++++++++------
+ frontend/engine/adjusted.js      | 53 ++++++++++++++++++++++++++++
+ frontend/engine/index.js         |  1 +
+ tests/differential/generate.py   | 26 +++++++++++++-
+ tests/engine/adjusted.test.mjs   | 75 ++++++++++++++++++++++++++++++++++++++++
+ tests/engine/check-data.test.mjs | 23 ++++++++++--
+ tests/oracle/__init__.py         |  3 +-
+ tests/oracle/adjusted.py         | 54 +++++++++++++++++++++++++++++
+ tests/test_differential.py       | 22 ++++++++----
+ tools/check-data.mjs             | 44 ++++++++++++-----------
+ tools/run-engine.mjs             | 11 +++---
+ 11 files changed, 320 insertions(+), 46 deletions(-)
+ create mode 100644 frontend/engine/adjusted.js
+ create mode 100644 tests/engine/adjusted.test.mjs
+ create mode 100644 tests/oracle/adjusted.py
+--- engine exports ---
+FAILURE_CODES,NOTE_CODES,adjustedCloseReturn,expandPlan,parseEvents,parseFx,parseMarket,parsePrices,replay,simulate
+simulate function
+replay function
+parseMarket function
+adjustedCloseReturn function
+engine import exit:0
+--- app engine imports resolve ---
+import { replay, simulate as runPlan } from '../engine/index.js';
+import { parseEvents, parseFx, parsePrices } from '../engine/index.js';
+import { parseMarket, replay, simulate } from '../../frontend/engine/index.js';
+--- lint+test verify ---
+
+> lint
+> eslint .
+
+
+> test
+> node --test --test-reporter=spec "tests/engine/**/*.test.mjs"
+
+▶ adjustedCloseReturn
+  ✔ is the plain price return when nothing happens (1.887432ms)
+  ✔ compares a split-day close with the prior close on the new share basis (0.369645ms)
+  ✔ handles a reverse split (0.268613ms)
+  ✔ counts a dividend as reinvested at the prior close less the dividend (0.423758ms)
+  ✔ handles a split and a dividend on the same day (0.359397ms)
+  ✔ ignores events on the first day of the window (0.19105ms)
+  ✔ applies an event dated on a non-trading day on the next trading day (0.257286ms)
+  ✔ uses the first trading day on or after from and the last on or before to (0.209847ms)
+  ✔ fails with a typed code (0.403138ms)
+✔ adjustedCloseReturn (5.22327ms)
+▶ check-data
+  ✔ passes the synthetic dataset (131.950675ms)
+  ✔ fails on a missing split, a wrong provider return and a price gap (155.636427ms)
+  ✔ fails on a split the prices do not show and on a check outside the published window (153.688731ms)
+  ✔ accepts a large move that no split explains (130.620253ms)
+✔ check-data (576.200087ms)
+▶ failure codes
+  ✔ publishes exactly the documented codes (0.835047ms)
+  ✔ unknown_symbol (0.970879ms)
+  ✔ no_price_data for a security without prices (0.216391ms)
+  ✔ no_fx_data when the currency has no series (0.576393ms)
+  ✔ insufficient_shares on a first sell (0.543143ms)
+  ✔ invalid_input for malformed options and trades (0.872325ms)
+  ✔ reports invalid_input before unknown_symbol in ledger order (0.246797ms)
+  ✔ invalid_data for malformed files (0.439087ms)
+✔ failure codes (5.977008ms)
+▶ note codes
+  ✔ end_adjusted, trade_after_end and fx_stale carry their context and sort by date (2.273843ms)
+  ✔ lists a repeated note once (0.514317ms)
+  ✔ start_adjusted moves a plan to the first priced day (0.572666ms)
+✔ note codes (3.50674ms)
+▶ result output
+  ✔ maxDrawdown is the largest fall of value/invested from its peak (3.245307ms)
+  ✔ maxDrawdown is 0 when the level never falls (0.46167ms)
+  ✔ annualReturn is the XIRR of buys and the final value (0.500842ms)
+  ✔ annualReturn is null when the valuation date is the first trade day (0.259407ms)
+  ✔ two buys a year apart solve the XIRR equation (0.43415ms)
+  ✔ derives the displayed differences from rounded figures (0.347847ms)
+  ✔ has the documented shape (0.662736ms)
+✔ result output (6.684722ms)
+✔ simulates 25 years of daily data for one security well under half a second (746.565089ms)
+▶ plan expansion
+  ✔ buys the recurring amount on start and on the first day of each later month, plus initialSgd on start (2.087785ms)
+  ✔ makes one buy of initialSgd without recurring (0.156815ms)
+  ✔ uses calendar quarters and years (0.248305ms)
+  ✔ makes 12 buys for a monthly plan from January to December (4.133653ms)
+  ✔ starts at the first day with both a price and an FX rate (0.76346ms)
+  ✔ fails with no_price_data or no_fx_data when no eligible day precedes the end (0.30565ms)
+  ✔ rejects malformed plans with invalid_input and unknown symbols with unknown_symbol (0.270758ms)
+✔ plan expansion (8.698797ms)
+▶ properties
+  ✔ a split never changes value (83.014754ms)
+  ✔ without dividends, value = shares x close x FX (70.581561ms)
+  ✔ a recurring plan over N periods invests N x amount (121.612408ms)
+  ✔ one buy has an annual return equal to its compound annual growth rate (261.564252ms)
+  ✔ with a flat price, reinvesting one dividend equals keeping it as cash, and more dividends favour reinvesting (119.520861ms)
+  ✔ holds its invariants and is deterministic on generated ledgers over the synthetic dataset (321.398828ms)
+✔ properties (978.542401ms)
+▶ rule 1: trading days
+  ✔ executes a trade dated on a non-trading day on the next trading day (4.54924ms)
+  ✔ drops a trade that resolves past the valuation date with trade_after_end (2.93893ms)
+  ✔ fails with no_price_data when every trade is dropped (0.33597ms)
+  ✔ runs same-day trades by their own date, then ledger order (1.063962ms)
+✔ rule 1: trading days (9.590942ms)
+▶ rule 2: FX
+  ✔ uses the latest rate on or before the trade day (1.606486ms)
+  ✔ fails with no_fx_data when no rate precedes the trade (0.454534ms)
+  ✔ notes fx_stale once, on the first day a rate older than 7 days is used (1.23664ms)
+  ✔ values SGD securities at exactly 1 without an FX file (0.871151ms)
+✔ rule 2: FX (4.647394ms)
+▶ rule 3: daily order
+  ✔ applies a split, then the dividend, then the day's trades (1.015988ms)
+  ✔ applies an event dated on a non-trading day on the next trading day (2.265717ms)
+  ✔ ignores events while no shares are held (0.423266ms)
+✔ rule 3: daily order (3.953827ms)
+▶ rule 4: dividends
+  ✔ withholds tax and reinvests the net at the close (0.316156ms)
+  ✔ keeps the net as native cash when not reinvesting (0.2351ms)
+  ✔ skips the tax when applyWithholding is false (0.255672ms)
+✔ rule 4: dividends (0.884408ms)
+▶ rule 5: buys
+  ✔ invests exactly amountSgd and buys amountSgd / FX / close shares (0.277781ms)
+  ✔ costs shares x price + fees at the day's rate (0.250987ms)
+✔ rule 5: buys (0.59621ms)
+▶ rule 6: sells
+  ✔ moves proceeds to cash, removes average cost and realises the gain (0.385477ms)
+  ✔ removes the whole cost basis when the sale empties the position (0.270849ms)
+  ✔ fails with insufficient_shares when selling more than held (0.222327ms)
+✔ rule 6: sells (0.989071ms)
+▶ rule 7: valuation
+  ✔ values on the last trading day on or before the end and notes end_adjusted (1.178783ms)
+✔ rule 7: valuation (1.240374ms)
+▶ rule 8: multiple securities
+  ✔ values the union calendar, carrying each last close forward (0.420713ms)
+✔ rule 8: multiple securities (0.479ms)
+▶ rule 9: arithmetic
+  ✔ rounds half to even (0.284027ms)
+  ✔ keeps 28 significant digits and prints a rounded zero without a sign (0.152094ms)
+✔ rule 9: arithmetic (0.493231ms)
+ℹ tests 68
+ℹ suites 16
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1243.404732
+verify exit:0
+legacy 70fee98 zero-install checks 2026-12-11T13:14:06+08:00
+static-site checks over /tmp/opencode/legacy70/frontend
+index.html: 15 src/href reference(s)
+app.js: 9 path-like literal(s)
+  optional (may 404 by design): sg-invest-*-result.json
+  optional (may 404 by design): sg-invest-ledger.json
+ledger-store.js: 0 path-like literal(s)
+frontend/data: parsing 8 JSON artifact(s) (packs excluded)
+frontend/data/packs: manifest absent (plain checkout) — pack existence check skipped
+
+OK: all static-site checks passed (9 file reference(s) resolved)
+check_static exit:0
+
+== Decimal exactness
+
+== Trading-day calendar and price resolution rules
+
+== Purchase/valuation date rules and FX
+
+== Dividend handling
+
+== Splits and corporate actions
+
+== DCA schedules and XIRR
+
+== Portfolio weighted-average cost reconstruction
+
+== Python envelope parity (model_dump(mode="json") shapes)
+
+==== SELFTEST SUMMARY: PASS 68 / FAIL 0 ==== all checks green
+selftest exit:0
+
+==== PARITY RESULTS ====
+  dca: 11/11 pass
+  dividend-edge: 4/4 pass
+  fx: 3/3 pass
+  incomplete-data: 1/1 pass
+  portfolio: 4/4 pass
+  sgd-security: 1/1 pass
+  usd-etf-real: 2/2 pass
+  usd-split-synthetic: 1/1 pass
+  TOTAL: 27/27 pass
+parity exit:0
+  ok   dec_decstring_roundtrip cases=100
+[contribution scaling (dca.js)]
+  ok   contribution_dates_first_available_trading_day cases=60
+  ok   contribution_count_matches_frequency cases=60
+  ok   total_invested_sum_string_exact cases=60
+[split handling (splits.js)]
+  ok   apply_ratio_is_exact_multiplication cases=80
+  ok   split_preserves_total_cost_per_share_scales_inverse cases=80
+  ok   ratio_then_inverse_returns_original_shares cases=80
+  ok   group_by_effective_date_is_shuffle_invariant cases=40
+[cash-flow ordering (portfolio.js / xirr)]
+  ok   portfolio_shuffle_invariance cases=40
+  ok   xirr_order_invariance cases=60
+  ok   equal_date_tiebreak_is_ascending_transaction_id cases=1
+[request keys (request-keys.js)]
+  ok   key_order_invariance cases=150
+  ok   different_scopes_never_collide cases=100
+  ok   stable_across_runs_and_fnv_reference cases=100
+  ok   canonical_json_roundtrip cases=150
+summary: groups=5 properties=19 cases=1473 failed-properties=0 result=PASS
+property exit:0
+  info: long DCA (40y monthly) in-thread compute = 3870ms; worker roundtrip for 20y DCA = 3798ms
+
+== Invalid requests produce typed errors on the matching id
+
+== Error modes: debug stacks on request, absent in production mode
+
+== Cancellation poison regression: stale cancels must not blacklist content-derived ids
+
+== Cancellation: cooperative queued-cancel
+  info: cooperative queued-cancel completed in 2.4ms
+
+== Cancellation: forced abort of an in-flight computation
+  info: forced cancel of in-flight computation terminal after 154.2ms
+
+== Responsiveness: parent event loop keeps ticking during worker computation
+  info: parent ticked 169 times (4ms interval) during 700ms of worker computation
+
+== Request keys: identical payloads share ids, different payloads never do
+
+==== WORKER SELFTEST SUMMARY: PASS 90 / FAIL 0 ==== all checks green
+worker exit:0

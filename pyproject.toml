@@ -4,41 +4,46 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sg-investing"
-version = "0.1.0"
-description = "Deterministic Singapore-investor financial analytics engine"
+version = "2.0.0"
+description = "Data pipeline for SG / Invest: fetch, canonicalise and validate market data"
 readme = "README.md"
-requires-python = ">=3.11"
-dependencies = [
-  "duckdb>=1.1",
-  "polars>=1.0",
-  "pyarrow>=17.0",
-  "pydantic>=2.8",
-  "PyYAML>=6.0",
-  "pypdf>=5.0",
-  "pandas>=2.0",
-  "requests>=2.31",
-]
+requires-python = ">=3.12"
+dependencies = ["yfinance>=0.2.50"]
 
 [project.optional-dependencies]
-dev = [
-  "pytest>=8.0",
-  "ruff>=0.6",
-]
-market-data = ["yfinance>=0.2.50"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+sg-investing = "sg_investing.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sg_investing"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
-pythonpath = ["src"]
-markers = [
-  "integration: tests spanning multiple application layers",
-  "provider: tests for external-provider normalization using fake responses",
-  "smoke: optional tests against downloaded or live-like data",
-]
+addopts = "-q --strict-markers -m \"not live\""
+pythonpath = ["src", "."]
+markers = ["live: hits the real provider; excluded by default"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["frontend", "node_modules", "site", "data"]
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/sg_investing"]
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "DTZ", "T20", "SIM", "RET", "ARG",
+  "PTH", "PL", "PERF", "RUF", "TRY", "PT", "S", "BLE", "FBT", "ERA", "C90",
+]
+ignore = ["TRY003", "PLR2004", "S101", "S603", "S607"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 6
+max-branches = 12
+max-statements = 50
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "S", "FBT", "ARG"]

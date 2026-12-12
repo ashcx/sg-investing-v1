@@ -1,0 +1,90 @@
+---
+sprint: 17
+name: portfolio-core-safety
+status: not-started
+tier: L
+detail: full
+depends_on: [15]
+pr: ""
+---
+
+# Sprint 17 — Portfolio core-plus-safety
+
+## Goal
+
+The portfolio handles the full cash-flow reality of a Singapore investor within the agreed core-plus-safety scope: buy, sell, dividend, cash deposit, and cash withdrawal entries, explicit fees, import with preview before replacement, legacy ledger migration, and complete result labelling. TWR, benchmark overlay, and broker-specific formats are explicitly deferred beyond completion.
+
+## Entry criteria
+
+- [ ] Sprint 15 verified, including the frozen engine API and the `sg-invest.portfolio.v1` storage key.
+- [ ] Fixture sources identified in the legacy tree (parity fixtures including `portfolio-cash-only.json` shapes). This sprint creates `tests/fixtures/legacy-ledger.json` and `tests/fixtures/damaged-import.csv` in Task 1; they do not pre-exist.
+- [ ] Baseline recorded: current portfolio behaviour evidenced for buy/sell-only entry, immediate-replace import, and missing realised/cash breakdowns.
+
+## Depends on
+
+Sprint 15 provides the integrated app, engine, oracle, and verify skill. This sprint freezes the expanded ledger schema that Sprints 21 and 23 consume. Runs parallel with Sprint 16 (disjoint data-pipeline versus frontend files).
+
+## Tasks
+
+- [ ] **S17-T1 — Arena-decided cash-flow schema, fixtures, engine and oracle** (route: feature)
+  - Files: `frontend/engine/ledger.js`, `frontend/engine/book.js`, `frontend/engine/replay.js`, `frontend/engine/summary.js`, `tests/oracle/`, `tests/engine/`, `tests/fixtures/legacy-ledger.json`, `tests/fixtures/damaged-import.csv`
+  - Shape: Arena first decides and records a field-level mapping table (in evidence): cash and dividend rows are symbol-less or symbol-linked per type with explicit amount and currency fields, FX conversion at trade date, fees semantics per type, deposits and withdrawals as external XIRR flows, dividends as internal receipts. Legacy rows carry `cash_amount` plus currency with quantity `0` and no security; the table states exactly how each legacy field maps. Fixtures are created from the legacy parity-fixture shapes in Task 1.
+  - Accept: **Given** the arena mapping table and created fixtures, **when** JS replay and the Python oracle run the legacy-style sequence (buy, dividend, cash deposit, partial sell, withdrawal), **then** SGD totals, realised gain, and cash-by-currency agree exactly in differential tests.
+  - Verify: `npm test && .venv/bin/python -m pytest tests/test_differential.py -q` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-17/t1.txt`
+- [ ] **S17-T2 — Entry forms for dividends and cash movements** (route: feature)
+  - Files: `frontend/app/views/portfolio.js`, `frontend/app/portfolio-form.js`, `frontend/app/entry.js`
+  - Accept: **Given** the portfolio view, **when** the user adds a dividend, a cash deposit, and a withdrawal, **then** each validates inline, appears as its own row, and updates totals without a reload.
+  - Verify: `npm run e2e` → exit 0, portfolio specs extended for the new types
+  - Evidence: `docs/sprint-evidence/sprint-17/t2.txt`
+- [ ] **S17-T3 — Import preview before replacement** (route: feature)
+  - Files: `frontend/app/csv-io.js`, `frontend/app/views/portfolio.js`
+  - Accept: **Given** a valid CSV import, **when** the user starts the import, **then** a preview lists parsed rows and errors and the current list is unchanged until the user confirms. A damaged file keeps the current list and names the failing line.
+  - Verify: `npm run e2e` → exit 0, import preview and damaged-file specs pass
+  - Evidence: `docs/sprint-evidence/sprint-17/t3.txt`
+- [ ] **S17-T4 — Legacy ledger migration with reporting** (route: feature)
+  - Files: `frontend/app/storage.js`, `frontend/app/views/portfolio.js`, `frontend/app/csv-io.js`, `tests/engine/`
+  - Shape: Migration core takes injected storage adapters (legacy IndexedDB-shaped source and `localStorage` target), so Node tests exercise it without browser storage. Skipped rows are reported in the portfolio view with reasons.
+  - Accept: **Given** the seeded legacy fixture (all five legacy types), **when** migration runs in tests and in the browser, **then** equivalent trades appear under `sg-invest.portfolio.v1`, the legacy store is untouched, the view lists every skipped row with a reason, and Node tests pass without `localStorage` or `indexedDB` globals.
+  - Verify: `npm test` → exit 0, migration cases pass
+  - Evidence: `docs/sprint-evidence/sprint-17/t4.txt`
+- [ ] **S17-T5 — Complete result labelling** (route: feature)
+  - Files: `frontend/engine/summary.js`, `frontend/app/portfolio-results.js`, `frontend/app/views/portfolio.js`
+  - Accept: **Given** a mixed ledger, **when** it is reconstructed, **then** the UI shows realised gain, unrealised gain, cash by currency, and dividends received, each labelled in words and repeated on mobile cards.
+  - Verify: `npm run e2e` → exit 0, result-labelling assertions pass
+  - Evidence: `docs/sprint-evidence/sprint-17/t5.txt`
+- [ ] **S17-T6 — Explicit fees consistency** (route: feature)
+  - Files: `frontend/app/portfolio-form.js`, `frontend/app/csv-io.js`, `tests/oracle/`
+  - Accept: **Given** a trade with explicit fees, **when** it is entered, exported, re-imported, and replayed, **then** fees survive the CSV round trip and affect cost and cash identically in JS and oracle. Simulator and compare remain zero-cost with their disclaimer, per user decision.
+  - Verify: `npm test` → exit 0, fee round-trip cases pass
+  - Evidence: `docs/sprint-evidence/sprint-17/t6.txt`
+- [ ] **S17-T7 — Verify the portfolio journey end to end** (route: feature)
+  - Files: `.claude/skills/verify/features/portfolio.md` (adapted to the integrated app)
+  - Accept: **Given** the fixture-served integrated app, **when** the verify-skill portfolio journey runs (enter all five types, reload, export, import), **then** the headline equals the engine golden and the restored list matches the entered list exactly, with the result text saved in evidence.
+  - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/ && grep -F "Your portfolio is worth" docs/sprint-evidence/sprint-17/t7.txt` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-17/t7.txt`
+
+## Exit criteria
+
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-17/checks.txt`.
+- [ ] Real surface driven: verify-skill portfolio journey on the integrated app, captures saved and named in the Log.
+- [ ] Contracts preserved: existing `sg-invest.portfolio.v1` buy/sell ledgers still load and reconstruct identically, verified by the migration and backward-compat cases in evidence. Legacy store untouched by migration.
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-17/deslop.txt`.
+- [ ] Interrogate completed, `docs/sprint-evidence/sprint-17/interrogate.md` saved with a verdict.
+- [ ] Swarm live lanes passed at the code-ready head: engine differential lane and e2e lane each observed green with output in `checks.txt`.
+- [ ] PR opened ready stacked on Sprint 15, CI observed green at the head, URL recorded here and in `TODO.md`.
+
+## Out of scope
+
+TWR and benchmark overlay (deferred beyond completion by user decision). Broker-specific CSV formats (IBKR, Tiger, moomoo, Syfe, POEMS). Simulated-plan fees in What-if and Compare (explicit-fees-only decision). Tax-lot accounting; weighted-average cost remains the reporting convention.
+
+## References
+
+Legacy portfolio contract: `git show main:docs/portfolio-static.md` and archived `Todo/sprint-13-portfolio-workflow.md`. Legacy fixture shapes: main-tree `frontend/engine/parity/fixtures/portfolio-cash-only.json` (symbol-less cash rows, per-currency cash). Current gaps: `frontend/app/csv-io.js` (generic import, immediate replace), `frontend/app/portfolio-results.js` (realised gain computed but unshown), `frontend/engine/summary.js` (no cash-by-currency). User decision record: `Todo/attention.md`.
+
+## Log
+
+### 2026-12-11 — Planning
+
+Tier L because the ledger schema is a frozen storage contract with migration consequences. User decision applied: core-plus-safety depth, explicit fees only. Interrogation fixes applied: arena-decided field mapping as the first step of T1, fixtures created in T1, engine `book.js`/`summary.js` in scope, migration testable under Node via injected adapters, differential verify under pytest.

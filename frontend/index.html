@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SG / Invest</title>
+  <meta name="description" content="See what your money would be worth today in Singapore dollars, after prices, dividends, US tax and currency moves.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6e6e'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/dm-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#what-if" aria-label="SG / Invest, home">
+        <span class="brand-mark" aria-hidden="true"></span>SG<span class="brand-slash">/</span>Invest
+      </a>
+      <p class="freshness" id="freshness" role="status"></p>
+    </div>
+    <nav class="wrap tabs" aria-label="Main">
+      <a href="#what-if" data-route="what-if">What if?</a>
+      <a href="#compare" data-route="compare">Compare</a>
+      <a href="#portfolio" data-route="portfolio">My portfolio</a>
+      <a href="#about" data-route="about">About the data</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap" tabindex="-1" aria-label="Main content">
+    <noscript><p class="panel">SG / Invest needs JavaScript to run its calculations in your browser.</p></noscript>
+  </main>
+  <footer class="wrap site-footer">
+    <p>Past results do not predict the future. This is not financial advice.</p>
+  </footer>
+  <script type="module" src="app/main.js"></script>
+</body>
+</html>

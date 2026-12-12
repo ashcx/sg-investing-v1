@@ -1,0 +1,118 @@
+import { catalog } from './data.js';
+import { h, uid } from './dom.js';
+import { shortNameOf } from './names.js';
+import { searchSecurities } from './search.js';
+
+function nextIndex(active, step, count) {
+  return active < 0 ? (step > 0 ? 0 : count - 1) : (active + step + count) % count;
+}
+
+function optionNode(security, id, onPick) {
+  return h('li', {
+    id,
+    role: 'option',
+    class: 'combo-option',
+    'aria-selected': 'false',
+    onMousedown: (event) => event.preventDefault(),
+    onClick: () => onPick(security),
+  }, h('span', { class: 'combo-name' }, shortNameOf(security.symbol)),
+  h('span', { class: 'combo-meta' }, `${security.symbol} · ${security.exchange} · ${security.currency}`));
+}
+
+function announcement(query, count) {
+  if (!query) return '';
+  return count ? `${count} result${count === 1 ? '' : 's'}` : 'No investments match';
+}
+
+/**
+ * An accessible search box for investments (ARIA 1.2 combobox with a listbox popup).
+ * Options: label, placeholder, text (initial), clearOnSelect, onSelect(symbol).
+ */
+export function createCombobox({ label, placeholder, text = '', clearOnSelect = false, onSelect }) {
+  const inputId = uid('combo-input');
+  const listId = uid('combo-list');
+  let results = [];
+  let active = -1;
+
+  const input = h('input', {
+    id: inputId,
+    class: 'combo-input',
+    type: 'text',
+    role: 'combobox',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    spellcheck: 'false',
+    placeholder,
+    value: text,
+    'aria-expanded': 'false',
+    'aria-controls': listId,
+    'aria-autocomplete': 'list',
+  });
+  const list = h('ul', { id: listId, class: 'combo-list', role: 'listbox', 'aria-label': label, hidden: true });
+  const status = h('p', { class: 'sr-only', role: 'status' });
+  const root = h('div', { class: 'combo' }, h('label', { for: inputId }, label),
+    h('div', { class: 'combo-box' }, input, list), status);
+
+  function setActive(index) {
+    active = index;
+    list.querySelectorAll('[role=option]').forEach((option, i) => {
+      option.setAttribute('aria-selected', String(i === index));
+      if (i === index) option.scrollIntoView({ block: 'nearest' });
+    });
+    if (index >= 0) input.setAttribute('aria-activedescendant', `${listId}-${index}`);
+    else input.removeAttribute('aria-activedescendant');
+  }
+
+  function close() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    setActive(-1);
+  }
+
+  function choose(security) {
+    close();
+    input.value = clearOnSelect ? '' : shortNameOf(security.symbol);
+    status.textContent = '';
+    onSelect(security.symbol);
+  }
+
+  function open() {
+    const query = input.value.trim();
+    results = searchSecurities(catalog.universe, input.value);
+    const rows = results.map((security, i) => optionNode(security, `${listId}-${i}`, choose));
+    const none = query && !results.length;
+    list.replaceChildren(...(none ? [h('li', { class: 'combo-empty', role: 'presentation' }, 'No match. Try a name or symbol.')] : rows));
+    list.hidden = rows.length === 0 && !none;
+    input.setAttribute('aria-expanded', String(!list.hidden));
+    setActive(-1);
+    status.textContent = announcement(query, results.length);
+  }
+
+  function move(step) {
+    if (list.hidden) open();
+    if (results.length) setActive(nextIndex(active, step, results.length));
+  }
+
+  const keys = {
+    ArrowDown: (event) => { event.preventDefault(); move(1); },
+    ArrowUp: (event) => { event.preventDefault(); move(-1); },
+    Enter: (event) => {
+      if (list.hidden || !results.length) return;
+      event.preventDefault();
+      choose(results[Math.max(active, 0)]);
+    },
+    Escape: (event) => {
+      if (!list.hidden) event.preventDefault();
+      close();
+    },
+  };
+
+  input.addEventListener('keydown', (event) => keys[event.key]?.(event));
+  input.addEventListener('input', open);
+  input.addEventListener('focus', () => { input.select(); open(); });
+  root.addEventListener('focusout', (event) => {
+    if (!root.contains(event.relatedTarget)) close();
+  });
+
+  return { el: root, input, setText: (value) => { input.value = value; }, focus: () => input.focus() };
+}

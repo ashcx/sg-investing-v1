@@ -1,0 +1,43 @@
+T1 pre-eslint-ignore-fix lint failure (exact, .venv artifact) 2026-12-11T13:12:56+08:00
+
+> lint
+> eslint .
+
+
+/tmp/opencode/sg-redesign-integrated/.venv/lib/python3.12/site-packages/urllib3/contrib/emscripten/emscripten_fetch_worker.js
+    1:5   error  'Status' is never reassigned. Use 'const' instead                                  prefer-const
+    8:5   error  'connections' is never reassigned. Use 'const' instead                             prefer-const
+   12:34  error  Async function has too many lines (82). Maximum allowed is 80                      max-lines-per-function
+   14:9   error  'connectionID' is never reassigned. Use 'const' instead                            prefer-const
+   18:9   error  'connectionID' is never reassigned. Use 'const' instead                            prefer-const
+   19:29  error  'reader' is never reassigned. Use 'const' instead                                  prefer-const
+   19:37  error  'intBuffer' is never reassigned. Use 'const' instead                               prefer-const
+   19:48  error  'byteBuffer' is never reassigned. Use 'const' instead                              prefer-const
+   25:13  error  'readResponse' is never reassigned. Use 'const' instead                            prefer-const
+   40:9   error  Unexpected console statement. Only these console methods are allowed: warn, error  no-console
+   41:13  error  'errorBytes' is never reassigned. Use 'const' instead                              prefer-const
+   42:13  error  'written' is never reassigned. Use 'const' instead                                 prefer-const
+   65:9   error  'connectionID' is never reassigned. Use 'const' instead                            prefer-const
+   72:7   error  Unexpected var, use let or const instead                                           no-var
+   76:11  error  'headerObj' is never reassigned. Use 'const' instead                               prefer-const
+   82:11  error  'headerBytes' is never reassigned. Use 'const' instead                             prefer-const
+   83:11  error  'written' is never reassigned. Use 'const' instead                                 prefer-const
+  100:7   error  Unexpected console statement. Only these console methods are allowed: warn, error  no-console
+  101:11  error  'errorBytes' is never reassigned. Use 'const' instead                              prefer-const
+  102:11  error  'written' is never reassigned. Use 'const' instead                                 prefer-const
+
+✖ 20 problems (20 errors, 0 warnings)
+  14 errors and 0 warnings potentially fixable with the `--fix` option.
+
+---
+support.mjs line35 already wrapped before this capture; earlier run showed: tests/e2e/support.mjs 35:1 error This line has a length of 123. Maximum allowed is 120 max-len (21 problems total incl .venv)
+
+--- recovery mechanics ---
+git -C /home/user/sgi-wt/ui diff HEAD > patch (9 files, incl staged parse.js deletion); git apply in integrated; cp -a /home/user/sgi-wt/ui/tests/e2e tests/e2e (7 files); wrapped 123-char line 35 in tests/e2e/support.mjs (replay options object); added .venv/** to eslint ignores (env artifact JS in .venv was linted, 20 errors; gitignored, not product code).
+npm ci succeeded (85 packages), node_modules not symlinked.
+--- pre-commit lint ---
+
+> lint
+> eslint .
+
+lint exit:0

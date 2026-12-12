@@ -1,0 +1,163 @@
+import { readFileSync } from 'node:fs';
+import { engineLedger, expect, sgd, test } from './support.mjs';
+
+const STORAGE_KEY = 'sg-invest.portfolio.v1';
+
+async function addEntry(page, { side = 'buy', search, option, date, shares, price }) {
+  if (side === 'sell') await page.getByRole('radio', { name: 'Sold' }).check();
+  else await page.getByRole('radio', { name: 'Bought' }).check();
+  await page.getByRole('combobox', { name: 'Investment' }).fill(search);
+  await page.getByRole('option', { name: new RegExp(option) }).click();
+  await page.getByLabel('Date', { exact: true }).fill(date);
+  await page.getByLabel('Number of shares').fill(shares);
+  if (price === undefined) await expect(page.locator('.price-hint')).toContainText('closing price');
+  else await page.getByLabel(/Price per share/).fill(price);
+  await page.getByRole('button', { name: /^(Add purchase|Add sale)$/ }).click();
+}
+
+const headline = (page) => page.locator('[data-view="portfolio"] .result .headline');
+const worth = (ledger) => `Your portfolio is worth ${sgd(ledger.valueSgd)} today.`;
+const buy = (date, shares) => ({ date, symbol: 'AAPL', side: 'buy', shares });
+const sell = (date, shares) => ({ date, symbol: 'AAPL', side: 'sell', shares });
+const rows = (page) => page.locator('[data-view="portfolio"] tbody tr[data-id]');
+
+test('starts empty and explains what to do', async ({ page, app }) => {
+  await app.open('portfolio');
+  await expect(page.getByText('Nothing here yet')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try a sample portfolio' })).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+});
+
+test('add, edit and delete a purchase, with the total always matching the engine', async ({ page, app }) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10' });
+
+  await expect(headline(page)).toContainText(worth(engineLedger([buy('2023-03-15', '10')])));
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.getByRole('status').filter({ hasText: 'Saved the purchase of 10 Apple Inc.' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit bought Apple on 15 Mar 2023' }).click();
+  await expect(page.getByLabel('Number of shares')).toHaveValue('10');
+  await page.getByLabel('Number of shares').fill('12');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(rows(page)).toHaveCount(1);
+  await expect(headline(page)).toContainText(worth(engineLedger([buy('2023-03-15', '12')])));
+
+  await page.getByRole('button', { name: 'Delete bought Apple on 15 Mar 2023' }).click();
+  await expect(rows(page)).toHaveCount(0);
+  await expect(page.getByText('Nothing here yet')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(rows(page)).toHaveCount(1);
+});
+
+test('entries survive a reload', async ({ page, app }) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10', price: '150' });
+  await addEntry(page, { search: 'dbs', option: 'DBS', date: '2022-06-01', shares: '100' });
+  const expected = engineLedger([
+    { date: '2023-03-15', symbol: 'AAPL', side: 'buy', shares: '10', price: '150' },
+    { date: '2022-06-01', symbol: 'D05.SI', side: 'buy', shares: '100' },
+  ]);
+
+  await page.reload();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(headline(page)).toContainText(worth(expected));
+});
+
+test('a sale larger than the holding is explained in plain words', async ({ page, app }) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10' });
+  await addEntry(page, { side: 'sell', search: 'apple', option: 'Apple', date: '2024-03-15', shares: '50' });
+  await expect(page.locator('[data-view="portfolio"] .notes')).toContainText(
+    'You sold more Apple than you owned on 15 Mar 2024.',
+  );
+});
+
+test('invalid entries are rejected next to the field with a plain message', async ({ page, app }) => {
+  await app.open('portfolio');
+  await page.getByRole('button', { name: 'Add purchase' }).click();
+  await expect(page.getByText('Choose an investment.')).toBeVisible();
+  await expect(page.getByText(/Enter a date/)).toBeVisible();
+  await expect(page.getByText('Enter how many shares, above zero.')).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+});
+
+test('export then import gives back the same list and the same total', async ({ page, app }, testInfo) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10' });
+  await addEntry(page, { side: 'sell', search: 'apple', option: 'Apple', date: '2024-03-15', shares: '4' });
+  const expected = engineLedger([buy('2023-03-15', '10'), sell('2024-03-15', '4')]);
+  await expect(headline(page)).toContainText(worth(expected));
+
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  const download = await downloading;
+  const file = testInfo.outputPath('portfolio.csv');
+  await download.saveAs(file);
+  const lines = readFileSync(file, 'utf8').trim().split('\n');
+  expect(lines[0]).toBe('date,side,symbol,shares,price,fees');
+  expect(lines).toHaveLength(3);
+  expect(lines.slice(1).map((line) => line.split(',').slice(1, 4).join(','))).toEqual(
+    expect.arrayContaining(['buy,AAPL,10', 'sell,AAPL,4']),
+  );
+
+  await page.getByRole('button', { name: 'Clear all' }).click();
+  await expect(rows(page)).toHaveCount(0);
+
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(rows(page)).toHaveCount(2);
+  await expect(headline(page)).toContainText(worth(expected));
+  await expect(page.getByText('Imported 2 entries.')).toBeVisible();
+});
+
+test('importing a damaged file explains the problem and keeps the current list', async ({ page, app }) => {
+  await app.open('portfolio');
+  await addEntry(page, { search: 'apple', option: 'Apple', date: '2023-03-15', shares: '10' });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'bad.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('date,side,symbol,shares\n2023-13-45,buy,AAPL,ten\n'),
+  });
+  await expect(page.getByText(/We could not import that file\. Line 2:/)).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'wrong.csv', mimeType: 'text/csv', buffer: Buffer.from('hello\nworld\n'),
+  });
+  await expect(page.getByText(/We could not import that file\. The first line should name the columns/)).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+});
+
+test('the sample portfolio shows the engine total for the entries it added', async ({ page, app }) => {
+  await app.open('portfolio');
+  await page.getByRole('button', { name: 'Try a sample portfolio' }).click();
+  await expect(rows(page)).toHaveCount(3);
+
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+  const expected = engineLedger(saved.map(({ date, symbol, side, shares }) => ({ date, symbol, side, shares })));
+  await expect(headline(page)).toContainText(worth(expected));
+  await expect(page.locator('.gain-line')).toContainText(`You put in ${sgd(expected.investedSgd)}`);
+});
+
+test('a failed price download on the portfolio offers Retry and recovers', async ({ page, app, issues }) => {
+  issues.allow(/Failed to load resource/);
+  await page.route('**/data/prices/AAPL.csv', (route) => route.abort());
+  await app.open('portfolio');
+  await page.getByRole('combobox', { name: 'Investment' }).fill('apple');
+  await page.getByRole('option', { name: /Apple/ }).click();
+  await page.getByLabel('Date', { exact: true }).fill('2023-03-15');
+  await expect(page.locator('.price-hint')).toContainText('We couldn\'t load prices for Apple');
+  await page.getByLabel('Number of shares').fill('3');
+  await page.getByLabel(/Price per share/).fill('150');
+  await page.getByRole('button', { name: 'Add purchase' }).click();
+
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('We couldn\'t load data for AAPL');
+  await page.unroute('**/data/prices/AAPL.csv');
+  await alert.getByRole('button', { name: 'Retry' }).click();
+  await expect(headline(page)).toContainText(
+    worth(engineLedger([{ date: '2023-03-15', symbol: 'AAPL', side: 'buy', shares: '3', price: '150' }])),
+  );
+});
