@@ -1,0 +1,32 @@
+Sprint 19 T3 evidence
+head before commit: 29b2a374
+note: fixture check values are null by architecture 1.4 and tests/test_fixture.py, so the fixture preview shows none-on-file for QQQ; the checked-with-window case is proved with intercepted universe.json in discovery.spec.mjs.
+
+> lint
+> eslint .
+
+lint exit: 0
+  ✓  8 [chromium] › tests/e2e/discovery.spec.mjs:75:1 › the preview shows the check window when serving data carries a check (424ms)
+  ✓  9 [chromium] › tests/e2e/discovery.spec.mjs:94:1 › the preview hides after a selection is made (332ms)
+
+  9 passed (3.0s)
+--- coverageLines on fixture entries
+QQQ
+  Coverage: 2 Jan 2018 to 4 Dec 2026
+  Total-return check: none on file (not checked)
+  Dividend withholding: 30%
+  Payout type: distributing
+  ISIN: US46090E1038
+NVDA
+  Coverage: 2 Jan 2018 to 4 Dec 2026
+  Total-return check: none on file (not checked)
+  Dividend withholding: 30%
+  Payout type: distributing
+  No ISIN on file. Search by symbol or name still works.
+CSPX.L
+  Coverage: 2 Jan 2018 to 4 Dec 2026
+  Total-return check: none on file (not checked)
+  Dividend withholding: none
+  Payout type: accumulating
+  ISIN: IE00B5BMR087
+checked example: Total-return check: checked 2 Jan 2018 to 4 Dec 2026

@@ -2,6 +2,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from sg_investing.canonical import (
+    clean_isin,
     extend_check,
     first_mismatch,
     format_decimal,
@@ -14,6 +15,7 @@ from sg_investing.canonical import (
     snap_to_trading_days,
     total_return,
     unadjust,
+    valid_isin,
 )
 from sg_investing.models import Check, Point
 
@@ -158,3 +160,18 @@ def test_events_move_to_the_next_trading_day_and_combine():
     events = [pt("2024-01-04", "0.1"), pt("2024-01-06", "0.2"), pt("2024-01-09", "9")]
     snapped = snap_to_trading_days(events, days, lambda a, b: a + b)
     assert [(p.date.isoformat(), str(p.value)) for p in snapped] == [("2024-01-08", "0.3")]
+
+
+def test_isin_shape_and_check_digit():
+    for value in ["US46090E1038", "US0378331005", "IE00B5BMR087"]:
+        assert valid_isin(value)
+    for value in ["US46090E1039", "US46090E103", "us46090e1038", "US46090E10380", "-", None, 123]:
+        assert not valid_isin(value)
+
+
+def test_clean_isin_keeps_only_reliable_values():
+    assert clean_isin(" US46090E1038 ") == "US46090E1038"
+    assert clean_isin("us46090e1038") == "US46090E1038"
+    assert clean_isin("US46090E1039") is None
+    assert clean_isin("-") is None
+    assert clean_isin(None) is None

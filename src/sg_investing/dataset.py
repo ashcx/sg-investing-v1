@@ -15,7 +15,7 @@ from itertools import groupby
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from sg_investing.canonical import format_decimal, sort_events
+from sg_investing.canonical import format_decimal, sort_events, valid_isin
 from sg_investing.models import Check, CurrencySpan, Event, Exclusion, Point, Security, Status
 
 if TYPE_CHECKING:
@@ -65,6 +65,7 @@ def _security_json(security: Security) -> dict[str, object]:
     check = security.check
     return {
         "symbol": security.symbol,
+        "isin": security.isin,
         "name": security.name,
         "type": security.type,
         "currency": security.currency,
@@ -86,6 +87,9 @@ def _security_json(security: Security) -> dict[str, object]:
 
 
 def _security_from_json(data: dict[str, Any]) -> Security:
+    isin = data.get("isin")
+    if isin is not None and not valid_isin(isin):
+        raise ValueError(f"invalid isin {isin!r} for {data.get('symbol')!r}")
     raw_check = data["check"]
     check = None
     if isinstance(raw_check, dict):
@@ -107,6 +111,7 @@ def _security_from_json(data: dict[str, Any]) -> Security:
         first_date=date.fromisoformat(data["first_date"]),
         last_date=date.fromisoformat(data["last_date"]),
         check=check,
+        isin=isin,
     )
 
 

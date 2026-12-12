@@ -1,0 +1,41 @@
+Sprint 19 T1 evidence
+head before commit: fb460166
+--- .venv/bin/python -m pytest -q && npm test
+........................................................................ [ 72%]
+...........................                                              [100%]
+pytest exit: 0
+ℹ pass 114
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1601.190112
+--- oracle/engine agreement on fixture isin
+AAPL US0378331005
+C38U.SI None
+CSPX.L IE00B5BMR087
+D05.SI None
+ES3.SI None
+NVDA None
+QQQ US46090E1038
+SPY None
+VUSA.L None
+VWRA.L None
+parseMarket ok: true
+AAPL US0378331005
+C38U.SI null
+CSPX.L IE00B5BMR087
+D05.SI null
+ES3.SI null
+NVDA null
+QQQ US46090E1038
+SPY null
+VUSA.L null
+VWRA.L null
+old-style entry without isin parses: true
+--- check-data fixture (totals unchanged: 10 securities)
+
+> check-data
+> node tools/check-data.mjs tests/fixtures/dataset
+
+check-data: 10 securities, 0 total-return checks, 10 without a check, 0 failures

@@ -1,0 +1,21 @@
+Sprint 19 entry baseline: current search behaviour at 55cb03a5
+apple -> AAPL
+QQQ -> QQQ
+US46090E1038 -> (none)
+zzzz -> (none)
+(empty) -> CSPX.L,VWRA.L,ES3.SI,QQQ,D05.SI,AAPL
+fixture isin fields: 0 of 10
+fixture check non-null: 0 of 10
+exports of search.js: searchSecurities only; no coverage preview exists
+--- baseline suites ---
+........................................................................ [ 78%]
+....................                                                     [100%]
+pytest exit: 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1621.744088
+> lint
+> eslint .
+

@@ -86,6 +86,7 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
 ```json
 {
   "symbol": "CSPX.L",
+  "isin": "IE00B5BMR087",
   "name": "iShares Core S&P 500 UCITS ETF USD (Acc)",
   "type": "etf",
   "currency": "USD",
@@ -100,6 +101,15 @@ example `QQQ`, `BRK-B`, `D05.SI` and `CSPX.L`.
 }
 ```
 
+- `isin` is the security's ISIN, or `null` when the provider supplied no
+  reliable one. The pipeline records a value only from the provider metadata
+  field, and only when it has ISIN shape and a valid check digit; a missing or
+  invalid value stays `null`, never an invented code. The serving-layout
+  change is additive: files written before this field existed (no `isin`
+  key) still parse, with `isin` read as `null`, and a present value with bad
+  shape or check digit is invalid data. Search offers ISIN matching only for
+  securities carrying a value; symbol and name search work for every
+  security, and the interface says plainly where no ISIN is on file.
 - `type` is one of `stock`, `etf`, `reit` or `fund`. It follows Yahoo's quote
   type (`EQUITY` is `stock`, `ETF` is `etf`, `MUTUALFUND` is `fund`), with two
   refinements. A symbol whose `groups` contain `us_etf`, `ucits_etf` or

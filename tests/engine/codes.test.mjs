@@ -110,6 +110,18 @@ describe('failure codes', () => {
     assert.equal(parseSecurity({ symbol: 'AAA', currency: 'USD', withholding: '0.30' }, prices, events).ok, true);
     assert.equal(parseSecurity({ symbol: 'AAA', currency: 'USD', withholding: '1' }, prices, events).ok, true);
   });
+
+  it('isin is optional but must have valid shape and check digit when present', () => {
+    const prices = 'date,close\n2024-01-02,10\n';
+    const events = 'date,type,value\n';
+    const base = { symbol: 'AAA', currency: 'USD', withholding: '0' };
+    assert.equal(parseSecurity(base, prices, events).ok, true);
+    assert.equal(parseSecurity({ ...base, isin: null }, prices, events).ok, true);
+    assert.equal(parseSecurity({ ...base, isin: 'US46090E1038' }, prices, events).ok, true);
+    for (const isin of ['US46090E1039', 'us46090e1038', 'US123', '-', 123]) {
+      assertFailure(parseSecurity({ ...base, isin }, prices, events), 'invalid_data', { symbol: 'AAA' });
+    }
+  });
 });
 
 describe('note codes', () => {

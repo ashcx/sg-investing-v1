@@ -52,7 +52,7 @@ test('a search with no match says so and Enter does nothing harmful', async ({ p
   await app.open('what-if');
   await tabToSearch(page);
   await page.keyboard.type('zzzz');
-  await expect(page.getByText('No match. Try a name or symbol.')).toBeVisible();
+  await expect(page.getByText(/No match\. Try a name, symbol or ISIN\./)).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page.locator('.headline')).toContainText('put into');
 });

@@ -85,4 +85,5 @@ def build_security(
         first_date=closes[0].date,
         last_date=closes[-1].date,
         check=check,
+        isin=meta.isin,
     )

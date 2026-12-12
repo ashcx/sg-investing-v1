@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from decimal import Decimal
 
@@ -5,6 +6,7 @@ import pytest
 
 from sg_investing.dataset import Dataset
 from sg_investing.models import CurrencySpan, Event, Exclusion, Point, Status
+from tests.fakes import sample_security
 
 
 def points() -> list[Point]:
@@ -77,3 +79,26 @@ def test_status_round_trips(tmp_path):
 def test_unsafe_symbols_cannot_escape_the_dataset(tmp_path):
     with pytest.raises(ValueError, match="unsafe"):
         Dataset(tmp_path).write_prices("../evil", points())
+
+
+def test_universe_round_trips_isin_and_reads_files_without_one(tmp_path):
+    dataset = Dataset(tmp_path)
+    dataset.write_universe([sample_security(isin="US46090E1038"), sample_security(symbol="BBB")])
+    by_symbol = {s.symbol: s for s in dataset.read_universe()}
+    assert by_symbol["AAA"].isin == "US46090E1038"
+    assert by_symbol["BBB"].isin is None
+    data = json.loads((tmp_path / "universe.json").read_text())
+    for entry in data:
+        entry.pop("isin")
+    (tmp_path / "universe.json").write_text(json.dumps(data))
+    assert {s.isin for s in dataset.read_universe()} == {None}
+
+
+def test_universe_rejects_a_present_but_invalid_isin(tmp_path):
+    dataset = Dataset(tmp_path)
+    dataset.write_universe([sample_security(isin="US46090E1038")])
+    data = json.loads((tmp_path / "universe.json").read_text())
+    data[0]["isin"] = "US46090E1039"
+    (tmp_path / "universe.json").write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="invalid isin"):
+        dataset.read_universe()

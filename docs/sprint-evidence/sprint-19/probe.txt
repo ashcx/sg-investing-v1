@@ -1,0 +1,20 @@
+Sprint 19 entry baseline probe
+date: 2026-12-11
+head: 55cb03a5
+Python 3.12.3
+v22.23.2
+pytest             9.2.0
+ruff               0.17.7
+sg-investing       2.0.0      /tmp/opencode/sg-redesign-s19
+yfinance           1.8.0
+command: .venv/bin/python docs/sprint-evidence/sprint-19/probe_isin.py
+sample size: 38
+sample: AAPL, C38U.SI, CSPX.L, D05.SI, ES3.SI, NVDA, QQQ, SPY, VUSA.L, VWRA.L, 1A0.SI, 1A1.SI, 1AZ.SI, 1B0.SI, 1B1.SI, 1B6.SI, 1C0.SI, 1D0.SI, 1D1.SI, 1D4.SI, A, ABBV, ABNB, ABT, ACGL, ACN, ADBE, ADI, ADM, AGGU.L, CNDX.L, EIMI.L, EQQQ.L, HMWO.L, IDTL.L, IGLA.L, ISAC.L, IWDA.L
+history_metadata: present=0 reliable=0 absent=38
+info: present=0 reliable=0 absent=38
+get_isin: present=0 reliable=0 absent=38
+reverse probe (candidate ISIN -> Yahoo search top quote):
+  QQQ US46090E1038 reliable_shape=True top=QQQ longname='Invesco QQQ Trust' source=https://www.invesco.com/us/financial-products/etfs/product-detail?audienceType=Retail
+  AAPL US0378331005 reliable_shape=True top=AAPL longname='Apple Inc.' source=https://www.fidelity.co.uk/factsheet-data/factsheet/US0378331005-apple-inc/key-statistics
+  CSPX.L IE00B5BMR087 reliable_shape=True top=CSSPX.MI longname='iShares Core S&P 500 UCITS ETF USD (Acc)' source=https://www.ishares.com/uk/individual/en/products/253743/ishares-core-s-p-500-ucits-etf-cspx
+exit: 0

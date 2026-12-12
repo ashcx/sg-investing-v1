@@ -9,7 +9,7 @@ import { inputs } from './state.js';
 export function createInvestmentPicker({ onPick }) {
   const combo = createCombobox({
     label: 'Search for an investment',
-    placeholder: 'Try S&P 500, DBS or Apple',
+    placeholder: 'Try S&P 500, DBS, Apple or an ISIN',
     text: inputs.symbols[0] ? shortNameOf(inputs.symbols[0]) : '',
     onSelect: (symbol) => {
       inputs.symbols = [symbol];

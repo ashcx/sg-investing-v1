@@ -55,3 +55,29 @@ def test_live_download_returns_split_adjusted_history_with_metadata():
     before_split = next(p for p in result.closes if p.date == date(2024, 6, 7))
     assert Decimal(100) < before_split.value < Decimal(130)
     assert provider.fx(["USD"], date(2024, 6, 3))["USD"]
+
+
+def test_metadata_isin_is_kept_only_when_reliable(monkeypatch):
+    raw = {
+        "currency": "USD",
+        "instrumentType": "ETF",
+        "longName": "Invesco QQQ Trust",
+        "fullExchangeName": "NasdaqGM",
+    }
+
+    class FakeTicker:
+        def __init__(self, symbol):
+            pass
+
+        def get_history_metadata(self):
+            return raw
+
+    monkeypatch.setattr("sg_investing.provider.yf.Ticker", FakeTicker)
+    provider = YahooProvider(sleep=lambda _: None)
+    assert provider._meta("QQQ").isin is None
+    raw["isin"] = "-"
+    assert provider._meta("QQQ").isin is None
+    raw["isin"] = "US46090E1039"
+    assert provider._meta("QQQ").isin is None
+    raw["isin"] = "US46090E1038"
+    assert provider._meta("QQQ").isin == "US46090E1038"

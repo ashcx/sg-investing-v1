@@ -3,7 +3,7 @@ sprint: 20
 name: tax-dividend-clarity
 status: not-started
 tier: M
-detail: outline
+detail: full
 depends_on: [15, 16]
 pr: ""
 ---
@@ -12,26 +12,53 @@ pr: ""
 
 ## Goal
 
-The simple tax model is honest on screen: per-security withholding is visible, dividend timing is described as modelled, and inferred accumulating status is labelled as inferred. No presets or toggles are added.
+The simple tax model is honest on screen: per-security withholding is visible with its basis, dividend timing is described as modelled, and inferred accumulating status is labelled as inferred. No presets or toggles are added. Irish UCITS withholding advantage is explained only where data actually supports it, and stated as unknown where it does not.
 
 ## Entry criteria
 
-- [ ] Expanded at entry from Sprint 15 and 16 exits, with provider dividend fields re-probed for pay-date and source-country availability.
+- [ ] Sprint 15 and Sprint 16 verified on the integrated stack, including the frozen dataset schema and serving layout.
+- [ ] Baseline recorded: current withholding and dividend surfacing evidenced on results, preview, and About, plus a recorded probe of provider/config availability for income source country and pay-date fields (present or absent, with counts).
 
 ## Depends on
 
-Sprint 15 (engine and result surface) and Sprint 16 (real dataset fields as published).
+Sprint 15 provides the engine and result surface. Sprint 16 freezes the published dataset schema. Sprint 19 preview already surfaces withholding rate and payout type.
 
 ## Tasks
 
-- [ ] **S20-T1 — Surface per-security withholding rate and basis in results and About** (route: feature)
-- [ ] **S20-T2 — Label ex-date dividend crediting and inferred accumulating status** (route: feature)
-- [ ] **S20-T3 — Irish UCITS withholding explanation only if source-country data exists, otherwise state unknown** (route: feature)
-- [ ] **S20-T4 — Verify-skill tax/dividend journeys for US, SG/GB, and accumulating securities** (route: feature)
+- [ ] **S20-T1 — Surface withholding rate and basis** (route: feature)
+  - Files: `frontend/app/views/about.js`, `frontend/app/result-card.js`, `frontend/app/compare-result.js`, `frontend/app/search.js`, `docs/architecture.md`
+  - Shape: Withholding display derives from the serving security record (`withholding` rate) plus stated basis text (for example US dividends 30% for a Singapore investor; SG and GB listings 0% in the simple model). No new engine fields unless the probe proves a reliable source field.
+  - Accept: **Given** QQQ, D05.SI, and VUSA.L in results, preview, and About, **when** each surface renders, **then** withholding shows 30%, 0%, and 0% with the basis stated in plain words and identical across surfaces.
+  - Verify: `npm run e2e` → exit 0, tax-surfacing specs pass for all three securities
+  - Evidence: `docs/sprint-evidence/sprint-20/t1.txt`
+- [ ] **S20-T2 — Label ex-date crediting and inferred accumulating status** (route: feature)
+  - Files: `frontend/app/result-card.js`, `frontend/app/views/about.js`, `frontend/app/messages.js`, `docs/architecture.md`
+  - Shape: Dividend notes state dividends are credited on the ex-date in this model (no pay-date field is stored). Accumulating status is labelled inferred (no stored dividend history) wherever payout type is shown, including preview.
+  - Accept: **Given** a distributing result with dividends and an accumulating security result, **when** each renders, **then** distributing results name ex-date crediting and accumulating results say no dividends were paid in stored history, with no pay-date claim anywhere.
+  - Verify: `npm run e2e` → exit 0, dividend-labelling specs pass
+  - Evidence: `docs/sprint-evidence/sprint-20/t2.txt`
+- [ ] **S20-T3 — Irish UCITS source-country honesty** (route: feature)
+  - Files: `config/universe.csv`, `src/sg_investing/provider.py`, `src/sg_investing/canonical.py`, `frontend/app/search.js`, `frontend/app/views/about.js` (only the subset the probe justifies)
+  - Shape: If the entry probe proves a reliable income-source-country field, carry it end to end as a nullable schema addition with oracle agreement. If not, document the unknown state in About and preview instead of inventing values.
+  - Accept: **Given** the recorded probe, **when** an Irish-domiciled UCITS preview renders, **then** it either states the probed source country with its basis or plainly states unknown. No surface claims a US-versus-Ireland withholding advantage without data behind it.
+  - Verify: `npm run e2e` → exit 0, source-country specs or unknown-state assertions pass
+  - Evidence: `docs/sprint-evidence/sprint-20/t3.txt`
+- [ ] **S20-T4 — Verify tax journeys through the verify skill** (route: feature)
+  - Files: `.claude/skills/verify/features/tax.md` (new), `.claude/skills/verify/features/what-if.md` (extend if needed)
+  - Accept: **Given** the fixture-served integrated app, **when** journeys run for a US distributing, an SG distributing, a GB/Irish, and an accumulating security, **then** withholding, timing, and payout labels match the journey expectations with evidence saved, or BLOCKED-HARNESS is recorded with labelled interim e2e evidence.
+  - Verify: `./.claude/skills/verify/doctor.sh http://127.0.0.1:4173/sg-investing-v1/` → exit 0
+  - Evidence: `docs/sprint-evidence/sprint-20/t4.txt`
 
 ## Exit criteria
 
-- [ ] Defined at expansion. Must include verify-skill evidence, interrogate, observed CI, an opened PR, and a `/bro` Log paragraph.
+- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e` → pass, exact result recorded in `docs/sprint-evidence/sprint-20/checks.txt`.
+- [ ] Real surface driven: verify-skill tax journeys on the integrated app, captures saved and named in the Log.
+- [ ] Contracts preserved: engine withholding math unchanged (display and labelling only, plus any probed nullable field), verified by existing dividend goldens passing unmodified.
+- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-20/deslop.txt`.
+- [ ] Interrogate completed, `docs/sprint-evidence/sprint-20/interrogate.md` saved with a verdict.
+- [ ] Swarm live lanes passed at the code-ready head: tax-display lane, dividend-labelling lane, and regression lane against Sprint 19 preview behaviour each observed green with output in `checks.txt`.
+- [ ] PR opened ready stacked on Sprint 19, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
@@ -39,10 +66,10 @@ Scenario presets and independent dividend/withholding toggles (user decision: ke
 
 ## References
 
-User decision record: `Todo/attention.md`. Current model: `docs/architecture.md` §1.4 and §2.
+User decision record: `Todo/attention.md`. Current model: `docs/architecture.md` §1.4 and §2. Sprint 19 preview surfaces withholding and payout type already.
 
 ## Log
 
 ### 2026-12-11 — Planning
 
-Outline sprint. Expand at entry.
+Outline expanded at entry. Tier M because surfaces change but engine tax math does not.

@@ -25,6 +25,7 @@ class Security:
     closes: list[Decimal]
     close_texts: list[str]
     events: list[Event]
+    isin: str | None = None
     close_by_date: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -72,6 +73,7 @@ def load_dataset(directory: Path, symbols: set[str] | None = None) -> Market:
             closes=[Decimal(c) for _, c in prices],
             close_texts=[c for _, c in prices],
             events=events,
+            isin=entry.get("isin"),
         )
         currency = entry["currency"]
         fx_path = directory / "fx" / f"{currency}.csv"
