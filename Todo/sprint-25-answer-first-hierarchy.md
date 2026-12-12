@@ -1,11 +1,11 @@
 ---
 sprint: 25
 name: answer-first-hierarchy
-status: in-progress
+status: verified
 tier: L
 detail: full
 depends_on: [23]
-pr: ""
+pr: "https://github.com/ashcx/sg-investing-v1/pull/32"
 ---
 
 # Sprint 25 — Answer-first visual and content hierarchy
@@ -85,7 +85,7 @@ Sprint 23 provides the landed production app. Sprint 24 provides the browser-mat
 - [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-25/deslop.txt`.
 - [x] Interrogate completed, `docs/sprint-evidence/sprint-25/interrogate.md` saved with a verdict.
 - [x] Swarm live lanes passed at the sprint head: layout-matrix lane (widths/zoom), presentation lane (headline contract), regression lane (e2e + unit) each observed green with output in `checks.txt`.
-- [ ] PR opened ready stacked on `main`, CI observed green at the head, URL recorded here and in `TODO.md`.
+- [x] PR opened ready stacked on `plan/uiux-sprints-25-27` (#32), CI observed green at the head (javascript, python, workflows pass), URL recorded here and in `TODO.md`.
 
 ## Out of scope
 
