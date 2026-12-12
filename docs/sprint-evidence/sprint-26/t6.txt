@@ -1,0 +1,8 @@
+S26-T6 tap targets reach 44px
+CSS: chips min-height 44; hint toggle 44px box with 24px visual circle (::before); picked remove 44px;
+combo-reset, Advanced and How-we-worked-this-out summaries, segment spans, notes buttons all 44px;
+checkbox row 44px with 24px input; brand 44px; tabs at <=480px padded to 44px tall; money input 44px;
+skip-link padded to 44px.
+Measured: sprint26-interaction test 10 scans every visible button/link/input/select/summary at 390px
+on what-if, compare and portfolio (sample loaded): zero below 44px in either dimension, checkbox >=24px.
+Layout specs at 320-1440 unaffected (full e2e green, checks.txt).

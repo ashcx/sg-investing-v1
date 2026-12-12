@@ -36,10 +36,12 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
   const id = uid('plan');
   const amount = moneyField({ label: 'Amount', id: `${id}-amount`, errorId: `${id}-amount-err`, onInput: () => {
     inputs[inputs.mode === 'monthly' ? 'monthlyAmount' : 'onceAmount'] = amount.input.value;
+    updateErrors();
     onChange();
   } });
   const start = moneyField({ label: 'Starting amount (optional)', id: `${id}-start`, errorId: `${id}-start-err`, onInput: () => {
     inputs.startAmount = start.input.value;
+    updateErrors();
     onChange();
   } });
   const errors = { amount: fieldError(`${id}-amount-err`), start: fieldError(`${id}-start-err`), range: fieldError(`${id}-range-err`) };
@@ -66,6 +68,23 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
   const dates = h('div', { class: 'dates' }, from.el, to.el);
   const el = h('div', { class: 'plan-form' }, mode, amount.el, errors.amount, start.el, errors.start, dates, errors.range, advanced);
 
+  function setInvalid(input, invalid) {
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function updateErrors() {
+    const found = validate(minSymbols);
+    const show = { amount: found.amount, start: found.startAmount, range: found.range };
+    for (const [key, node] of Object.entries(errors)) {
+      node.textContent = show[key] ?? '';
+      node.hidden = !show[key];
+    }
+    setInvalid(amount.input, Boolean(found.amount));
+    setInvalid(start.input, Boolean(found.startAmount));
+    return found;
+  }
+
   function refresh() {
     const monthly = inputs.mode === 'monthly';
     amount.el.querySelector('label').textContent = monthly ? 'Amount each month' : 'Amount';
@@ -75,14 +94,7 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     from.sync();
     to.sync();
     reinvest.checked = inputs.reinvest;
-    const found = validate(minSymbols);
-    const show = { amount: found.amount, start: found.startAmount, range: found.range };
-    for (const [key, node] of Object.entries(errors)) {
-      node.textContent = show[key] ?? '';
-      node.hidden = !show[key];
-    }
-    amount.input.toggleAttribute('aria-invalid', Boolean(found.amount));
-    return found;
+    return updateErrors();
   }
 
   refresh();

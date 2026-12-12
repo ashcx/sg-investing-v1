@@ -1,0 +1,6 @@
+S26-T7 keyboard/AX regression specs added
+tests/e2e/sprint26-interaction.spec.mjs (10 tests) converts the T1-T6 probes to durable specs.
+On the sprint head: 10 passed (in the targeted run with hybrid+accessibility: 72 passed).
+Base-head proof: same spec copied into a detached worktree at the Sprint 25 tip (8c57e44d) and run
+there: 10 failed (all ten), output tail in base-failures.txt in this folder. The specs therefore test
+the behaviour, not the harness.

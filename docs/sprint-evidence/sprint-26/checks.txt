@@ -1,0 +1,10 @@
+Sprint 26 checks at head (measured 2026-12-13, /tmp/opencode/sg-s26)
+npm run lint -> exit 0
+npm test -> pass (0 fail)
+.venv/bin/python -m pytest -q -> pass (all dots, 100%)
+npm run check-data -- tests/fixtures/dataset -> 10 securities, 0 failures
+python3 docs/sprint-evidence/sprint-22/check_docs.py -> RESULT: PASS
+npm run e2e -> 187 passed (3.1m), 0 failed. Includes the 10 new sprint26-interaction tests and the
+retired previous-label role=status assertion updated in accessibility.spec.
+Base-head proof for the new spec: 10 failed at Sprint 25 tip 8c57e44d (base-failures.txt).
+Swarm lanes and interrogate: run on the committed head; verdicts in interrogate.md.

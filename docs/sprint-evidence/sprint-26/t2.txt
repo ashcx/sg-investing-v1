@@ -1,0 +1,8 @@
+S26-T2 focus survives re-render
+live-slot.js: describeFocus/findEquivalent/landFocus capture the focused control (aria-label, id, then
+tag+text) before inert/replace and restore the equivalent control in the new node (chart toggle,
+summaries, chart stage), falling back to the persistent announcer. Portfolio delete/undo: redraw()
+focuses the status line when the focused row button was removed (activeElement fell to body).
+Measured: sprint26-interaction test 3 (toggle focused, amount dispatched via input event, settles back
+on the equivalent Show data table toggle), test 4 (Delete via keyboard lands on .status-line).
+Sprint 25's announcer rescue remains the fallback when no equivalent exists.

@@ -1,0 +1,11 @@
+S26-T4 one announcement per event
+previous-label is visual only (role=status removed; tabindex rescue kept). Chart readout has no
+aria-live (pointer/focus handlers simplified). The slot announcer is the single speaker: pending
+still clears it (existing accessibility.spec contract), settle fires the new headline once, blocked
+guidance announces when its text changes (Amount 0->empty style transitions), failures clear it while
+the role=alert card speaks. Combobox preview is no longer a live region; its status announces the
+settled query after a 300ms debounce, deduped by current value.
+Measured: sprint26-interaction tests 7-8 (MutationObserver on the announcer: one-edit -> exactly one
+non-empty headline announcement containing S$2,500; guidance transition -> exactly one guidance
+announcement; settled typing -> at most 2 distinct status texts, preview has no aria-live).
+accessibility.spec pending-run mutation test updated only for the previous-label role removal.

@@ -201,7 +201,7 @@ export function lineChart({ series, baseline = null, summary }) {
   const last = model.lines[0].points.length - 1;
   let cursor = last;
   let width = 0;
-  const readout = h('p', { class: 'chart-readout', 'aria-live': 'polite' });
+  const readout = h('p', { class: 'chart-readout' });
   const stage = h('div', {
     class: 'chart-stage',
     tabindex: '0',
@@ -264,12 +264,10 @@ export function lineChart({ series, baseline = null, summary }) {
     moveTo(target);
   });
   stage.addEventListener('pointermove', (event) => {
-    readout.setAttribute('aria-live', 'off');
     const time = scalesFor(model, width).timeAt(event.clientX - stage.getBoundingClientRect().left);
     moveTo(indexAtOrBefore(model.lines[0].points, time));
   });
   stage.addEventListener('pointerleave', () => moveTo(last));
-  stage.addEventListener('focus', () => readout.setAttribute('aria-live', 'polite'));
 
   observeWidth(stage, (next) => { width = next; redraw(); }, () => width);
   return h('figure', { class: 'chart' }, readout, stage, legendFor(model), toggle, tableHost);

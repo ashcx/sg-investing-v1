@@ -577,10 +577,24 @@ engine results.
   are discarded by request ticket. Invalid inputs that cannot run yet still
   show the field guidance instead of a result.
 - **Dates.** Each bound (`from`, `to`) is one ISO `YYYY-MM-DD` state rendered
-  by a month/year picker and an exact-day input. Month selection keeps its
-  per-bound meaning (From: day 01; To: month-end, clamped to the latest
-  price date); the exact input sets any day up to the latest price date. The
-  engine plan always carries full ISO dates.
+  by a month/year picker and an exact-day text input showing `dd/mm/yyyy`
+  (en-SG). One Tab stop reaches the bound's month select; ArrowRight moves
+  on to the year select and then the exact-day input, which accepts
+  `dd/mm/yyyy` and states the resolved exact day ("From 1 Jun 2020",
+  "To 31 Jan 2024") beside it. Month selection keeps its per-bound meaning
+  (From: day 01; To: month-end, clamped to the latest price date). A typed
+  date past the latest price date clamps to it with an announcement and a
+  one-click repair action, never a silent revert. The engine plan always
+  carries full ISO dates.
+- **Focus and announcements (Sprint 26).** Re-renders restore focus to the
+  equivalent labelled control (chart stage, data-table toggle, summaries),
+  falling back to the slot announcer, never to the document body. Exactly
+  one live-region announcement fires per calculation: the slot announcer
+  carries the new headline (or the changed field guidance), while the
+  Previous-result label and chart readout are visual only. Combobox text
+  commits on an exact unique match when focus leaves, otherwise reverts to
+  the committed value with a "Pick … from the list" announcement, and an
+  uncommitted value carries `aria-invalid="true"`.
 - **Result presentation (Sprint 25).** The worth figure is the largest text
   in its result block at every width. The result headline is one `.headline`
   container holding subject, value, and end date in DOM order with space
