@@ -47,13 +47,15 @@ function describeFocus(el, stage) {
 function findEquivalent(stage, key) {
   if (!key) return null;
   const candidates = [...stage.querySelectorAll(FOCUSABLE)];
+  const byLabel = candidates.find((el) => key.label && el.getAttribute('aria-label') === key.label);
+  const byPrefix = candidates.find((el) => key.label && el.tagName === key.tag
+    && el.getAttribute('aria-label')?.startsWith(key.label.slice(0, 48)));
   const structural = key.ordinal >= 0 ? candidates[key.ordinal] : null;
-  if (structural && structural.tagName === key.tag) return structural;
-  return candidates.find((el) => key.label && el.getAttribute('aria-label') === key.label)
+  return byLabel || byPrefix
     || candidates.find((el) => key.id && el.id === key.id)
     || candidates.find((el) => key.text && el.tagName === key.tag
       && el.textContent?.trim().slice(0, 80) === key.text)
-    || null;
+    || (structural && structural.tagName === key.tag ? structural : null);
 }
 
 function landFocus(stage, retention, announcer) {

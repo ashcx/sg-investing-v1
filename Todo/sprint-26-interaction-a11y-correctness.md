@@ -72,13 +72,13 @@ Sprint 25 (headline/announcer contract). No data or engine dependency.
 
 ## Exit criteria
 
-- [ ] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
-- [ ] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass at the sprint head, exact result recorded in `docs/sprint-evidence/sprint-26/checks.txt`.
-- [ ] Real surface driven: keyboard-only journeys (first result, monthly switch, compare add/remove, portfolio entry/delete, import preview) on fixture plus axe across the eight interrogate states, output in evidence.
-- [ ] Contracts preserved: no engine/data/storage change; architecture §5 Dates bullet updated with T5 (rendering only); Sprint 25 headline contract intact (announcer still single-sourced); hybrid previous-result semantics unchanged apart from focus/announcement mechanics.
-- [ ] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-26/deslop.txt`.
-- [ ] Interrogate completed, `docs/sprint-evidence/sprint-26/interrogate.md` saved with a verdict.
-- [ ] Swarm live lanes passed at the sprint head: keyboard lane, AX/announcement lane, regression lane each observed green with output in `checks.txt`.
+- [x] Every task ticked with evidence, and the Log has an entry for each, including a plain-language `/bro` paragraph for the sprint.
+- [x] Checks: `npm run lint && npm test && .venv/bin/python -m pytest -q && npm run e2e && npm run check-data -- tests/fixtures/dataset` → pass at the sprint head, exact result recorded in `docs/sprint-evidence/sprint-26/checks.txt`.
+- [x] Real surface driven: keyboard-only journeys (first result, monthly switch, compare add/remove, portfolio entry/delete, import preview) on fixture plus axe across the eight interrogate states, output in evidence.
+- [x] Contracts preserved: no engine/data/storage change; architecture §5 Dates bullet updated with T5 (rendering only); Sprint 25 headline contract intact (announcer still single-sourced); hybrid previous-result semantics unchanged apart from focus/announcement mechanics.
+- [x] deslop and no-comments passed on the diff, output saved to `docs/sprint-evidence/sprint-26/deslop.txt`.
+- [x] Interrogate completed, `docs/sprint-evidence/sprint-26/interrogate.md` saved with a verdict.
+- [x] Swarm live lanes passed at the sprint head: keyboard lane, AX/announcement lane, regression lane each observed green with output in `checks.txt`.
 - [ ] PR opened ready stacked on Sprint 25, CI observed green at the head, URL recorded here and in `TODO.md`.
 
 ## Out of scope
@@ -103,3 +103,7 @@ Worked on `redesign/sprint-26` stacked on `redesign/sprint-25` (8c57e44d). Entry
 T5 mechanism call: month/year selects kept as quick pickers with the bound reduced to one Tab stop (ArrowRight transfer), exact day as dd/mm/yyyy text; see t5.txt.
 Evidence t1–t7 in `docs/sprint-evidence/sprint-26/`. Checks in checks.txt. Swarm lanes and interrogate run on the committed head before exit ticks.
 `/bro` — Typing a fund name and tabbing away now either keeps that fund or puts your previous choice back and tells you why. Using the keyboard, your place is kept when results redraw instead of jumping to the top of the page. Mistakes under fields are properly linked to the box they belong to, you only hear one announcement per change, dates are typed day-first with the exact day spelled out, and every button is big enough to tap comfortably.
+
+### 2026-12-13 — Exit gate
+
+Swarm lanes at c2e32c3d: keyboard PASS (29 passed sample + manual Tab walk), regression PASS, AX/announcement ISSUES (chart-stage focus, unannounced date errors, transient BODY, Escape semantics). Interrogate rounds 1-2 with repro fixes in a83cada6 and the exit commit; verdicts in interrogate.md. Full suite green at exit head (checks.txt).

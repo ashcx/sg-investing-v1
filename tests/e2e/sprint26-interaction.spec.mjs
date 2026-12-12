@@ -188,6 +188,25 @@ test('chart stage focus survives an amount edit', async ({ page, app }) => {
   await expect.poll(() => page.evaluate(() => document.activeElement?.className ?? '')).toContain('chart-stage');
 });
 
+test('clicking a compare quick chip after typing adds only the chip', async ({ page, app }) => {
+  await app.open('compare');
+  await page.getByRole('combobox', { name: 'Add an investment' }).fill('DBS');
+  await page.getByRole('button', { name: '+ Singapore STI' }).click();
+  await expect(page.locator('[data-view="compare"] .picked')).toContainText('Singapore STI');
+  await expect(page.locator('[data-view="compare"] .picked')).not.toContainText('DBS');
+  await page.waitForTimeout(400);
+  await expect(page.locator('[data-view="compare"] .picked')).not.toContainText('DBS');
+});
+
+test('editing an entry after a failed submit clears stale invalid marks', async ({ page, app }) => {
+  await app.open('portfolio');
+  await page.getByRole('button', { name: 'Try a sample portfolio' }).click();
+  await page.getByRole('button', { name: 'Add purchase' }).click();
+  await expect(page.getByRole('combobox', { name: 'Investment' })).toHaveAttribute('aria-invalid', 'true');
+  await page.getByRole('button', { name: /^Edit / }).first().click();
+  await expect(page.getByRole('combobox', { name: 'Investment' })).not.toHaveAttribute('aria-invalid', 'true');
+});
+
 test('every visible interactive element at 390px is at least 44px, checkbox input at least 24px', async ({ page, app }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const violationsFor = async (view) => page.evaluate((viewName) => {

@@ -108,8 +108,10 @@ function createCommitment({ input, status, clearOnSelect, close, onCommit, root 
     onCommit(security.symbol);
   }
   function revert() {
+    clearTimeout(timer);
     input.value = committedText;
     syncInvalid();
+    status.textContent = '';
   }
   function commitOrRevert() {
     const typed = input.value.trim();

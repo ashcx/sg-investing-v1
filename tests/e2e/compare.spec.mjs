@@ -56,7 +56,7 @@ test('up to four investments can be added, and removing one down to a single one
   for (const name of ['Nasdaq 100', 'Singapore STI', 'World']) {
     await page.getByRole('button', { name: `Remove ${name}` }).click();
   }
-  await expect(page.getByText('Add at least two investments to compare.')).toBeVisible();
+  await expect(page.locator('[data-view="compare"] .idle', { hasText: 'Add at least two investments to compare.' })).toBeVisible();
   await expect(page.locator('[data-view="compare"] .slot')).toContainText('Previous result');
   await expect(page.getByRole('table')).toHaveCount(1);
   await expect(page.getByRole('row').first()).toBeVisible();
@@ -94,5 +94,5 @@ test('an investment with no prices for the dates is explained and can be removed
   expect(await rowCells(page, 'S&P 500')).toContain(sgd(sp500.valueSgd));
 
   await page.locator('.notes').getByRole('button', { name: 'Remove World' }).click();
-  await expect(page.getByText('Add at least two investments to compare.')).toBeVisible();
+  await expect(page.locator('[data-view="compare"] .idle', { hasText: 'Add at least two investments to compare.' })).toBeVisible();
 });

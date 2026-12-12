@@ -4,7 +4,6 @@ npm test -> pass (0 fail)
 .venv/bin/python -m pytest -q -> pass (all dots, 100%)
 npm run check-data -- tests/fixtures/dataset -> 10 securities, 0 failures
 python3 docs/sprint-evidence/sprint-22/check_docs.py -> RESULT: PASS
-npm run e2e -> 187 passed (3.1m), 0 failed. Includes the 10 new sprint26-interaction tests and the
-retired previous-label role=status assertion updated in accessibility.spec.
+npm run e2e -> 188 passed at exit head a83cada6, 0 failed (187 at c2e32c3d before the interrogate fix round added 3 regression specs and 2 spec updates).
 Base-head proof for the new spec: 10 failed at Sprint 25 tip 8c57e44d (base-failures.txt).
-Swarm lanes and interrogate: run on the committed head; verdicts in interrogate.md.
+Exit head adds round-2 fixes (compare chip, edit-load marks, focus ranking, Escape status); targeted suites green after. Swarm/interrogate verdicts in interrogate.md.

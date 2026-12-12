@@ -184,6 +184,8 @@ function load(entry) {
     { dom: { date, shares, price, fees, amount, currency }, combo, sideEl: side });
   cancel.hidden = false;
   show({});
+  markInvalid(inputByField, {});
+  combo.setInvalidOverride(null);
   labels();
   if (type === 'cash_deposit' || type === 'cash_withdrawal') date.input.focus();
   else combo.focus();

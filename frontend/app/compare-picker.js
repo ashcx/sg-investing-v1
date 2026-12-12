@@ -20,6 +20,7 @@ export function createComparePicker({ onChange }) {
 
   function add(symbol) {
     if (!inputs.symbols.includes(symbol) && inputs.symbols.length < MAX_COMPARE) inputs.symbols.push(symbol);
+    combo.setText('');
     sync();
     onChange();
   }
