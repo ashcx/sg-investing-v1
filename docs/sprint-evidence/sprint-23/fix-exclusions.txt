@@ -1,0 +1,189 @@
+Sprint 23 fix: scheduled-update resurrection of gate-excluded symbols
+Date: 2026-12-12. Branch redesign/sprint-23 (base 3a103318, which sits on 74d2badb).
+Defect: production dispatch run 48924580417 republished all 62 gate-excluded symbols;
+check-data then failed 59 of them and blocked the publish.
+
+Root-cause trace (line numbers at base 3a103318)
+- src/sg_investing/pipeline.py update() lines 394-397 (pre-fix): fresh = entries whose
+  symbol is not in the stored universe.json. A gate-excluded symbol is absent from
+  universe.json, so it lands in fresh and is fetched in full.
+- _starting_outcome lines 339-346: attempted=fresh drops those symbols from the carried
+  excluded map, so nothing remembers the gate decision.
+- canonicalise lines 146-165 stores the provider total-return check (build_security)
+  but never compares the engine return against it, and validate_prices has no
+  dividend-at-least-prior-close rule. A refetched gate-excluded symbol therefore passes
+  the pipeline and publishes.
+- The gate that excluded them lives outside the pipeline: tools/check-data.mjs line 128
+  (total-return check failed: invalid_data: A dividend ... is at least the prior close.,
+  from frontend/engine/adjusted.js lines 44-48) and line 132 (total return X differs
+  from provider Y by more than 0.5%). Those symbols were removed from the published
+  dataset through the exclude command (pipeline.exclude lines 365-371), which records
+  the gate reason verbatim in status.json. The pipeline itself never emits either
+  string (grep over src/ finds no producer), so refetch deterministically resurrects
+  them and check-data deterministically fails them again, every scheduled run.
+
+Reason enumeration from origin/data tip 9758f301 status.json
+1156 published, 133 excluded; all 133 excluded symbols are still in config/universe.csv
+(1289 rows). Counts by reason class:
+  60  total return ... differs from provider ... by more than 0.5%
+      (58 plain, DU4.SI and STG.SI with the adjclose-covered-window suffix)
+   2  total-return check failed: invalid_data: A dividend on <date> is at least the prior close.
+  37  no data from provider
+  10  split of <factor> on <date> is not reflected in the prices
+   8  gap of <n> days before <date>
+   5  no FX data for CNY
+   4  fewer than 20 trading days
+   3  stale: last price <date>
+   2  no metadata from provider
+   1  50 isolated price spikes, the first on <date>
+   1  listing country not supported (.SW)
+The first two classes are the 62 gate-excluded symbols. Every other class is either
+reproduced by the pipeline itself on refetch (split-not-reflected, gap, spikes,
+listing, no-metadata: validate.py lines 65-84, universe.py lines 68-74,
+pipeline.py lines 142-149) or is a transient fetch/finalize state that can legitimately
+recover (no data, fewer than 20 trading days, stale, no FX). The SHD.SI recovery
+precedent sits in that transient set and must keep retrying.
+
+Design (reason-aware persistent exclusions, update() only)
+- _persistent_exclusion(reason) is true exactly for the two gate patterns above:
+  startswith "total return " and contains " differs from provider ", or
+  startswith "total-return check failed: invalid_data: A dividend on " and
+  endswith " is at least the prior close.".
+- At update start, prior status.excluded entries still in config/universe.csv, not in
+  the stored universe, and matching that class are carried: they are excluded from the
+  fresh fetch set, and _starting_outcome keeps their entries verbatim.
+- Transient-class exclusions stay in the fresh set and retry exactly as before.
+- Prior exclusions for symbols removed from universe.csv are pruned from the starting
+  outcome in update() (bootstrap subset behaviour is unchanged).
+- bootstrap, exclude, build-site, and the canonical covered-window check
+  (canonical.total_return / extend_check) are untouched.
+
+Tests (tests/test_pipeline.py, red first against base behaviour)
+Red run before the fix (4 new tests):
+  FAILED test_a_provider_check_exclusion_is_not_refetched_by_update
+    AssertionError: assert 'GATE' not in {'AAA', 'DIV', 'GATE'}
+  FAILED test_an_excluded_symbol_removed_from_the_universe_drops_out_of_status
+    AssertionError: Left contains one more item Exclusion(symbol='GONE', ...)
+  test_a_short_history_exclusion_retries_and_publishes_when_history_grows  PASS (guard)
+  test_a_new_symbol_fetches_and_publishes_on_update                        PASS (guard)
+After the fix all 4 pass, plus the pre-existing retry, subset, and exclude tests.
+Behaviour asserted per case:
+  (a) provider-differs and invalid_data-dividend gate-excluded symbols never appear in
+      the fake provider history call log and stay excluded with the same reason;
+  (b) a fewer-than-20-trading-days exclusion retries and publishes once history grows;
+  (c) a gate-excluded symbol removed from universe.csv drops out of status.excluded;
+  (d) a brand-new symbol fetches and publishes.
+
+Local simulation
+Scratch copy: git archive origin/data into /tmp/opencode/fix-excl-data, then the real
+update() from this branch over the scratch dataset with a recording provider that fails
+every call (published symbols keep stored tails; anything fetched stays excluded).
+Script (/tmp/opencode/run-fix-excl-sim.py):
+"""Scratch simulation: run update() over a copy of origin/data with a recording fake provider.
+
+Every provider call fails, so published symbols keep their stored tails and any symbol the
+update actually fetches stays excluded with the fetch-failure reason. The proof is in the
+call log: no persistent (provider-check) exclusion may appear in it, and the published and
+excluded counts must not move.
+"""
+
+import json
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+
+from sg_investing.dataset import Dataset
+from sg_investing.models import FetchFailure
+from sg_investing.pipeline import _persistent_exclusion, update
+from sg_investing.universe import load_config
+
+DATA = Path("/tmp/opencode/fix-excl-data")
+REPO = Path("/tmp/opencode/sg-redesign-s23")
+
+
+class RecordingProvider:
+    batch_size = 100
+
+    def __init__(self):
+        self.history_calls = []
+        self.fx_calls = []
+
+    def history(self, symbols, start, meta_for=()):
+        self.history_calls.append(tuple(symbols))
+        return {s: FetchFailure("no data from provider") for s in symbols}
+
+    def fx(self, currencies, start):
+        self.fx_calls.append(tuple(currencies))
+        return {c: FetchFailure("no data from provider") for c in currencies}
+
+
+def main():
+    dataset = Dataset(DATA)
+    before = dataset.read_status()
+    before_map = {e.symbol: e.reason for e in before.excluded}
+    persistent = {s for s, r in before_map.items() if _persistent_exclusion(r)}
+    transient = set(before_map) - persistent
+    classes = Counter(
+        "persistent" if _persistent_exclusion(r) else "other" for r in before_map.values()
+    )
+    print(f"before: securities={before.securities} excluded={len(before_map)}")
+    print(f"before reason classes: {dict(classes)}")
+    print(f"persistent symbols ({len(persistent)}): {sorted(persistent)}")
+
+    provider = RecordingProvider()
+    entries = load_config(REPO / "config/universe.csv")
+    status = update(provider, dataset, entries, REPO / "config/fx-seed", datetime.now(UTC))
+
+    fetched = {s for call in provider.history_calls for s in call}
+    after_map = {e.symbol: e.reason for e in status.excluded}
+    print(f"after: securities={status.securities} excluded={len(after_map)}")
+    print(f"provider history calls: {len(provider.history_calls)} batches, "
+          f"{len(fetched)} distinct symbols fetched")
+    print(f"persistent fetched: {sorted(persistent & fetched)}")
+    print(f"transient fetched ({len(transient & fetched)}): {sorted(transient & fetched)}")
+    for symbol in ("DU4.SI", "STG.SI"):
+        print(f"{symbol} before: {before_map[symbol]}")
+        print(f"{symbol} after:  {after_map.get(symbol)}")
+    verbatim = all(after_map.get(s) == before_map[s] for s in persistent)
+    print(f"persistent reasons verbatim: {verbatim}")
+    print(f"dataset files written={len(dataset.written)} removed={len(dataset.removed)}")
+
+    assert not (persistent & fetched), "a persistent exclusion was fetched"
+    assert verbatim, "a persistent reason changed"
+    assert status.securities == before.securities == 1156
+    assert len(after_map) == len(before_map) == 133
+    print("SIMULATION PASS")
+
+
+if __name__ == "__main__":
+    main()
+
+Simulation output:
+no FX data for EUR: no data from provider
+no FX data for GBP: no data from provider
+no FX data for HKD: no data from provider
+no FX data for USD: no data from provider
+before: securities=1156 excluded=133
+before reason classes: {'persistent': 62, 'other': 71}
+persistent symbols (62): ['1MZ.SI', '546.SI', '8A1.SI', '8A8.SI', 'A04.SI', 'AJ2.SI', 'AP4.SI', 'AWK.SI', 'AWM.SI', 'B49.SI', 'B61.SI', 'BBW.SI', 'BCD.SI', 'BDR.SI', 'BJV.SI', 'BKK.SI', 'BN2.SI', 'BVA.SI', 'BXE.SI', 'C07.SI', 'C76.SI', 'CMOU.SI', 'D03.SI', 'D8DU.SI', 'DU4.SI', 'E9L.SI', 'EH5.SI', 'EMI.SI', 'EQQQ.L', 'HLS.SI', 'HMWO.L', 'HYG', 'JEPI', 'K29.SI', 'K6S.SI', 'LS9.SI', 'NC2.SI', 'NPW.SI', 'NS8U.SI', 'OXMU.SI', 'P36.SI', 'P74.SI', 'P9D.SI', 'PCT.SI', 'Q0F.SI', 'QL3.SI', 'SEG.SI', 'SET.SI', 'SJY.SI', 'STC.SI', 'STG.SI', 'T14.SI', 'T43.SI', 'TIP', 'TSH.SI', 'U77.SI', 'UD1U.SI', 'XHV.SI', 'XZL.SI', 'Y92.SI', 'Z4D.SI', 'ZBA.SI']
+after: securities=1156 excluded=133
+provider history calls: 13 batches, 1227 distinct symbols fetched
+persistent fetched: []
+transient fetched (71): ['40F.SI', '41H.SI', '42S.SI', '5DN.SI', '5GJ.SI', '5IE.SI', '5RF.SI', '5TI.SI', '5VI.SI', '5VJ.SI', '5WG.SI', '600.SI', 'A78.SI', 'AES', 'AYN.SI', 'AZA.SI', 'AZG.SI', 'AZR.SI', 'AZT.SI', 'B0Z.SI', 'BGO.SI', 'BHU.SI', 'BKW.SI', 'BMT.SI', 'BQF.SI', 'BRS.SI', 'BTF.SI', 'BWCU.SI', 'CIN.SI', 'CXN.SI', 'D07.SI', 'EA', 'EAA.SI', 'EAU.SI', 'EXPE', 'EYZR.SI', 'G1N.SI', 'G92.SI', 'H1N.SI', 'ICH.SI', 'JCI', 'JFQ.SI', 'KVUE', 'LIW.SI', 'LUY.SI', 'M12.SI', 'N33.SI', 'O6Z.SI', 'P11.SI', 'PSKY', 'QK9.SI', 'QL2.SI', 'QZG.SI', 'RC5.SI', 'RDR.SI', 'S07.SI', 'S27.SI', 'S2D.SI', 'SO7.SI', 'SPLG', 'T4B.SI', 'TECH', 'UIX.SI', 'UV1.SI', 'V8VU.SI', 'VALL.SW', 'VVL.SI', 'X5N.SI', 'XYFR.SI', 'YYR.SI', 'ZHY.SI']
+DU4.SI before: total return -0.824903 differs from provider 1.722354 by more than 0.5% on adjclose-covered window 2011-02-25 to 2026-12-10 (93.6% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)
+DU4.SI after:  total return -0.824903 differs from provider 1.722354 by more than 0.5% on adjclose-covered window 2011-02-25 to 2026-12-10 (93.6% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)
+STG.SI before: total return 0.288458 differs from provider 28.74246 by more than 0.5% on adjclose-covered window 2024-04-18 to 2026-12-10 (95.7% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)
+STG.SI after:  total return 0.288458 differs from provider 28.74246 by more than 0.5% on adjclose-covered window 2024-04-18 to 2026-12-10 (95.7% relative diff; corrupt provider adjclose, zero splits); arena A annotation grafted onto arena B covered-window probe numbers (source: /tmp/opencode/arena-ds-a-exclusions.json)
+persistent reasons verbatim: True
+dataset files written=2 removed=0
+SIMULATION PASS
+
+Arithmetic: 1227 fetched = 1156 published tails + 71 transient exclusions; 0 of the 62
+persistent exclusions fetched; counts unchanged at 1156 published / 133 excluded.
+Then, on the simulated dataset: build-site exit 0, check-data output:
+
+> check-data
+> node tools/check-data.mjs /tmp/opencode/fix-excl-site/data
+
+check-data: 1156 securities, 1156 total-return checks, 0 without a check, 0 failures
+check-data exit 0

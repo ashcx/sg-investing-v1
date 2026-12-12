@@ -16,3 +16,15 @@ Reruns after cleanup: npm run lint exit 0; node --test tests/engine/legacy-catal
 
 ## Final-stack gate fix round (author audit, nested spawn refused)
 Deslop and no-comments ran as a labelled author audit on diff 74d2badb..HEAD: no comments deleted, no slop edits. Retained doc comments are exported-function boundary contracts in storage.js and the reworded alias notes. Full record: fix-final.txt.
+
+## Fix-exclusions round (author audit, nested spawn refused)
+Deslop and no-comments ran as a labelled author audit on the uncommitted diff
+(src/sg_investing/pipeline.py, tests/test_pipeline.py) for the scheduled-update
+resurrection fix: the comment-sicko spawn was refused with "Subagent depth limit
+reached (1)", so this is not an independent review. No comments deleted and no slop
+edits resulted. The diff adds no `#` comments (grep over added lines finds none); the
+one added docstring on _persistent_exclusion matches the file's per-function docstring
+style and states the carry-forward contract the string patterns alone do not show.
+No defensive checks, casts, suppressions, or new nesting were added; classification
+lives in one helper consumed once in update(). Reruns after the audit: pytest
+tests/test_pipeline.py exit 0, ruff check and format --check clean.
