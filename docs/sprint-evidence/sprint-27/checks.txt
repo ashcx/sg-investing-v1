@@ -1,0 +1,13 @@
+Sprint 27 closeout checks (measured 2026-12-13, head bcad59a7 lineage, /tmp/opencode/sg-s27)
+npm run lint -> exit 0
+npm test -> pass (0 fail; tax-text unit migrated to taxRegimeBullets)
+.venv/bin/python -m pytest -q -> pass
+.venv/bin/ruff check . -> All checks passed
+.venv/bin/ruff format --check . -> 96 files already formatted
+npm run check-data -- tests/fixtures/dataset -> 10 securities, 0 failures
+npm run check-data -- <real built site from detached origin/data> -> 1156 securities, 1156 checks, 0 failures
+python3 docs/sprint-evidence/sprint-22/check_docs.py -> RESULT: PASS
+npm run e2e -> 200 passed (chromium, 4.8m)
+PLAYWRIGHT_MATRIX=1 (sprint25+26+27 specs, 5 projects) -> 145 passed
+./.claude/skills/verify/doctor.sh https://ashcx.github.io/sg-investing-v1/ -> PASS (production baseline, pre-25 code)
+Swarm + interrogate over combined 25-27 diff: see interrogate.md.

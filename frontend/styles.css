@@ -167,6 +167,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .how { border-top: 1px solid var(--line); padding-top: 12px; }
 .how summary { cursor: pointer; font-weight: 500; }
 .how ul { margin: 10px 0 0; padding-left: 1.2rem; color: var(--muted); display: grid; gap: 4px; }
+.how li a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 6px; margin-inline: -6px; margin-block: -8px; }
 .hint { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; vertical-align: middle; }
 .hint-toggle { position: relative; z-index: 0; width: 44px; height: 44px; border: 0; background: transparent; color: var(--accent-strong); font: 600 0.8rem var(--font); cursor: pointer; padding: 0; flex: none; }
 .hint-toggle::before { content: ""; position: absolute; z-index: -1; inset: 10px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); }
@@ -261,8 +262,12 @@ td.name .swatch { display: inline-block; width: 12px; height: 12px; border-radiu
 .alloc { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: var(--note-bg); }
 .alloc span { display: block; min-width: 3px; }
 .alloc-1 { background: var(--s0); } .alloc-2 { background: var(--s1); } .alloc-3 { background: var(--s2); } .alloc-4 { background: var(--s3); } .alloc-5 { background: var(--base); }
-.about-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
-.prose { max-width: 46rem; display: grid; gap: 12px; }
+.about-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.about-grid .fact strong { overflow-wrap: anywhere; }
+@media (min-width: 560px) { .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .about-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.prose { display: grid; gap: 12px; }
+.chart-unit { color: var(--muted); font-size: 0.85rem; }
 .prose ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
 .prose h2 { margin-top: 8px; }
 

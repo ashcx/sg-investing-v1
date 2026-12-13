@@ -1,6 +1,6 @@
 import { evaluatePortfolio } from '../calc.js';
 import { DataLoadError, ensureMarket, market } from '../data.js';
-import { downloadCsv, entriesFromCsv } from '../csv-io.js';
+import { downloadCsv, downloadTemplate, entriesFromCsv } from '../csv-io.js';
 import { describeEntry } from '../entry.js';
 import { renderEntries } from '../entries-list.js';
 import { h } from '../dom.js';
@@ -164,8 +164,7 @@ async function importLegacyLedger(host, { refresh, say, slot }) {
   say(`Imported ${report.added.length} ${report.added.length === 1 ? 'entry' : 'entries'} from your old ledger.`);
 }
 
-async function offerLegacyMigration(host, { refresh, say, slot }) {
-  if (legacyPromptHandled()) return;
+async function offerLegacyMigration(host, { refresh, say, slot, onDetected }) {
   let rows;
   try {
     rows = await legacyIndexedDbSource().readRows();
@@ -173,6 +172,8 @@ async function offerLegacyMigration(host, { refresh, say, slot }) {
     return;
   }
   if (!rows.length) return;
+  onDetected?.();
+  if (legacyPromptHandled()) return;
   host.replaceChildren(h('section', { class: 'import-preview panel', 'aria-label': 'Old ledger import offer' },
     h('h3', null, 'Import your old ledger?'),
     h('p', null, `We found ${rows.length} ${rows.length === 1 ? 'entry' : 'entries'} in this browser `
@@ -195,7 +196,6 @@ function emptyState(form, commit) {
   return h('div', { class: 'empty-state' }, h('h2', { class: 'headline' }, 'Nothing here yet'),
     h('p', { class: 'idle' }, 'Add what you have bought, and we show what it is worth today in Singapore dollars. Your list stays on this device.'),
     h('div', { class: 'form-actions' },
-      button('Add a purchase', () => form.focus(), 'primary'),
       button('Try a sample portfolio', () => commit(sampleEntries(), 'Added an example portfolio. Clear it any time.'))));
 }
 
@@ -244,6 +244,31 @@ function createStatusLine(status) {
   };
 }
 
+function wireImportFile(input, preview) {
+  input.addEventListener('change', async () => {
+    const [file] = input.files;
+    input.value = '';
+    if (!file) return;
+    const parsed = entriesFromCsv(await file.text());
+    const dividendSymbols = dividendSymbolsOf(parsed.entries);
+    if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
+    preview.show(parsed);
+  });
+}
+
+function createEntriesToolbar({ getEntries, onImport, onLegacy, onClear }) {
+  const exportBtn = button('Export CSV', () => downloadCsv(getEntries()));
+  const clearBtn = button('Clear all', onClear, 'quiet');
+  const legacyBtn = button('Import old ledger', onLegacy, 'quiet');
+  legacyBtn.hidden = true;
+  const group = h('div', { class: 'toolbar-group' },
+    exportBtn, button('Import CSV', onImport), legacyBtn, clearBtn);
+  const hint = h('p', { class: 'import-hint hint-text' },
+    'Import needs a CSV with columns: date, type (or side), symbol, currency, shares, price, fees, cashAmount. ',
+    button('Download a template', () => downloadTemplate(), 'quiet'));
+  return { group, hint, exportBtn, clearBtn, legacyBtn };
+}
+
 export function mount(container) {
   let entries = loadEntries();
   const status = h('div', { class: 'status-line', role: 'status', tabindex: '-1', hidden: true });
@@ -283,7 +308,18 @@ export function mount(container) {
       `Saved the ${describeEntry(entry)}.`);
   }
 
+  const toolbar = createEntriesToolbar({
+    getEntries: () => entries,
+    onImport: () => importInput.click(),
+    onLegacy: () => importLegacyLedger(migrationHost, {
+      refresh: () => { entries = loadEntries(); redraw(); }, say, slot,
+    }),
+    onClear: () => commit([], 'Cleared your list.'),
+  });
+
   function redraw() {
+    toolbar.exportBtn.disabled = !entries.length;
+    toolbar.clearBtn.disabled = !entries.length;
     listHost.replaceChildren(entries.length ? renderEntries(entries, {
       onEdit: (entry) => form.load(entry),
       onDelete: (entry) => commit(entries.filter((e) => e.id !== entry.id), `Deleted the ${describeEntry(entry)}.`),
@@ -300,34 +336,20 @@ export function mount(container) {
     restoreFocus: () => status.focus(),
   });
 
-  async function importFile() {
-    const [file] = importInput.files;
-    importInput.value = '';
-    if (!file) return;
-    const parsed = entriesFromCsv(await file.text());
-    const dividendSymbols = dividendSymbolsOf(parsed.entries);
-    if (dividendSymbols.length) await ensureMarket(dividendSymbols).catch(() => {});
-    preview.show(parsed);
-  }
-
-  importInput.addEventListener('change', importFile);
+  wireImportFile(importInput, preview);
   container.append(
     h('div', { class: 'intro' }, h('h1', null, 'My portfolio'),
       h('p', { class: 'lede' }, 'Keep a list of what you have bought and sold. It is saved only in this browser.')),
     h('div', { class: 'two-col' }, h('div', { class: 'panel' }, form.el), slot.el),
     h('section', { class: 'panel', 'aria-labelledby': 'entries-heading' },
       h('div', { class: 'toolbar' }, h('h2', { id: 'entries-heading' }, 'Your entries'),
-        h('div', { class: 'toolbar-group' },
-          button('Export CSV', () => downloadCsv(entries)),
-          button('Import CSV', () => importInput.click()),
-          button('Import old ledger', () => importLegacyLedger(migrationHost, {
-            refresh: () => { entries = loadEntries(); redraw(); },
-            say,
-            slot,
-          }), 'quiet'),
-          button('Clear all', () => commit([], 'Cleared your list.'), 'quiet')), importInput),
+        toolbar.group, importInput),
+      toolbar.hint,
       status, previewHost, migrationHost, listHost));
   redraw();
-  void offerLegacyMigration(migrationHost, { refresh: () => { entries = loadEntries(); redraw(); }, say, slot });
+  void offerLegacyMigration(migrationHost, {
+    refresh: () => { entries = loadEntries(); redraw(); }, say, slot,
+    onDetected: () => { toolbar.legacyBtn.hidden = false; },
+  });
   return slot.stop;
 }

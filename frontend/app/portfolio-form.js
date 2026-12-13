@@ -107,14 +107,20 @@ function entryFields(id, { onDateChange, onPriceInput }) {
   const amount = textField(`${id}-amount`, 'Amount', { inputmode: 'decimal' });
   const currency = textField(`${id}-currency`, 'Currency', { autocomplete: 'off', placeholder: 'SGD' });
   const priceHint = h('p', { class: 'price-hint', 'aria-live': 'polite' });
-  const priceWrap = h('div', null, price.el, priceHint);
+  const priceBlankHint = h('p', { class: 'hint-text', id: `${id}-price-blank-hint` },
+    "Leave blank and we use that day's closing price.");
+  price.input.setAttribute('aria-describedby', `${id}-price-err ${id}-price-blank-hint`);
+  const currencyHint = h('p', { class: 'hint-text', id: `${id}-currency-hint` },
+    'We fill this from the investment you pick.');
+  currency.input.setAttribute('aria-describedby', `${id}-currency-err ${id}-currency-hint`);
+  const priceWrap = h('div', null, price.el, priceBlankHint, priceHint);
   return {
     date, shares, price, fees, amount, currency, priceHint,
     sharesWrap: h('div', null, shares.el),
     priceWrap,
     feesWrap: h('div', null, fees.el),
     amountWrap: h('div', null, amount.el),
-    currencyWrap: h('div', null, currency.el),
+    currencyWrap: h('div', null, currency.el, currencyHint),
   };
 }
 

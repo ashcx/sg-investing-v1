@@ -71,7 +71,10 @@ function table(good, snap) {
   const sentences = [...new Set(good.map((r) => withholdingText(catalog.bySymbol.get(r.symbol))))];
   const footnote = h('p', { class: 'compare-footnote' },
     h('strong', null, `${WITHHOLDING_FOOTNOTE_MARKER} `), sentences.join(' '));
-  return [wrap, footnote];
+  const definitions = h('p', { class: 'compare-definitions hint-text' },
+    'Per year is a steady yearly rate that would turn the money in, on the dates it went in, '
+    + 'into today\'s worth. Worst fall is the biggest drop from a high point along the way.');
+  return [wrap, footnote, definitions];
 }
 
 function chartFor(good, snap) {

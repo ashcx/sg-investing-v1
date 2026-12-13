@@ -226,6 +226,8 @@ test('every visible interactive element at 390px is at least 44px, checkbox inpu
   for (const view of ['what-if', 'compare']) {
     await app.open(view);
     await expect(page.locator(`[data-view="${view}"] .headline`)).toBeVisible();
+    const how = page.locator(`[data-view="${view}"] .how summary`).first();
+    if (await how.count()) await how.click();
     expect(await violationsFor(view), `${view} targets`).toEqual([]);
   }
   await app.open('portfolio');

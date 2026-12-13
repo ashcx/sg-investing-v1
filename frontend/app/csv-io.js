@@ -58,9 +58,17 @@ export function entriesFromCsv(text) {
   return { entries, errors };
 }
 
-export function downloadCsv(entries) {
+export function downloadTemplate() {
+  const example = {
+    date: '2024-01-15', type: 'buy', side: 'buy', symbol: 'AAPL', currency: 'USD',
+    shares: '10', price: '150', fees: '0', cashAmount: '', amountSgd: '',
+  };
+  downloadCsv([example], 'sg-invest-template.csv');
+}
+
+export function downloadCsv(entries, filename = 'sg-invest-portfolio.csv') {
   const url = URL.createObjectURL(new Blob([entriesToCsv(entries)], { type: 'text/csv' }));
-  const link = Object.assign(document.createElement('a'), { href: url, download: 'sg-invest-portfolio.csv' });
+  const link = Object.assign(document.createElement('a'), { href: url, download: filename });
   document.body.append(link);
   link.click();
   link.remove();

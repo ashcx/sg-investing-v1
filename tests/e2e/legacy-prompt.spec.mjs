@@ -54,6 +54,7 @@ test('old ledger migration status line singularizes exactly one imported entry',
     ],
   };
   await seedLegacyLedger(page, record);
+  await page.reload();
   await page.getByRole('button', { name: 'Import old ledger' }).click();
   await expect(rows(page)).toHaveCount(1);
   const statusLine = page.locator('[data-view="portfolio"] .status-line');

@@ -115,6 +115,9 @@ test('a damaged price file is explained like a failed download, with no console 
   await page.getByRole('button', { name: 'Apple' }).click();
   await expect(page.getByRole('alert')).toContainText('We couldn\'t load data for AAPL');
   await expect(page.getByRole('alert').getByRole('button', { name: 'Retry' })).toBeVisible();
+  await page.unroute('**/data/prices/AAPL.csv');
+  await page.getByRole('alert').getByRole('button', { name: 'Retry' }).click();
+  await expect(page.locator('[data-view="what-if"] .headline')).toContainText('Apple Inc.');
 });
 
 test('the whole site explains itself when the investment list cannot be loaded', async ({ page, issues }) => {
