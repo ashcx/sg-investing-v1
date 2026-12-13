@@ -126,5 +126,6 @@ test('about withholding follows the catalog rates when they are mutated', async 
 
 test('compare shows the withholding basis for each investment', async ({ page, app }) => {
   await app.open('compare');
-  await expect(page.getByRole('table')).toContainText(GB_TAX);
+  await expect(page.getByRole('table')).toContainText('0%*');
+  await expect(page.locator('.compare-footnote')).toContainText(GB_TAX);
 });

@@ -1,0 +1,5 @@
+S25-T3 mobile type hierarchy inversion corrected
+.hl-value is 2.25rem (36px) in .result .headline at every width; plain h2 is 1.25rem (20px), .step 1.05rem.
+Measured, not read from CSS: sprint25-hierarchy test 1 compares computed font-size of .hl-value against
+every h1/h2 on the what-if view in the driven browser and passes at the default (1280px) viewport;
+value size is viewport-independent rem, so the ranking also holds at 320px (viewport set 320 in chart test).

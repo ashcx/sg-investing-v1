@@ -8,7 +8,7 @@ import { createLiveSlot } from '../live-slot.js';
 import { shortNameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { POPULAR } from '../popular.js';
-import { amountOf, inputs, MAX_COMPARE, snapshotInputs, validate } from '../state.js';
+import { amountOf, dismissExampleLabel, exampleLabelDismissed, inputs, MAX_COMPARE, snapshotInputs, validate } from '../state.js';
 
 export const title = 'Compare';
 
@@ -24,9 +24,12 @@ export function mount(container) {
   seedSymbols();
   let picker = null;
   let form = null;
+  const preset = exampleLabelDismissed() ? null : h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
+  const dismissPreset = () => { dismissExampleLabel(); preset?.remove(); };
 
   function applyAction(action) {
     if (action.type !== 'remove') return;
+    dismissPreset();
     inputs.symbols = inputs.symbols.filter((s) => s !== action.symbol);
     picker.sync();
     form.refresh();
@@ -50,15 +53,15 @@ export function mount(container) {
     },
     render: (data, snap) => renderCompare(data, applyAction, snap),
   });
-  picker = createComparePicker({ onChange: slot.schedule });
-  form = createPlanForm({ onChange: slot.schedule, minSymbols: 2 });
+  picker = createComparePicker({ onChange: () => { dismissPreset(); slot.schedule(); } });
+  form = createPlanForm({ onChange: () => { dismissPreset(); slot.schedule(); }, minSymbols: 2 });
 
   container.append(
     h('div', { class: 'intro' }, h('h1', null, 'How do they compare?'),
       h('p', { class: 'lede' }, 'Put the same amount into up to four investments, over the same dates, and see which would have done better.')),
     h('div', { class: 'two-col' },
       h('form', { class: 'panel form', onSubmit: (event) => event.preventDefault(), 'aria-label': 'Investments to compare' },
-        picker.el, form.el),
+        preset, picker.el, form.el),
       slot.el));
   slot.run();
   return slot.stop;

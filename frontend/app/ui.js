@@ -4,11 +4,14 @@ export function button(label, onClick, kind = 'secondary') {
   return h('button', { type: 'button', class: `btn btn-${kind}`, onClick }, label);
 }
 
-/** A calm "working on it" block. Screen readers hear the text once. */
 export function loading(text) {
-  return h('div', { class: 'loading', role: 'status' },
-    h('span', { class: 'loading-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-    h('span', null, text));
+  return h('div', { class: 'loading', role: 'status', 'aria-busy': 'true' },
+    h('span', { class: 'loading-row' },
+      h('span', { class: 'loading-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+      h('span', null, text)),
+    h('div', { class: 'loading-skeleton', 'aria-hidden': 'true' },
+      h('span', { class: 'sk sk-value' }), h('span', { class: 'sk sk-line' }),
+      h('span', { class: 'sk sk-chart' }), h('span', { class: 'sk sk-line' })));
 }
 
 /** Something went wrong: say what, and offer the next step. */

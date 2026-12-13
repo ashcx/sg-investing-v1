@@ -1,0 +1,8 @@
+S25-T6 compare withholding cell token plus footnote
+Cells now show withholdingToken() ("0%*", "30%*"); one p.compare-footnote under the table carries each
+distinct withholdingText() sentence exactly once (Set-deduped). Stacked label ::before min-width 6.75rem
+with overflow-wrap normal so "withholding" never breaks mid-word. Table wrap keeps overflow-x auto with
+border + inset edge shadow affordance at the 950-1050px band.
+Verify: compare.spec expectedRow now expects the token and asserts the GB footnote sentence occurs
+exactly once in the slot; tax.spec compare test expects "0%*" in the table and GB_TAX in the footnote.
+Both pass at sprint head (see checks.txt). Screenshot compare-320.png.

@@ -53,6 +53,24 @@ function comboInput({ inputId, listId, placeholder, text }) {
   });
 }
 
+const watchedLists = new Set();
+let resizeWired = false;
+
+function recapList(input, list) {
+  if (!list.hidden && list.isConnected) capListToViewport(input, list);
+}
+
+function capListToViewport(input, list) {
+  watchedLists.add({ input, list });
+  if (!resizeWired) {
+    resizeWired = true;
+    window.addEventListener('resize', () => watchedLists.forEach((pair) => recapList(pair.input, pair.list)));
+  }
+  const box = input.getBoundingClientRect();
+  const room = Math.max(140, window.innerHeight - box.bottom - 16);
+  list.style.maxHeight = `${Math.min(320, room)}px`;
+}
+
 function announcement(query, count) {
   if (!query) return '';
   return count ? `${count} result${count === 1 ? '' : 's'}` : 'No investments match';
@@ -116,6 +134,7 @@ export function createCombobox({ label, placeholder, text = '', clearOnSelect = 
     empty.replaceChildren(...(none ? emptyChildren(() => { input.value = ''; open(); input.focus(); }) : []));
     empty.hidden = !none;
     list.hidden = rows.length === 0;
+    if (!list.hidden) capListToViewport(input, list);
     input.setAttribute('aria-expanded', String(!list.hidden));
     setActive(-1);
     if (results.length) showPreview(results[0]);

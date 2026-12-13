@@ -1,0 +1,8 @@
+S25-T8 contract docs aligned and evidence matrix
+docs/architecture.md section 5 gained the presentation bullet (headline decomposition + announcer
+invariant, stale dim/inert, preset label, chart geometry, withholding token+footnote, header/tablet/
+dropdown/loading bounds) and states presentation-only scope explicitly.
+Docs checker: python3 docs/sprint-evidence/sprint-22/check_docs.py -> RESULT: PASS (measured).
+Before/after: before-state reference /tmp/opencode/uiA/shots/ is host-local (not committed);
+after-state captures what-if-320.png / what-if-1280.png / compare-320.png in this folder from
+layout.spec at the sprint head. Claim-by-claim checks are t2-t7 above, each measured in the driven app.

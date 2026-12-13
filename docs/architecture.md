@@ -581,6 +581,27 @@ engine results.
   per-bound meaning (From: day 01; To: month-end, clamped to the latest
   price date); the exact input sets any day up to the latest price date. The
   engine plan always carries full ISO dates.
+- **Result presentation (Sprint 25).** The worth figure is the largest text
+  in its result block at every width. The result headline is one `.headline`
+  container holding subject, value, and end date in DOM order with space
+  separators, even though flex order shows the value first on its own line;
+  the live-slot announcer therefore reads subject, then value, then date,
+  and a monthly result names any starting lump in the subject. The gain
+  line follows at a smaller size. Compare's headline names the amount, how
+  it was invested, and the common dates, since it has no single worth
+  figure. A previous result retained while inputs are pending or invalid is
+  dimmed and inert until a fresh result replaces it. The pre-filled landing
+  figures are labelled as an example until the user changes a field. Chart
+  height scales with width (about 48%, bounded 110–320px) and its x ticks
+  always include both endpoints with at least four non-overlapping labels;
+  chart data tables scroll inside their labelled region with a visible
+  edge. Compare cells show a short withholding token (`30%*`, `0%*`) with
+  one shared footnote sentence per distinct rate under the table. The
+  header compacts at phone widths, form columns cap at 420px from 720px
+  up, combobox listboxes cap to the remaining viewport, and the loading
+  state reserves result-shaped height under `aria-busy`. This sprint
+  changes presentation only: no engine maths, data shape, or storage
+  change.
 - **Kept simple.** Recurring investing is monthly only, Compare holds at most
   four investments, and results are shown only in SGD. Costs are explicit fees
   only: portfolio trades carry the fee the user enters, and the simulator and

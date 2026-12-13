@@ -1,0 +1,5 @@
+Deslop / no-comments audit for Sprint 25 (author-applied after independent comment-sicko review).
+Findings applied: deleted 4 restating comments (chart.js heightFor, state.js preset flag, tax.js
+token, ui.js loading); renamed presetState to exampleLabelDismissed()/dismissExampleLabel() in
+state.js; shared WITHHOLDING_FOOTNOTE_MARKER between token and footnote in tax.js/compare-result.js.
+No other comments in the diff flagged. This is an author audit of the reviewer output, labelled as such.

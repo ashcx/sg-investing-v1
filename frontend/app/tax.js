@@ -33,6 +33,13 @@ export function withholdingText(security) {
   return '0% dividend withholding in this simple model for this listing.';
 }
 
+export const WITHHOLDING_FOOTNOTE_MARKER = '*';
+
+export function withholdingToken(security) {
+  if (!validWithholding(security?.withholding)) return `unknown${WITHHOLDING_FOOTNOTE_MARKER}`;
+  return `${percent(Number(security.withholding)).replace('.0', '')}${WITHHOLDING_FOOTNOTE_MARKER}`;
+}
+
 export function catalogWithholdingText(universe) {
   if (!Array.isArray(universe) || universe.length === 0) {
     return 'Dividend withholding follows the rate stored for each investment in this simple model. '

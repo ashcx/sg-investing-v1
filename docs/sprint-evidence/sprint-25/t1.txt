@@ -1,0 +1,13 @@
+S25-T1 headline hierarchy contract, prototyped and arena-judged
+Base: plan/uiux-sprints-25-27 head 75de39f7. Baseline at base: npm run lint exit 0, npm test pass, npm run e2e 171 passed (measured before edits).
+Arena candidates in scratch /tmp/opencode/arena25/ (not committed product code):
+- cand-a value-led stack: headless Chrome measured 36px value > 18px subject > 15px gain at 320px card, no overflow; announcer strings recomputed from live DOM.
+- cand-b subject-led inline: probe.cjs exit 0, value 30px inline on line 3 (once) / line 4 (monthly) at 320px.
+- cand-c two-line sentence: DROPPED OUT, credit limit error on spawn. Not scored.
+Cross-judge (fresh judge subagent, verdict /tmp/opencode/arena25/verdict.md): A 27 vs B 23.
+Rubric: scanability 5/2, announcer coherence 5/5, monthly completeness 4/5, hierarchy 5/4, implementability 4/4, 1280px+160px behaviour 4/3.
+Winner: A value-led stack. One .headline container in DOM order subject, value, date with space text nodes;
+flex order shows value first at 2.25rem/700. Announcer invariant frozen: live-slot.js needs no change.
+Grafts from B: no-lump monthly wording kept verbatim ("Putting ... would have grown to ... by <date>"),
+and B-style probe assertions (lump before value, date after value, size ranking) landed as
+tests/e2e/sprint25-hierarchy.spec.mjs. Contract frozen in docs/architecture.md section 5.

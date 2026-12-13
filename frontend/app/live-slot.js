@@ -23,6 +23,13 @@ function setAnnouncer(announcer, text) {
   if (announcer.textContent !== message) announcer.textContent = message;
 }
 
+function landRescue(retention, announcer) {
+  if (!retention.rescue) return;
+  retention.rescue = false;
+  announcer.tabIndex = -1;
+  announcer.focus({ preventScroll: true });
+}
+
 function syncExtra(stage, currentExtra, previousNode, extra) {
   if (extra === currentExtra) return currentExtra;
   const reuseGuidance = extra && currentExtra && extra.classList?.contains('idle')
@@ -49,10 +56,15 @@ function sameInputs(left, right) {
 
 function syncPrevious({ stage, retention, previous, extra, kind }) {
   const labelText = previousResultLabel(previous.label, kind);
-  if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status' });
+  if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status', tabindex: '-1' });
   if (retention.label.textContent !== labelText) retention.label.textContent = labelText;
   if (stage.className !== 'previous-result') stage.className = 'previous-result';
+  const hadFocus = document.activeElement instanceof Node
+    && (previous.node?.contains?.(document.activeElement)
+      || retention.extra?.contains?.(document.activeElement));
+  if (previous.node instanceof HTMLElement) previous.node.inert = true;
   if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
+  if (hadFocus) { retention.rescue = true; retention.label.focus({ preventScroll: true }); }
   retention.extra = syncExtra(stage, retention.extra, previous.node, extra);
 }
 
@@ -66,11 +78,14 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
   const retention = { label: null, extra: null };
 
   function show(node, announcement = null) {
-    retention.extra = null;
+    const focusInside = stage.contains(document.activeElement); retention.extra = null;
+    if (node instanceof HTMLElement) node.inert = false;
     if (stage.className !== '') stage.className = '';
+    if (focusInside) retention.rescue = true;
     if (!(stage.childNodes.length === 1 && stage.firstChild === node)) stage.replaceChildren(node);
     shown = true;
     setAnnouncer(announcer, announcement);
+    landRescue(retention, announcer);
   }
 
   function showPrevious(extra = null, kind = 'updating', announcement = null) {
