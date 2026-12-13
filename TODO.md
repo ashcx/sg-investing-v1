@@ -19,5 +19,5 @@ Every sprint is verified through the project `verify` skill on the real surface.
 | 23 | Cutover: redesign lands on main and serves production | verified | https://github.com/ashcx/sg-investing-v1/pull/27 |
 | 24 | Release hardening and recorded usability evidence | blocked | https://github.com/ashcx/sg-investing-v1/pull/29 |
 | 25 | Answer-first visual and content hierarchy | verified | https://github.com/ashcx/sg-investing-v1/pull/32 |
-| 26 | Interaction and accessibility correctness | not-started | |
+| 26 | Interaction and accessibility correctness | verified | https://github.com/ashcx/sg-investing-v1/pull/33 |
 | 27 | Flow polish and program closeout | not-started | |

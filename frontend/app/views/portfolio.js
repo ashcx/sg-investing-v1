@@ -288,6 +288,7 @@ export function mount(container) {
       onEdit: (entry) => form.load(entry),
       onDelete: (entry) => commit(entries.filter((e) => e.id !== entry.id), `Deleted the ${describeEntry(entry)}.`),
     }) : h('p', { class: 'idle' }, 'Your entries will be listed here.'));
+    if (!status.hidden && document.activeElement === document.body) status.focus({ preventScroll: true });
     slot.run();
   }
 

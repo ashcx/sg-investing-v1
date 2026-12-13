@@ -1,0 +1,11 @@
+S26-T3 error association repaired end to end
+Both toggleAttribute('aria-invalid') sites replaced with explicit "true"/removal (grep: none remain).
+plan-form: updateErrors() runs on amount/starting-amount input (not only mode-switch), sets/resets
+aria-invalid on both fields; errors are describedby-linked as before. month-picker exact field same fix.
+portfolio-form: combobox input now aria-describedby the symbol error; submit marks every invalid field
+aria-invalid="true" and focuses the first invalid control (symbol, date, shares, price, fees, amount,
+currency order). Marking runs after focusing so the combobox focus handler cannot clear it.
+Measured: sprint26-interaction tests 5-6 (Amount=0 aria-invalid="true" with resolvable describedby,
+clears on valid input; starting amount likewise; portfolio empty submit focuses combobox, invalid=true,
+error text resolves). Axe rerun is part of accessibility.spec (green in full e2e; axe cannot see
+aria-invalid values, hence attribute-level assertions here).

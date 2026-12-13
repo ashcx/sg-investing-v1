@@ -1,0 +1,11 @@
+S26-T5 date entry en-SG, one stop, no silent conventions
+Owner prototype call (recorded default in attention.md): keep month/year selects as quick pickers but
+make the bound one Tab stop (month select tabindex 0, year and exact input tabindex -1; ArrowRight
+moves month->year->exact, ArrowLeft year->month; mouse users click any control). Exact day is a text
+input rendered dd/mm/yyyy (en-SG by construction, verified in Chromium value), parsing dd/mm/yyyy with
+real-calendar validation. Resolved day stated beside it ("From 1 Jun 2020" / "To 31 Jan 2024").
+Out-of-range typed days clamp to the latest price date with the clamp message plus a "Use <latest>"
+repair button; month clamps likewise. Month-picking meaning unchanged (From day 01, To month-end).
+architecture.md section 5 Dates bullet rewritten in this sprint.
+Measured: sprint26-interaction test 9 (tabIndex 0/-1/-1, value matches dd/mm/yyyy, resolved text,
+2099 clamp + repair). hybrid.spec exact-date cases migrated to dd/mm/yyyy fills (+Tab to commit).

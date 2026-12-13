@@ -30,6 +30,44 @@ function landRescue(retention, announcer) {
   announcer.focus({ preventScroll: true });
 }
 
+const FOCUSABLE = 'button, a[href], input, select, textarea, summary, [tabindex]';
+
+function describeFocus(el) {
+  if (!(el instanceof HTMLElement) || el === document.body) return null;
+  return {
+    tag: el.tagName,
+    label: el.getAttribute('aria-label'),
+    text: el.textContent?.trim().slice(0, 80) ?? '',
+    id: el.id || '',
+    className: el.className || '',
+  };
+}
+
+function findEquivalent(stage, key) {
+  if (!key) return null;
+  const candidates = [...stage.querySelectorAll(FOCUSABLE)];
+  const byLabel = candidates.find((el) => key.label && el.getAttribute('aria-label') === key.label);
+  const byPrefix = candidates.find((el) => key.label && el.tagName === key.tag
+    && el.getAttribute('aria-label')?.startsWith(key.label.slice(0, 48)));
+  return byLabel || byPrefix
+    || candidates.find((el) => key.id && el.id === key.id)
+    || candidates.find((el) => key.text && el.tagName === key.tag
+      && el.textContent?.trim().slice(0, 80) === key.text)
+    || candidates.find((el) => key.className && el.tagName === key.tag && el.className === key.className)
+    || null;
+}
+
+function landFocus(stage, retention, announcer) {
+  const equivalent = findEquivalent(stage, retention.focusKey);
+  retention.focusKey = null;
+  if (equivalent && !equivalent.disabled) {
+    retention.rescue = false;
+    equivalent.focus({ preventScroll: true });
+    return;
+  }
+  landRescue(retention, announcer);
+}
+
 function syncExtra(stage, currentExtra, previousNode, extra) {
   if (extra === currentExtra) return currentExtra;
   const reuseGuidance = extra && currentExtra && extra.classList?.contains('idle')
@@ -56,20 +94,45 @@ function sameInputs(left, right) {
 
 function syncPrevious({ stage, retention, previous, extra, kind }) {
   const labelText = previousResultLabel(previous.label, kind);
-  if (!retention.label) retention.label = h('p', { class: 'previous-label', role: 'status', tabindex: '-1' });
+  if (!retention.label) retention.label = h('p', { class: 'previous-label', tabindex: '-1' });
   if (retention.label.textContent !== labelText) retention.label.textContent = labelText;
   if (stage.className !== 'previous-result') stage.className = 'previous-result';
   const hadFocus = document.activeElement instanceof Node
     && (previous.node?.contains?.(document.activeElement)
       || retention.extra?.contains?.(document.activeElement));
-  if (previous.node instanceof HTMLElement) previous.node.inert = true;
+  if (hadFocus && document.activeElement !== retention.label) {
+    retention.focusKey = describeFocus(document.activeElement);
+  }
   if (retention.label.parentNode !== stage) stage.insertBefore(retention.label, previous.node);
   if (hadFocus) { retention.rescue = true; retention.label.focus({ preventScroll: true }); }
+  if (previous.node instanceof HTMLElement) previous.node.inert = true;
   retention.extra = syncExtra(stage, retention.extra, previous.node, extra);
 }
 
+
+function settleValue(ctx, value, requestInputs, label) {
+  const node = ctx.render(value, requestInputs);
+  if (ctx.isGood(value)) {
+    ctx.setPrevious({ node, label });
+    if (ctx.snapshot && !sameInputs(ctx.snapshot(), requestInputs)) {
+      if (ctx.stage.contains(document.activeElement)) {
+        ctx.retention.focusKey ??= describeFocus(document.activeElement);
+        ctx.retention.rescue = true;
+      }
+      ctx.stage.replaceChildren(node);
+      ctx.showPrevious();
+    } else {
+      ctx.show(node, nodeText(node.querySelector?.('.headline')) || label);
+    }
+    return;
+  }
+  const announcement = node.querySelector?.('[role="alert"]') ? null : nodeText(node);
+  if (ctx.getPrevious()) ctx.showPrevious(node, 'failed', announcement);
+  else ctx.show(node, announcement);
+}
+
 export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, inputsLabel = () => '', isGood = (value) => value?.ok !== false }) {
-  const announcer = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  const announcer = h('p', { class: 'sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', tabindex: '-1' });
   const stage = h('div');
   const el = h('section', { class: 'panel slot' }, announcer, stage);
   let ticket = 0;
@@ -79,13 +142,17 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
 
   function show(node, announcement = null) {
     const focusInside = stage.contains(document.activeElement); retention.extra = null;
+    if (focusInside && document.activeElement !== retention.label) {
+      retention.focusKey ??= describeFocus(document.activeElement);
+    }
     if (node instanceof HTMLElement) node.inert = false;
     if (stage.className !== '') stage.className = '';
     if (focusInside) retention.rescue = true;
+    if (focusInside && document.activeElement !== announcer) announcer.focus({ preventScroll: true });
     if (!(stage.childNodes.length === 1 && stage.firstChild === node)) stage.replaceChildren(node);
     shown = true;
     setAnnouncer(announcer, announcement);
-    landRescue(retention, announcer);
+    landFocus(stage, retention, announcer);
   }
 
   function showPrevious(extra = null, kind = 'updating', announcement = null) {
@@ -97,9 +164,9 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
     const mine = ++ticket;
     const blocked = idle();
     if (blocked) {
-      if (blocked.classList?.contains('idle')) blocked.setAttribute('role', 'status');
-      if (previous) showPrevious(blocked, 'blocked');
-      else show(blocked);
+      const guidance = blocked.classList?.contains('idle') ? nodeText(blocked) : '';
+      if (previous) showPrevious(blocked, 'blocked', guidance);
+      else show(blocked, guidance);
       return;
     }
     const requestInputs = snapshot?.();
@@ -117,16 +184,8 @@ export function createLiveSlot({ compute, render, idle, snapshot, wait = 300, in
   }
 
   function settle(value, requestInputs, label) {
-    const node = render(value, requestInputs);
-    if (isGood(value)) {
-      previous = { node, label };
-      if (snapshot && !sameInputs(snapshot(), requestInputs)) { stage.replaceChildren(node); showPrevious(); }
-      else show(node, nodeText(node.querySelector?.('.headline')) || label);
-      return;
-    }
-    const announcement = node.querySelector?.('[role="alert"]') ? null : nodeText(node);
-    if (previous) showPrevious(node, 'failed', announcement);
-    else show(node, announcement);
+    settleValue({ stage, retention, snapshot, isGood, render, show, showPrevious,
+      getPrevious: () => previous, setPrevious: (entry) => { previous = entry; } }, value, requestInputs, label);
   }
 
   function failWith(error) {
