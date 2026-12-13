@@ -1,0 +1,6 @@
+S27-T4 import format discoverable before the picker
+Visible hint beside Import CSV lists the columns (date, type (or side), symbol, currency, shares, price,
+fees, cashAmount) and a Download a template button saves sg-invest-template.csv (csv-io downloadTemplate
+with one example buy row whose header the importer accepts). Unknown-column error path unchanged
+(portfolio.spec line ~141 still green).
+Measured: sprint27-flow test 3 (download filename/content assertions from the real download event).

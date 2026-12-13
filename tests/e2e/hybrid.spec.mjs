@@ -103,20 +103,22 @@ test('what-if sends a mid-month exact start to the engine and shows that day', a
   const expected = enginePlan({ symbol: 'QQQ', start: '2019-03-15', end: LATEST, initialSgd: '10000' });
   await app.open('what-if');
   await page.getByRole('button', { name: 'Nasdaq 100' }).click();
-  await page.getByLabel('From exact date').fill('2019-03-15');
+  await page.getByLabel('From exact date').fill('15/03/2019');
+  await page.keyboard.press('Tab');
 
   await expect(page.locator('[data-view="what-if"] .headline')).toContainText(`in ${longDate(expected.start)}`);
   await expect(page.locator('[data-view="what-if"] .headline')).toContainText(`would be worth ${sgd(expected.valueSgd)}`);
   await expect(page.getByLabel('From month')).toHaveValue('03');
   await expect(page.getByLabel('From year')).toHaveValue('2019');
-  await expect(page.getByLabel('From exact date')).toHaveValue('2019-03-15');
+  await expect(page.getByLabel('From exact date')).toHaveValue('15/03/2019');
 });
 
 test('compare sends a mid-month exact start to the engine for every row', async ({ page, app }) => {
   const start = '2020-03-16';
   const world = enginePlan({ symbol: 'VWRA.L', start, end: LATEST, initialSgd: '10000' });
   await app.open('compare');
-  await page.getByLabel('From exact date').fill(start);
+  await page.getByLabel('From exact date').fill('16/03/2020');
+  await page.keyboard.press('Tab');
 
   await expect(page.locator('[data-view="compare"] .headline')).toContainText(`from ${longDate(world.start)} to ${longDate(LATEST)}`);
   await expect(page.getByLabel('From month')).toHaveValue('03');
@@ -131,17 +133,18 @@ test('an exact date before the picker years keeps month, year and exact day in s
   const shown = page.locator('[data-view="what-if"] .headline');
   await expect(shown).toContainText('Invesco QQQ Trust');
 
-  await page.getByLabel('From exact date').fill('2017-06-15');
+  await page.getByLabel('From exact date').fill('15/06/2017');
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('From year')).toHaveValue('2017');
   await expect(page.getByLabel('From month')).toHaveValue('06');
-  await expect(page.getByLabel('From exact date')).toHaveValue('2017-06-15');
+  await expect(page.getByLabel('From exact date')).toHaveValue('15/06/2017');
   await expect(slot(page, 'what-if')).toContainText('We only have Nasdaq 100 prices from 2 Jan 2018, so your result starts then.');
   await expect(shown).toContainText('in 2 Jan 2018');
 
   await page.getByLabel('From month').selectOption('04');
   await expect(page.getByLabel('From year')).toHaveValue('2017');
   await expect(page.getByLabel('From month')).toHaveValue('04');
-  await expect(page.getByLabel('From exact date')).toHaveValue('2017-04-01');
+  await expect(page.getByLabel('From exact date')).toHaveValue('01/04/2017');
   await expect(shown).toContainText('in 2 Jan 2018');
 });
 
@@ -151,28 +154,31 @@ test('an exact date that does not exist shows a plain error and keeps the last v
   const shown = page.locator('[data-view="what-if"] .headline');
   await expect(shown).toContainText('Invesco QQQ Trust');
   const before = await shown.innerText();
-  await expect(page.getByLabel('From exact date')).toHaveValue('2018-01-01');
+  await expect(page.getByLabel('From exact date')).toHaveValue('01/01/2018');
 
-  await page.getByLabel('From exact date').fill('2024-02-30');
-  await expect(page.locator('[data-view="what-if"] .exact-date-error').filter({ hasText: 'does not exist' })).toBeVisible();
-  await expect(page.getByLabel('From exact date')).toHaveValue('2018-01-01');
+  await page.getByLabel('From exact date').fill('30/02/2024');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-view="what-if"] .exact-date-error').filter({ hasText: 'Check the date' })).toBeVisible();
+  await expect(page.getByLabel('From exact date')).toHaveValue('01/01/2018');
   await expect(page.getByLabel('From month')).toHaveValue('01');
   await expect(page.getByLabel('From year')).toHaveValue('2018');
   await expect(shown).toHaveText(before);
 
-  await page.getByLabel('From exact date').fill('2019-03-15');
+  await page.getByLabel('From exact date').fill('15/03/2019');
+  await page.keyboard.press('Tab');
   await expect(shown).toContainText('in 15 Mar 2019');
-  await expect(page.locator('[data-view="what-if"] .exact-date-error').filter({ hasText: 'does not exist' })).toBeHidden();
+  await expect(page.locator('[data-view="what-if"] .exact-date-error').filter({ hasText: 'Check the date' })).toBeHidden();
 });
 
 test('changing the month after an exact day resets From to day 01 but keeps the month', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByRole('button', { name: 'Nasdaq 100' }).click();
-  await page.getByLabel('From exact date').fill('2019-03-15');
+  await page.getByLabel('From exact date').fill('15/03/2019');
+  await page.keyboard.press('Tab');
   await expect(page.locator('[data-view="what-if"] .headline')).toContainText('in 15 Mar 2019');
 
   await page.getByLabel('From month').selectOption('04');
-  await expect(page.getByLabel('From exact date')).toHaveValue('2019-04-01');
+  await expect(page.getByLabel('From exact date')).toHaveValue('01/04/2019');
   await expect(page.locator('[data-view="what-if"] .headline')).toContainText('in Apr 2019');
 });
 
@@ -183,13 +189,15 @@ test('what-if keeps the previous result labelled beside the guidance when the ra
   await expect(shown).toContainText('Invesco QQQ Trust');
   const before = await shown.innerText();
 
-  await page.getByLabel('From exact date').fill(LATEST);
+  await page.getByLabel('From exact date').fill(LATEST.split('-').reverse().join('/'));
+  await page.keyboard.press('Tab');
   await expect(slot(page, 'what-if')).toContainText('Pick a start date that comes before the end date.');
   await expect(slot(page, 'what-if')).toContainText('Previous result');
   await expect(slot(page, 'what-if')).toContainText('Calculated from S$10,000 once into Invesco QQQ Trust');
   await expect(shown).toHaveText(before);
 
-  await page.getByLabel('From exact date').fill('2019-03-15');
+  await page.getByLabel('From exact date').fill('15/03/2019');
+  await page.keyboard.press('Tab');
   await expect(shown).toContainText('in 15 Mar 2019');
   await expect(slot(page, 'what-if')).not.toContainText('Previous result');
 });

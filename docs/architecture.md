@@ -577,10 +577,45 @@ engine results.
   are discarded by request ticket. Invalid inputs that cannot run yet still
   show the field guidance instead of a result.
 - **Dates.** Each bound (`from`, `to`) is one ISO `YYYY-MM-DD` state rendered
-  by a month/year picker and an exact-day input. Month selection keeps its
-  per-bound meaning (From: day 01; To: month-end, clamped to the latest
-  price date); the exact input sets any day up to the latest price date. The
-  engine plan always carries full ISO dates.
+  by a month/year picker and an exact-day text input showing `dd/mm/yyyy`
+  (en-SG). One Tab stop reaches the bound's month select; ArrowRight moves
+  on to the year select and then the exact-day input, which accepts
+  `dd/mm/yyyy` and states the resolved exact day ("From 1 Jun 2020",
+  "To 31 Jan 2024") beside it. Month selection keeps its per-bound meaning
+  (From: day 01; To: month-end, clamped to the latest price date). A typed
+  date past the latest price date clamps to it with an announcement and a
+  one-click repair action, never a silent revert. The engine plan always
+  carries full ISO dates.
+- **Focus and announcements (Sprint 26).** Re-renders restore focus to the
+  equivalent labelled control (chart stage, data-table toggle, summaries),
+  falling back to the slot announcer, never to the document body. Exactly
+  one live-region announcement fires per calculation: the slot announcer
+  carries the new headline (or the changed field guidance), while the
+  Previous-result label and chart readout are visual only. Combobox text
+  commits on an exact unique match when focus leaves, otherwise reverts to
+  the committed value with a "Pick … from the list" announcement, and an
+  uncommitted value carries `aria-invalid="true"`.
+- **Result presentation (Sprint 25).** The worth figure is the largest text
+  in its result block at every width. The result headline is one `.headline`
+  container holding subject, value, and end date in DOM order with space
+  separators, even though flex order shows the value first on its own line;
+  the live-slot announcer therefore reads subject, then value, then date,
+  and a monthly result names any starting lump in the subject. The gain
+  line follows at a smaller size. Compare's headline names the amount, how
+  it was invested, and the common dates, since it has no single worth
+  figure. A previous result retained while inputs are pending or invalid is
+  dimmed and inert until a fresh result replaces it. The pre-filled landing
+  figures are labelled as an example until the user changes a field. Chart
+  height scales with width (about 48%, bounded 110–320px) and its x ticks
+  always include both endpoints with at least four non-overlapping labels;
+  chart data tables scroll inside their labelled region with a visible
+  edge. Compare cells show a short withholding token (`30%*`, `0%*`) with
+  one shared footnote sentence per distinct rate under the table. The
+  header compacts at phone widths, form columns cap at 420px from 720px
+  up, combobox listboxes cap to the remaining viewport, and the loading
+  state reserves result-shaped height under `aria-busy`. This sprint
+  changes presentation only: no engine maths, data shape, or storage
+  change.
 - **Kept simple.** Recurring investing is monthly only, Compare holds at most
   four investments, and results are shown only in SGD. Costs are explicit fees
   only: portfolio trades carry the fee the user enters, and the simulator and

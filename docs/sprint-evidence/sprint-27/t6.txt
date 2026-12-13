@@ -1,0 +1,7 @@
+S27-T6 compare definitions in view
+compare-result renders a definitions paragraph under the footnote: Per year (steady yearly rate turning
+money in on its dates into today's worth) and Worst fall (biggest drop from a high point).
+plan-form exposes setFromBadge; compare view badges the From control when the common start differs
+from the picked From month ("Results start Jul 2019 — World has no earlier prices.").
+Charts gain a visible "Singapore dollars" unit line above the readout.
+Measured: sprint27-flow test 6 passed.

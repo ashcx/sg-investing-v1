@@ -53,7 +53,7 @@ test('pending retention stays legible, is announced as previous, and is axe-clea
   await page.getByRole('button', { name: 'DBS', exact: true }).click();
   const label = slotOf(page, 'what-if').locator('.previous-label');
   await expect(label).toContainText('Previous result — inputs changed');
-  await expect(label).toHaveAttribute('role', 'status');
+  await expect(label).not.toHaveAttribute('role', 'status');
   expect(await slotOf(page, 'what-if').getAttribute('aria-busy')).toBeNull();
   expect(await slotOf(page, 'what-if').getAttribute('aria-live')).toBeNull();
   const opacity = await slotOf(page, 'what-if').evaluate((el) => getComputedStyle(el).opacity);
@@ -170,7 +170,8 @@ test('blocked guidance clears the stale success headline from the announcer', as
   await expect(slotOf(page, 'what-if').locator('.previous-label')).toContainText('Previous result — inputs changed');
   await expect(slotOf(page, 'what-if').locator('.previous-label')).not.toContainText('the update did not work');
   await expect(slotOf(page, 'what-if').locator('.idle')).toContainText('Enter an amount above zero');
-  expect(await slotOf(page, 'what-if').locator('.sr-only[role="status"]').evaluate((el) => el.textContent)).toBe('');
+  await expect(slotOf(page, 'what-if').locator('.sr-only[role="status"]'))
+    .toContainText('Enter an amount above zero');
 });
 
 test('the import preview is axe-clean and announced through the status line', async ({ page, app }) => {
@@ -247,12 +248,14 @@ test('the portfolio status line never shows a literal null', async ({ page, app 
   expect(await statusText()).toBe('Imported 1 entry. This replaced your list.Undo');
 });
 
-test('blocked what-if guidance is itself the live status', async ({ page, app }) => {
+test('blocked what-if guidance is announced by the slot announcer, not itself', async ({ page, app }) => {
   await app.open('what-if');
   await page.getByLabel('Amount', { exact: true }).fill('0');
   const guidance = slotOf(page, 'what-if').locator('.idle');
   await expect(guidance).toContainText('Enter an amount above zero');
-  await expect(guidance).toHaveAttribute('role', 'status');
+  await expect(guidance).not.toHaveAttribute('role', 'status');
+  await expect(slotOf(page, 'what-if').locator('.sr-only[role="status"]'))
+    .toContainText('Enter an amount above zero');
 });
 
 test('every visible control on each view has an accessible name at phone width', async ({ page, app }) => {

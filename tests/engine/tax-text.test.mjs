@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  catalogWithholdingText, dividendTimingText, payoutText, withholdingText,
+  dividendTimingText, payoutText, taxRegimeBullets, withholdingText,
 } from '../../frontend/app/tax.js';
 
 const security = (patch) => ({
@@ -62,15 +62,20 @@ describe('payout wording', () => {
   });
 });
 
-describe('catalogWithholdingText', () => {
-  it('derives About sentences from catalog entries via withholdingText', () => {
+describe('taxRegimeBullets', () => {
+  it('splits About sentences per regime via withholdingText', () => {
     const universe = [
       security({ symbol: 'AAPL', withholding: '0.30' }),
       security({ symbol: 'D05.SI', country: 'SG', withholding: '0' }),
       security({ symbol: 'VUSA.L', country: 'GB', withholding: '0' }),
     ];
-    const text = catalogWithholdingText(universe);
-    for (const entry of universe) assert.ok(text.includes(withholdingText(entry)), text);
+    const bullets = taxRegimeBullets(universe);
+    assert.equal(bullets.length, 3);
+    for (const entry of universe) {
+      assert.ok(bullets.some((bullet) => bullet.includes(withholdingText(entry))), bullets.join(' '));
+    }
+    assert.match(bullets[0], /^US listings:/);
+    assert.match(bullets[2], /^London listings:/);
   });
 
   it('follows mutated rates instead of a hardcoded rate', () => {
@@ -79,16 +84,12 @@ describe('catalogWithholdingText', () => {
       security({ symbol: 'AAPL', withholding: '0.30' }),
       security({ symbol: 'VUSA.L', country: 'GB', withholding: '0.15' }),
     ];
-    const text = catalogWithholdingText(universe);
+    const text = taxRegimeBullets(universe).join(' ');
     assert.ok(text.includes('15% dividend withholding in this simple model, as for a Singapore investor in a US listing.'));
     assert.ok(text.includes(withholdingText(universe[2])));
   });
 
-  it('states the basis generically without inventing numbers when no catalog is available', () => {
-    for (const empty of [[], null, undefined]) {
-      const text = catalogWithholdingText(empty);
-      assert.doesNotMatch(text, /\d+%/);
-      assert.match(text, /stored for each investment/);
-    }
+  it('invents no numbers when no catalog is available', () => {
+    assert.deepEqual(taxRegimeBullets([]), []);
   });
 });

@@ -3,6 +3,16 @@ import { POPULAR } from './popular.js';
 
 export const MAX_COMPARE = 4;
 
+let exampleDismissed = false;
+
+export function exampleLabelDismissed() {
+  return exampleDismissed;
+}
+
+export function dismissExampleLabel() {
+  exampleDismissed = true;
+}
+
 /** The choices shared by What if? and Compare. Carrying them across views is just reading this object. */
 export const inputs = {
   symbols: [],

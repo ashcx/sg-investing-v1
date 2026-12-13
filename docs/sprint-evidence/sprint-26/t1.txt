@@ -1,0 +1,9 @@
+S26-T1 combobox commit semantics
+combobox.js: commitment tracking (createCommitment). On blur/focusout leaving the root, an exact unique
+match (symbol, short name, clean name, or popular label, case-insensitive) commits via choose();
+otherwise text reverts to the committed value and status announces "Pick '<typed>' from the list.".
+While value != committed text the input carries aria-invalid="true". Enter with no active descendant
+is a no-op (preventDefault only). ArrowDown+Enter and chip paths unchanged.
+Measured by sprint26-interaction tests 1-2: DBS, dbs, full name, Nasdaq 100 all commit on Tab;
+Enter with nothing highlighted leaves committed QQQ untouched then Tab commits DBS; gibberish reverts
+to 'DBS' with the Pick announcement in the combo status.

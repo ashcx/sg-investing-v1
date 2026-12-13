@@ -33,6 +33,23 @@ function typeChoice(id, onChange) {
       make('cash_withdrawal', 'Cash out', false)));
 }
 
+
+function markInvalid(inputByField, errors) {
+  for (const [key, input] of Object.entries(inputByField)) {
+    if (key === 'symbol') continue;
+    if (errors[key]) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+}
+
+const FIELD_ORDER = ['symbol', 'date', 'shares', 'price', 'fees', 'cashAmount', 'currency'];
+
+function focusFirstInvalid(inputByField, errors) {
+  for (const key of FIELD_ORDER) {
+    if (errors[key]) { inputByField[key].focus(); return; }
+  }
+}
+
 function showErrors(fields, errors) {
   for (const [field, node] of Object.entries(fields)) {
     node.textContent = errors[field] ?? '';
@@ -90,14 +107,20 @@ function entryFields(id, { onDateChange, onPriceInput }) {
   const amount = textField(`${id}-amount`, 'Amount', { inputmode: 'decimal' });
   const currency = textField(`${id}-currency`, 'Currency', { autocomplete: 'off', placeholder: 'SGD' });
   const priceHint = h('p', { class: 'price-hint', 'aria-live': 'polite' });
-  const priceWrap = h('div', null, price.el, priceHint);
+  const priceBlankHint = h('p', { class: 'hint-text', id: `${id}-price-blank-hint` },
+    "Leave blank and we use that day's closing price.");
+  price.input.setAttribute('aria-describedby', `${id}-price-err ${id}-price-blank-hint`);
+  const currencyHint = h('p', { class: 'hint-text', id: `${id}-currency-hint` },
+    'We fill this from the investment you pick.');
+  currency.input.setAttribute('aria-describedby', `${id}-currency-err ${id}-currency-hint`);
+  const priceWrap = h('div', null, price.el, priceBlankHint, priceHint);
   return {
     date, shares, price, fees, amount, currency, priceHint,
     sharesWrap: h('div', null, shares.el),
     priceWrap,
     feesWrap: h('div', null, fees.el),
     amountWrap: h('div', null, amount.el),
-    currencyWrap: h('div', null, currency.el),
+    currencyWrap: h('div', null, currency.el, currencyHint),
   };
 }
 
@@ -147,6 +170,36 @@ function entryWarnings() {
   return { dividendWarning, cashWarning };
 }
 
+
+function entryActions(ctx) {
+  const { state, combo, side, cancel, priceHint, show, labels, inputByField } = ctx;
+  const { date, shares, price, fees, amount, currency } = ctx;
+function reset() {
+  Object.assign(state, { symbol: '', editing: null, priceTouched: false, gross: false });
+  for (const field of [date, shares, price, fees, amount, currency]) field.input.value = '';
+  combo.setText('');
+  priceHint.textContent = '';
+  cancel.hidden = true;
+  show({});
+  markInvalid(inputByField, {});
+  labels();
+}
+
+function load(entry) {
+  const type = fillForLoad(state, entry,
+    { dom: { date, shares, price, fees, amount, currency }, combo, sideEl: side });
+  cancel.hidden = false;
+  show({});
+  markInvalid(inputByField, {});
+  combo.setInvalidOverride(null);
+  labels();
+  if (type === 'cash_deposit' || type === 'cash_withdrawal') date.input.focus();
+  else combo.focus();
+}
+
+  return { reset, load };
+}
+
 /**
  * Form for one entry of any of the five types. `onSave(entry)` runs when it is valid.
  * `load(entry)` fills it for editing, `reset()` clears it.
@@ -156,8 +209,10 @@ export function createEntryForm({ onSave, onCancel, hasTradesWithoutCash = () =>
   const state = { type: 'buy', symbol: '', editing: null, priceTouched: false, gross: false };
   const combo = createCombobox({
     label: 'Investment',
-    placeholder: 'Search by name, symbol or ISIN',
+    placeholder: 'Name, symbol or ISIN',
+    describedBy: `${id}-symbol-err`,
     onSelect: (symbol) => {
+      combo.setInvalidOverride(null);
       state.symbol = symbol;
       const found = catalog.bySymbol.get(symbol)?.currency;
       if (found && state.type === 'dividend') currency.input.value = found;
@@ -181,6 +236,8 @@ export function createEntryForm({ onSave, onCancel, hasTradesWithoutCash = () =>
   const side = typeChoice(id, (value) => { state.type = value; state.gross = false; labels(); });
   const fields = { symbol: symbolError, date: date.error, shares: shares.error, price: price.error,
     fees: fees.error, cashAmount: amount.error, currency: currency.error };
+  const inputByField = { symbol: combo.input, date: date.input, shares: shares.input, price: price.input,
+    fees: fees.input, cashAmount: amount.input, currency: currency.input };
 
   const view = { state, price, fees, amount, submit, symbolWrap, sharesWrap, priceWrap, feesWrap,
     amountWrap, currencyWrap, dividendWarning, cashWarning, hasTradesWithoutCash };
@@ -200,31 +257,22 @@ export function createEntryForm({ onSave, onCancel, hasTradesWithoutCash = () =>
 
   const show = (errors) => showErrors(fields, errors);
 
-  function reset() {
-    Object.assign(state, { symbol: '', editing: null, priceTouched: false, gross: false });
-    for (const field of [date, shares, price, fees, amount, currency]) field.input.value = '';
-    combo.setText('');
-    priceHint.textContent = '';
-    cancel.hidden = true;
-    show({});
-    labels();
-  }
-
-  function load(entry) {
-    const type = fillForLoad(state, entry,
-      { dom: { date, shares, price, fees, amount, currency }, combo, sideEl: side });
-    cancel.hidden = false;
-    show({});
-    labels();
-    if (type === 'cash_deposit' || type === 'cash_withdrawal') date.input.focus();
-    else combo.focus();
-  }
+  const { reset, load } = entryActions({
+    state, combo, side, cancel, priceHint, show, labels, inputByField, date, shares, price, fees, amount, currency,
+  });
 
   function submitForm(event) {
     event.preventDefault();
     const { entry, errors } = readEntry(state, { date, shares, price, fees, amount, currency });
     show(errors ?? {});
-    if (!entry) return;
+    combo.setInvalidOverride(errors?.symbol ? true : null);
+    if (!entry) {
+      focusFirstInvalid(inputByField, errors ?? {});
+      markInvalid(inputByField, errors ?? {});
+      combo.setInvalidOverride(errors?.symbol ? true : null);
+      return;
+    }
+    markInvalid(inputByField, errors ?? {});
     onSave(entry);
     reset();
   }

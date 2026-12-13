@@ -30,10 +30,10 @@ function fetchText(path, subject) {
         return response.text();
       })
       .catch((error) => {
-        files.delete(path);
         throw new DataLoadError(subject, error);
       });
     files.set(path, request);
+    request.then(() => files.delete(path), () => files.delete(path));
   }
   return files.get(path);
 }

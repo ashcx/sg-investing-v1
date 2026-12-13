@@ -307,6 +307,7 @@ test('old ledger migration imports entries, reports skipped rows and leaves the 
     ],
   };
   await seedLegacyLedger(page, record);
+  await page.reload();
 
   await page.getByRole('button', { name: 'Import old ledger' }).click();
   await expect(rows(page)).toHaveCount(2);
@@ -347,14 +348,15 @@ test('complete result labelling shows realised and unrealised gains, cash by cur
   await expect(facts).toContainText(signedSgd(expected.unrealisedGainSgd));
   await expect(facts).toContainText('Dividends credited');
   await expect(facts).toContainText(sgd(expected.dividends.netSgd));
-  await expect(facts).toContainText('Cash in SGD');
-  await expect(facts).toContainText('Cash in USD');
-  await expect(facts).toContainText('Cash total');
+  await expect(facts).toContainText('Cash');
   await expect(facts).toContainText(sgd(expected.cashSgd));
+  await expect(facts).toContainText('SGD');
+  await expect(facts).toContainText('USD');
+  await expect(facts).toContainText('holdings');
 
   await page.setViewportSize({ width: 360, height: 740 });
   await expect(page.getByText('Realised gain', { exact: true })).toBeVisible();
-  await expect(page.locator('[data-view="portfolio"] .fact dt', { hasText: 'Cash in USD' })).toBeVisible();
+  await expect(page.getByText('Cash', { exact: true })).toBeVisible();
   await expect(page.locator('[data-view="portfolio"] td[data-label="Unrealised gain"]').first()).toBeVisible();
 });
 

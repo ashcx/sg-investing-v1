@@ -39,24 +39,23 @@ function summary(result) {
       'A steady yearly rate that would turn what you put in, on the dates you put it in, into what it is worth today.'));
 }
 
-function cashFacts(result) {
-  const byCurrency = result.cashByCurrency ?? {};
-  const items = Object.entries(byCurrency).map(([currency, native]) => [
-    `Cash in ${currency}`,
-    `${plain(native, 2)} ${currency}`,
-    'not invested',
-  ]);
-  if (items.length) items.push(['Cash total', sgd(result.cashSgd), 'in Singapore dollars']);
-  else if (Number(result.cashSgd) !== 0) items.push(['Cash total', sgd(result.cashSgd), 'in Singapore dollars']);
-  return items;
+function cashFact(result) {
+  const byCurrency = Object.entries(result.cashByCurrency ?? {});
+  const detail = byCurrency.length
+    ? byCurrency.map(([currency, native]) => `${plain(native, 2)} ${currency}`).join(' · ')
+    : 'no cash held';
+  return ['Cash', sgd(result.cashSgd), detail];
 }
 
-function facts(result) {
+function facts(result, holdings) {
+  const holdingsValue = holdings.reduce((sum, item) => sum + Number(item.valueSgd), 0);
   const items = [
     ['Realised gain', sgd(result.realisedGainSgd, { signed: true }), 'from sales'],
     ['Unrealised gain', sgd(result.unrealisedGainSgd, { signed: true }), 'on what you still hold'],
     ['Dividends credited', sgd(result.dividends.netSgd), 'after tax and fees'],
-    ...cashFacts(result),
+    cashFact(result),
+    ['Holdings + cash', sgd(result.valueSgd),
+      `holdings ${sgd(holdingsValue)} + cash ${sgd(result.cashSgd)}`],
   ];
   return h('dl', { class: 'facts' }, items.map(([label, value, detail]) => h('div', { class: 'fact' },
     h('dt', null, label), h('dd', null, h('strong', null, value), h('span', null, detail)))));
@@ -95,7 +94,10 @@ export function renderPortfolio(result, { cashFunded = false } = {}) {
   const holdings = result.holdings.filter((item) => Number(item.shares) > 0);
   return h('div', { class: 'result' },
     noteList(describeNotes(result), () => {}),
-    h('h2', { class: 'headline' }, 'Your portfolio is worth ', h('strong', { class: 'big' }, sgd(result.valueSgd)), ' today.'),
-    summary(result), warnings(result, cashFunded), allocation(holdings), facts(result),
+    h('h2', { class: 'headline' },
+      h('span', { class: 'hl-subject' }, 'Your portfolio is worth'), ' ',
+      h('strong', { class: 'big hl-value' }, sgd(result.valueSgd)), ' ',
+      h('span', { class: 'hl-date' }, 'today.')),
+    summary(result), warnings(result, cashFunded), allocation(holdings), facts(result, holdings),
     holdings.length ? holdingsTable(holdings) : null);
 }

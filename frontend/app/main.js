@@ -46,14 +46,21 @@ function showFailure(error) {
 }
 
 async function boot() {
+  main.setAttribute('aria-busy', 'true');
   clear(main).append(loading('Loading prices…'));
   try {
     await loadCatalog();
   } catch (error) {
+    main.removeAttribute('aria-busy');
     showFailure(error);
     return;
   }
-  document.getElementById('freshness').textContent = `Prices up to ${longDate(catalog.status.last_price_date)}`;
+  main.removeAttribute('aria-busy');
+  const generated = catalog.status.generated_at.slice(0, 10);
+  const sameYear = catalog.status.last_price_date.slice(0, 4) === generated.slice(0, 4);
+  const shortDate = (iso) => (sameYear ? longDate(iso).replace(/ \d{4}$/, '') : longDate(iso));
+  document.getElementById('freshness').textContent =
+    `Prices to ${shortDate(catalog.status.last_price_date)} · updated ${shortDate(generated)}`;
   initInputs(catalog);
   startRouter(render);
 }

@@ -1,0 +1,8 @@
+S27-T1 search ranking and option honesty
+search.js: exact popular-label and exact clean-name matches score 0, so "S&P 500" ranks CSPX.L before SPY
+(new discovery spec). combobox option meta now ends with optionBadgeText: "US listing · 30% in this model"
+vs "London listing · 0% in this model" (GB unknown-rate securities read "tax unknown in this model").
+Preview (coverageLines) is exactly 3 lines: coverage span, currency · listing, short tax sentence.
+Check-status/payout/ISIN jargon removed from preview; About Finding section now states the check status
+is not shown in preview and checks gate publishing. tax.spec/discovery.spec updated to the new contract.
+Measured: discovery+tax suites green in targeted run (19 passed), then full e2e at exit head.

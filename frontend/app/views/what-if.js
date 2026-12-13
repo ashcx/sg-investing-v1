@@ -8,7 +8,7 @@ import { nameOf } from '../names.js';
 import { createPlanForm } from '../plan-form.js';
 import { renderResult } from '../result-card.js';
 import { go } from '../router.js';
-import { amountOf, inputs, snapshotInputs, validate } from '../state.js';
+import { amountOf, dismissExampleLabel, exampleLabelDismissed, inputs, snapshotInputs, validate } from '../state.js';
 import { catalog } from '../data.js';
 import { button, noteList } from '../ui.js';
 
@@ -23,8 +23,11 @@ function failureCard(failure, onAction) {
 export function mount(container) {
   let picker = null;
   let form = null;
+  const preset = exampleLabelDismissed() ? null : h('p', { class: 'preset-label' }, 'Example — change any field to see your own figures.');
+  const dismissPreset = () => { dismissExampleLabel(); preset?.remove(); };
 
   function applyAction(action) {
+    dismissPreset();
     if (action.type === 'set-start') {
       inputs.from = `${action.month}-01`;
       if (inputs.to <= inputs.from) inputs.to = catalog.status.last_price_date;
@@ -52,8 +55,8 @@ export function mount(container) {
       ? renderResult({ symbol: snap.symbols[0], result, onAction: applyAction, snap })
       : failureCard(result, applyAction)),
   });
-  picker = createInvestmentPicker({ onPick: slot.run });
-  form = createPlanForm({ onChange: slot.schedule });
+  picker = createInvestmentPicker({ onPick: (symbol) => { dismissPreset(); slot.run(symbol); } });
+  form = createPlanForm({ onChange: () => { dismissPreset(); slot.schedule(); } });
   const compare = button('Compare with something else', () => go('compare'));
 
   container.append(
@@ -61,7 +64,7 @@ export function mount(container) {
       h('p', { class: 'lede' }, 'Pick an investment and how you would put money in. We show what it would be worth now, in Singapore dollars.')),
     h('div', { class: 'two-col' },
       h('form', { class: 'panel form', onSubmit: (event) => event.preventDefault(), 'aria-label': 'Your investment' },
-        h('h2', { class: 'step' }, 'Choose an investment'), picker.el, form.el, compare),
+        preset, h('h2', { class: 'step' }, 'Choose an investment'), picker.el, form.el, compare),
       slot.el));
   slot.run();
   return slot.stop;

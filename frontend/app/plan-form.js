@@ -15,7 +15,14 @@ function prettyAmount(text) {
   const clean = amountOf(text);
   if (!clean) return text;
   const [whole, cents] = clean.split('.');
-  return `${Number(whole).toLocaleString('en-US')}${cents === '00' ? '' : `.${cents}`}`;
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${grouped}${cents === '00' ? '' : `.${cents}`}`;
+}
+
+let modeNotePinned = false;
+
+function moneyText(text) {
+  return amountOf(text) ? `S$${prettyAmount(text)}` : 'not set yet';
 }
 
 function moneyField({ label, hint, id, errorId, onInput }) {
@@ -36,13 +43,16 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
   const id = uid('plan');
   const amount = moneyField({ label: 'Amount', id: `${id}-amount`, errorId: `${id}-amount-err`, onInput: () => {
     inputs[inputs.mode === 'monthly' ? 'monthlyAmount' : 'onceAmount'] = amount.input.value;
+    updateErrors();
     onChange();
   } });
   const start = moneyField({ label: 'Starting amount (optional)', id: `${id}-start`, errorId: `${id}-start-err`, onInput: () => {
     inputs.startAmount = start.input.value;
+    updateErrors();
     onChange();
   } });
   const errors = { amount: fieldError(`${id}-amount-err`), start: fieldError(`${id}-start-err`), range: fieldError(`${id}-range-err`) };
+  const modeNote = h('p', { class: 'mode-note hint-text', hidden: true });
   const mode = segmented({
     name: `${id}-mode`,
     legend: 'How do you invest?',
@@ -50,6 +60,7 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     current: inputs.mode,
     onPick: (value) => {
       inputs.mode = value;
+      modeNotePinned = true;
       refresh();
       onChange();
     },
@@ -64,9 +75,37 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     h('div', { class: 'checkbox' }, reinvest, h('label', { for: `${id}-reinvest` }, 'Reinvest dividends')),
     h('p', { class: 'hint-text' }, 'When on, dividends are used to buy more of the same investment. When off, they are kept as cash.'));
   const dates = h('div', { class: 'dates' }, from.el, to.el);
-  const el = h('div', { class: 'plan-form' }, mode, amount.el, errors.amount, start.el, errors.start, dates, errors.range, advanced);
+  const fromBadge = h('p', { class: 'from-badge hint-text', hidden: true });
+  const el = h('div', { class: 'plan-form' }, mode, modeNote, amount.el, errors.amount, start.el, errors.start, dates, fromBadge, errors.range, advanced);
+
+  function setInvalid(input, invalid) {
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function updateErrors() {
+    refreshNote();
+    const found = validate(minSymbols);
+    const show = { amount: found.amount, start: found.startAmount, range: found.range };
+    for (const [key, node] of Object.entries(errors)) {
+      node.textContent = show[key] ?? '';
+      node.hidden = !show[key];
+    }
+    setInvalid(amount.input, Boolean(found.amount));
+    setInvalid(start.input, Boolean(found.startAmount));
+    return found;
+  }
+
+  function refreshNote() {
+    if (!modeNotePinned) return;
+    modeNote.textContent = inputs.mode === 'monthly'
+      ? `Now monthly: ${moneyText(inputs.monthlyAmount)} each month. Your once amount stays ${moneyText(inputs.onceAmount)}.`
+      : `Back to once: ${moneyText(inputs.onceAmount)}. Your monthly amount stays ${moneyText(inputs.monthlyAmount)} each month.`;
+    modeNote.hidden = false;
+  }
 
   function refresh() {
+    refreshNote();
     const monthly = inputs.mode === 'monthly';
     amount.el.querySelector('label').textContent = monthly ? 'Amount each month' : 'Amount';
     amount.input.value = prettyAmount(monthly ? inputs.monthlyAmount : inputs.onceAmount);
@@ -75,16 +114,12 @@ export function createPlanForm({ onChange, minSymbols = 1 }) {
     from.sync();
     to.sync();
     reinvest.checked = inputs.reinvest;
-    const found = validate(minSymbols);
-    const show = { amount: found.amount, start: found.startAmount, range: found.range };
-    for (const [key, node] of Object.entries(errors)) {
-      node.textContent = show[key] ?? '';
-      node.hidden = !show[key];
-    }
-    amount.input.toggleAttribute('aria-invalid', Boolean(found.amount));
-    return found;
+    return updateErrors();
   }
 
   refresh();
-  return { el, refresh };
+  return {
+    el, refresh,
+    setFromBadge: (text) => { fromBadge.textContent = text ?? ''; fromBadge.hidden = !text; },
+  };
 }

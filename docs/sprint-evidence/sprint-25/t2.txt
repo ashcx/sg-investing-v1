@@ -1,0 +1,8 @@
+S25-T2 answer-first result presentation (What if, Compare, Portfolio)
+Implemented winner A in result-card.js, compare-result.js, portfolio-results.js; live-slot.js unchanged in
+announcement behaviour (DOM order subject->value->date, asserted equal in sprint25-hierarchy.spec).
+Monthly subject names the starting lump when present: "S$2,000 as a starting lump, plus S$300 every month
+into DBS Group Holdings Ltd from Jan 2020 would be worth ... on <date>." (what-if.spec updated).
+Verify: sprint25-hierarchy test 1 passed (computed sizes value>subject>gain, value>every plain heading on
+the view, announcer text == headline text, subject<value<date indices). Full e2e at sprint head: see checks.txt.
+Screenshots: what-if-320.png, what-if-1280.png, compare-320.png in this folder (layout.spec captures).

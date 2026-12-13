@@ -1,0 +1,16 @@
+
+        npx playwright show-trace test-results/artifacts/sprint26-interaction-every-2db2c-heckbox-input-at-least-24px-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10 failed
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:6:1 › typed exact text commits on blur: symbol, lowercase, full name and popular label 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:22:1 › non-matching typed text reverts on blur with an announcement; Enter with no highlight commits nothing 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:40:1 › focus on the data-table toggle survives a recalculation as the equivalent toggle 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:53:1 › portfolio delete moves focus to the status line, never the body 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:62:1 › amount and starting-amount errors are associated on input without a mode switch 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:77:1 › portfolio empty submit focuses the first invalid field and marks it invalid 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:88:1 › one amount edit fires one headline announcement; guidance changes announce once 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:111:1 › combobox status settles once and the preview is not a live region 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:131:1 › date fields are one Tab stop, render dd/mm/yyyy, state the resolved day, and announce clamps 
+    [chromium] › tests/e2e/sprint26-interaction.spec.mjs:158:1 › every visible interactive element at 390px is at least 44px, checkbox input at least 24px 

@@ -1,0 +1,6 @@
+S27-T2 monthly-mode transparency
+plan-form mode switch writes a visible mode note (not a live region, so the settle announcement stays
+single): to monthly "Now monthly: S$500 each month. Your once amount stays S$7,777." and back vice versa
+with real current values. Monthly result subject names any starting lump per the Sprint 25 contract
+(result-card.js, asserted in sprint25 what-if monthly test, still green).
+Measured: sprint27-flow test 1 passed.
