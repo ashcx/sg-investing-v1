@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-12T03:42:42Z",
-  "last_price_date": "2026-12-11",
+  "generated_at": "2026-12-15T16:12:10Z",
+  "last_price_date": "2026-12-14",
   "securities": 1156,
   "currencies": {
     "EUR": {
       "first_date": "2003-12-01",
-      "last_date": "2026-12-11"
+      "last_date": "2026-12-14"
     },
     "GBP": {
       "first_date": "2003-12-01",
-      "last_date": "2026-12-11"
+      "last_date": "2026-12-14"
     },
     "HKD": {
       "first_date": "2003-12-01",
-      "last_date": "2026-12-11"
+      "last_date": "2026-12-14"
     },
     "USD": {
       "first_date": "2000-01-03",
-      "last_date": "2026-12-11"
+      "last_date": "2026-12-14"
     }
   },
   "excluded": [
@@ -452,7 +452,7 @@
     },
     {
       "symbol": "SO7.SI",
-      "reason": "no data from provider"
+      "reason": "no FX data for CNY"
     },
     {
       "symbol": "SPLG",
@@ -512,7 +512,7 @@
     },
     {
       "symbol": "VALL.SW",
-      "reason": "listing country not supported (.SW)"
+      "reason": "no data from provider"
     },
     {
       "symbol": "VVL.SI",
